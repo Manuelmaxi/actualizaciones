@@ -738,7 +738,7 @@ function vAjustes(){
    <button class="btn full sec" onclick="exportCSV('productos')">📄 Exportar detalle de productos</button>
    <button class="btn full sec" onclick="exportCSV('pagos')">📄 Exportar pagos</button>
    <button class="btn full sec" onclick="exportCSV('clientes')">📄 Exportar clientes con balance</button></div>
-  ${AND&&AND.web?`<h3>Versión web</h3><div class="card"><b>Benderrack Vendedores web · v14.3</b><div class="mut" style="margin-top:4px">Se actualiza sola cuando la abres con internet y funciona sin internet. Tus datos se guardan en este navegador: haz copias de seguridad seguido (Ajustes → Copia de seguridad).</div>
+  ${AND&&AND.web?`<h3>Versión web</h3><div class="card"><b>Benderrack Vendedores web · v14.4</b><div class="mut" style="margin-top:4px">Se actualiza sola cuando la abres con internet y funciona sin internet. Tus datos se guardan en este navegador: haz copias de seguridad seguido (Ajustes → Copia de seguridad).</div>
    <div class="btns" style="margin-top:8px"><button class="btn" onclick="__instalarWeb()">📲 Instalar en este equipo</button><a class="btn sec" href="${esc(urlApkClientes().replace('Benderrack_Clientes.apk','Benderrack_Vendedores.apk')||'#')}" download>⬇ App para Android (APK)</a></div></div>
 `:`  <h3>Actualizaciones</h3><div class="card"><div class="row"><div class="grow"><b>Versión instalada:</b> ${AND&&AND.version?esc(AND.version()):'2.x'}<div class="mut">${otaKv('act_ultima')?'Última revisión: '+fHora(otaKv('act_ultima')):'Aún no se ha revisado'}</div></div></div>
    <label>Dirección del archivo de versiones (version.json)</label><input id="otau" value="${esc(otaKv('act_url')||OTA_URL_DEFECTO)}" placeholder="https://servidor.empresa.com/benderrack/version.json">
@@ -777,7 +777,7 @@ function vAjustes(){
   <h3>Copia en archivo</h3><div class="card"><div class="mut">${infoDatos()}</div><div class="mut">Guarda una copia en un archivo (Drive, Descargas, etc.).</div>
    <button class="btn full" onclick="backup()">💾 Guardar copia en archivo</button>
    <button class="btn full red" onclick="restaurar()">♻️ Restaurar desde archivo</button></div>
-  <div class="mut" style="text-align:center;margin-top:16px">${db.clientes.length} clientes · ${db.pedidos.length} pedidos · ${db.visitas.length} visitas · Benderrack Vendedores v14.3${AND&&AND.version?' · instalada '+esc(AND.version()):''}</div>`;
+  <div class="mut" style="text-align:center;margin-top:16px">${db.clientes.length} clientes · ${db.pedidos.length} pedidos · ${db.visitas.length} visitas · Benderrack Vendedores v14.4${AND&&AND.version?' · instalada '+esc(AND.version()):''}</div>`;
 }
 function csv(rows){return '﻿'+rows.map(r=>r.map(v=>{v=v==null?'':String(v);return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')}
 function exportCSV(t){
@@ -9484,7 +9484,7 @@ const _verCli136=verCliente;verCliente=function(id){const r=_verCli136.apply(thi
 let VPL={sem:'',quitar:{},dia:{}};
 function vPlanLista(l){const f=addD(l,5);return db.clientes.map(c=>({c,t:vToca(c)})).filter(x=>x.t&&!x.t.prox&&x.t.toca<=f).sort((a,b)=>a.t.toca.localeCompare(b.t.toca))}
 function vPlanDias(l){const D=[];for(let i=0;i<6;i++){const d=addD(l,i);if(d>=hoy())D.push(d)}return D}
-function abrirPlanSemana(){if(!VPL.sem)VPL.sem=lunes(hoy());if(!vPlanDias(VPL.sem).length)VPL.sem=addD(lunes(hoy()),7);const l=VPL.sem,L=vPlanLista(l),D=vPlanDias(l);
+function abrirPlanSemana(){if(!VPL.sem){VPL.sem=lunes(hoy());if(vPlanDias(VPL.sem).length<=1)VPL.sem=addD(VPL.sem,7)}if(!vPlanDias(VPL.sem).length)VPL.sem=addD(lunes(hoy()),7);const l=VPL.sem,L=vPlanLista(l),D=vPlanDias(l);
   const Z={};L.forEach(x=>{const z=zonaCli(x.c);(Z[z]=Z[z]||[]).push(x)});const zs=Object.keys(Z).sort((a,b)=>Z[b].length-Z[a].length||a.localeCompare(b));
   zs.forEach((z,i)=>{if(!VPL.dia[z]||!D.includes(VPL.dia[z]))VPL.dia[z]=D[i%D.length]});
   const sinF=db.clientes.filter(c=>!c.frecVis).length,n=L.filter(x=>!VPL.quitar[x.c.id]).length;
@@ -10038,6 +10038,105 @@ if(typeof heroSV==='function'){heroSV=function(){const h=hoy(),hoyN=db.visitas.f
   return `<div class="hero"><div class="row"><div class="grow"><div class="hola">${esc(saludo())}</div><div class="hfecha">${esc(fechaLarga())}</div></div></div>
    <div class="hmini" style="margin-top:12px"><div class="tap" onclick="pila.length=0;vRuta(hoy())"><b>${hoyN}</b><span>Visitas hoy</span></div><div class="tap" onclick="pila.length=0;VTF='pend';VTC='';abrirVentas()"><b>${fmtK(s)}</b><span>Me deben</span></div>
     <div class="tap" onclick="pila.length=0;${esp?'abrirSolCot()':'abrirPlanSemana()'}"><b>${esp||atr}</b><span>${esp?'Esperando al arquitecto':'Clientes por visitar'}</span></div></div></div>`}}
+
+
+/* ================= v14.4: la venta se llena sola desde la cotización o factura (PDF, Excel, foto, Word, CSV) ================= */
+const filasALineas=filas=>filas.map((row,k)=>{const c=[];(row||[]).forEach((s,i)=>{s=String(s==null?'':s).trim();if(s)c.push({s,x:i*100,w:90,y:-k*20,h:10})});return{y:-k*20,pag:1,c,t:c.map(z=>z.s).join(' ')}}).filter(l=>l.c.length);
+const textoALineas=txt=>String(txt||'').split(/\r?\n/).map(t=>t.replace(/\s+/g,' ').trim()).filter(Boolean).map((t,k)=>({y:-k*20,pag:1,t,c:t.split(' ').map((s,i)=>({s,x:i*40,w:35,y:-k*20,h:10}))}));
+async function vtLineas(f){const n=f.name.toLowerCase(),buf=await f.arrayBuffer();
+  if(/\.pdf$/.test(n)||f.type==='application/pdf'){let L=await lineasPdf(buf.slice(0));if(L.length<3)L=await lineasPdfEscaneado(buf.slice(0),f.name);return L}
+  if(/\.xls[xm]$/.test(n))return filasALineas(await leerXLSX(buf.slice(0)));
+  if(/\.(csv|tsv|txt)$/.test(n))return /\.txt$/.test(n)?textoALineas(new TextDecoder().decode(buf)):filasALineas(filasCSV(new TextDecoder().decode(buf)));
+  if(/\.docx$/.test(n)){const z=await leerZip(buf.slice(0)),x=await z.leer('word/document.xml');const d=new DOMParser().parseFromString(x,'application/xml');
+    const P=[...d.getElementsByTagNameNS('*','p')].map(p=>[...p.getElementsByTagNameNS('*','t')].map(t=>t.textContent).join(''));return textoALineas(P.join('\n'))}
+  if(/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic|bmp)$/.test(n)){if(!window.jspdf)await cargarScript('jspdf.umd.min.js');const url=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
+    const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});const s=Math.min(1,2400/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);
+    const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);const doc=new jspdf.jsPDF({unit:'pt',format:[cv.width*0.5,cv.height*0.5]});doc.addImage(cv.toDataURL('image/jpeg',0.9),'JPEG',0,0,cv.width*0.5,cv.height*0.5);
+    return await lineasPdfEscaneado(doc.output('arraybuffer'),f.name)}
+  throw new Error('Formato no soportado: usa PDF, Excel, CSV, Word o una foto')}
+/* lee cotizaciones de Bender y, si no, facturas y documentos de cualquier formato */
+function vtInterpretar(L,nombre){const T=L.map(l=>l.t),todo=T.join('\n');let r=null;try{r=leerCotBender(L,nombre)}catch(e){}r=r||{archivo:nombre,items:[]};let m;
+  const campo=re=>{for(const t of T){const x=t.match(re);if(x&&x[1]&&x[1].trim())return x[1].trim()}return''};
+  if(!r.empresa)r.empresa=campo(/^(?:cliente|se[ñn]or(?:es)?|raz[oó]n social|facturar a|nombre)\s*[:.]?\s*(.{3,80})$/i);
+  if(m=todo.match(/\b((?:B|E)\d{2}\d{8,10})\b/))r.ncf=m[1];if(m=todo.match(/\b(BTF[A-Z]*\d{5,})\b/i))r.factura=m[1].toUpperCase();
+  if(!r.factura&&(m=todo.match(/factura\s*(?:no\.?|n[º°o]\.?|#)?\s*:?\s*([A-Z0-9-]{3,20})/i))&&/\d/.test(m[1]))r.factura=m[1];
+  if(!r.numero&&(m=todo.match(/cotizaci[oó]n\s*(?:no\.?|n[º°o]\.?|#)?\s*:?\s*(\d{2,6})(?:-(\d{2}))?/i))){r.numero=+m[1];if(m[2])r.yy=m[2]}
+  if(!r.fecha&&(m=todo.match(/(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/)))r.fecha=m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
+  if(!r.correo&&(m=todo.match(/[\w.+-]+@[\w-]+\.[\w.-]+/))&&!/bender/i.test(m[0]))r.correo=m[0].toLowerCase();
+  if(!r.total){for(const t of T){const x=t.match(/(?:total\s*(?:a\s*pagar|general|factura|rd\$)?|monto\s*total)\s*:?\s*(?:RD\$|US\$|\$)?\s*([\d,]+(?:\.\d{1,2})?)\s*$/i);if(x&&!/sub/i.test(t))r.total=nPdf(x[1])}}
+  /* celdas «etiqueta | valor» (Excel, tablas) */
+  const numC=s=>{const x=String(s||'').replace(/[^\d.,-]/g,'');return x&&/\d/.test(x)?nPdf(x):null};
+  L.forEach(l=>l.c.forEach((c,i)=>{const nx=l.c[i+1]&&l.c[i+1].s;if(!nx)return;const k=c.s.replace(/[:.]+$/,'').trim();
+    if(!r.empresa&&/^(cliente|empresa|raz[oó]n social|se[ñn]or(es)?|facturar a)$/i.test(k))r.empresa=nx;
+    else if(!r.factura&&/^(factura|no\.? factura|n[º°o] factura)$/i.test(k))r.factura=nx;else if(!r.ncf&&/^ncf$/i.test(k))r.ncf=nx;
+    else if(!r.rnc&&/^rnc/i.test(k)&&/\d{9}/.test(nx.replace(/\D/g,''))&&!RNC_BENDER.test(nx))r.rnc=nx;else if(!r.tel&&/^tel/i.test(k))r.tel=nx;
+    else if(/^fecha$/i.test(k)&&(m=nx.match(/(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/)))r.fecha=m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
+    else if(/^total(\s*a\s*pagar|\s*general)?$/i.test(k)&&numC(nx))r.total=numC(l.c[l.c.length-1].s)||numC(nx);
+    else if(/^sub-?total$/i.test(k)&&numC(nx))r.subtotal=numC(l.c[l.c.length-1].s);else if(/^itbis/i.test(k)&&numC(nx))r.itbisM=numC(l.c[l.c.length-1].s)}));
+  /* tabla por columnas (encabezado con Descripción y Cantidad/Precio/Importe) */
+  if(!r.items.length){const hi=L.findIndex(l=>l.c.some(c=>/descrip/i.test(c.s))&&l.c.some(c=>/cant|qty|precio|importe|monto|valor/i.test(c.s)));
+    if(hi>=0){const H=L[hi].c,pos=re=>{const c=H.find(c=>re.test(c.s));return c?c.x+c.w/2:null},X={desc:pos(/descrip/i),cant:pos(/cant|qty/i),precio:pos(/precio|unit/i),imp:pos(/importe|monto|valor|^total/i),cod:pos(/^c[oó]d/i)};
+      const near=(l,x)=>{if(x==null)return'';let best=null,d=1e9;l.c.forEach(c=>{const dd=Math.abs(c.x+c.w/2-x);if(dd<d){d=dd;best=c}});return best&&d<70?best.s:''};
+      for(let i=hi+1;i<L.length;i++){const l=L[i];if(/^(sub-?total|total|itbis|descuento|condiciones|notas?)\b/i.test(l.c[0].s))break;const desc=near(l,X.desc),cant=numC(near(l,X.cant)),pr=numC(near(l,X.precio)),im=numC(near(l,X.imp));
+        if(desc&&!/^\d+([.,]\d+)?$/.test(desc)&&(cant||im||pr)){const q=cant||1;r.items.push({cod:X.cod!=null?near(l,X.cod):'',desc,cant:q,precio:pr!=null?pr:round2((im||0)/q),importe:im!=null?im:round2(q*(pr||0))})}}}}
+  if(!r.items.length){const hi=L.findIndex(l=>/descrip/i.test(l.t)&&/cant|precio|importe|valor|monto/i.test(l.t));
+    const re=/^(?:\d{1,3}\s+)?(?:[A-Z]{0,3}-?\d{2,6}\s+)?(\d+(?:[.,]\d+)?)\s+(.+?)\s+(?:RD\$|US\$|\$)?\s*([\d,]+\.\d{2})(?:\s+(?:RD\$|US\$|\$)?\s*([\d,]+\.\d{2}))?$/;
+    T.slice(hi>=0?hi+1:0).forEach(t=>{if(/sub-?total|^total|itbis|descuento/i.test(t))return;const x=t.match(re);if(x&&!/fecha|tel|rnc/i.test(x[2])){const cant=nPdf(x[1])||1,a=nPdf(x[3]),b=x[4]?nPdf(x[4]):null;r.items.push({cod:'',desc:x[2],cant,precio:b!=null?a:round2(a/cant),importe:b!=null?b:a})}})}
+  if(!r.total){const sub=r.subtotal||r.items.reduce((a,i)=>a+(num(i.importe)||num(i.cant)*num(i.precio)),0);r.total=round2(sub+(num(r.itbisM)||0)-(num(r.descuento)||0))||0}
+  return r}
+let VTA=null;
+function vtDesdeArchivo(id){const i=document.createElement('input');i.type='file';i.accept='application/pdf,.pdf,.xlsx,.xlsm,.csv,.tsv,.txt,.docx,image/*';i.style.display='none';document.body.appendChild(i);
+  i.onchange=async()=>{const f=i.files[0];i.remove();if(!f)return;toast('⏳ Leyendo '+f.name+'…');let r=null,b64='';
+    try{const L=await vtLineas(f);r=vtInterpretar(L,f.name)}catch(e){toast('No pude leerlo: '+e.message);r={archivo:f.name,items:[]}}finally{try{ocupado()}catch(e){}}
+    try{b64=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.onerror=no;fr.readAsDataURL(f)})}catch(e){}
+    VTA={id,r,f:{nombre:f.name,mime:f.type||'application/octet-stream',b64}};vtArchivoPrevia()};i.click()}
+function vtArchivoPrevia(){const {id,r,f}=VTA,c=clienteDePdf(r)||null,clis=db.clientes.slice().sort((a,b)=>String(a.nombre).localeCompare(String(b.nombre)));
+  const nro=r.numero?String(r.numero).padStart(4,'0')+(r.yy?'-'+r.yy:''):'',fac=r.factura||r.ncf||'',enc=r.items.length||r.total||r.empresa;
+  abrirSheet('vtarch','Datos del documento',`<div class="card"><b>📎 ${esc(f.nombre)}</b><div class="mut" style="font-size:12.5px;margin-top:2px">${enc?'Revisa lo que encontré y corrige si hace falta.':'⚠ No encontré datos claros en este archivo: llénalos y el documento queda guardado con la venta.'}</div></div>
+   <div class="card"><label style="margin-top:0">Cliente</label><select id="vaC"><option value="">— Selecciona —</option>${clis.map(x=>`<option value="${x.id}" ${c&&c.id===x.id?'selected':''}>${esc(x.nombre)}</option>`).join('')}<option value="_otro" ${!c&&r.empresa?'selected':''}>✏️ ${r.empresa&&!c?esc(r.empresa)+' (nuevo)':'Otro (escribir)'}</option></select>
+     <input id="vaO" value="${esc(!c?r.empresa||'':'')}" placeholder="Nombre del cliente" style="margin-top:6px;${!c&&r.empresa?'':'display:none'}">
+     ${!c&&r.empresa?'<label class="row" style="gap:8px;color:var(--tx);margin-top:6px"><input type="checkbox" id="vaN" checked style="width:20px;height:20px"> Crear el cliente en la app</label>':''}
+     <div class="row" style="gap:8px"><div class="grow"><label>Nº cotización</label><input id="vaQ" value="${esc(nro)}"></div><div class="grow"><label>Factura / NCF</label><input id="vaF" value="${esc(fac)}"></div></div>
+     <div class="row" style="gap:8px"><div class="grow"><label>Monto total (${esc(r.moneda||'RD$')})</label><input id="vaM" type="number" inputmode="decimal" value="${r.total||''}"></div><div class="grow"><label>Fecha</label><input id="vaD" type="date" value="${esc(r.fecha||hoy())}"></div></div>
+     <label>¿Qué se vendió?</label><input id="vaP" value="${esc(r.producto||(r.items[0]?r.items[0].desc+(r.items.length>1?' y '+(r.items.length-1)+' más':''):''))}"></div>
+   ${r.items.length?`<h3>Mercancía (${r.items.length})</h3><div class="card" style="font-size:13px">${r.items.map(it=>`<div class="row" style="gap:8px;padding:5px 0;border-bottom:1px solid var(--line)"><span style="width:44px;text-align:right">${it.cant}×</span><span class="grow">${esc(it.desc)}${it.cod?' <span class="mut">('+esc(it.cod)+')</span>':''}</span><b>${(it.importe||num(it.cant)*num(it.precio))?fmt(it.importe||num(it.cant)*num(it.precio)):''}</b></div>`).join('')}
+     ${r.subtotal?`<div class="row" style="margin-top:6px"><span class="grow">Subtotal</span><b>${fmt(r.subtotal)}</b></div>`:''}${r.itbisM?`<div class="row"><span class="grow">ITBIS</span><b>${fmt(r.itbisM)}</b></div>`:''}</div>`:''}
+   <button class="btn full" id="vaOk">${id?'Usar en esta venta':'Crear la venta con estos datos'}</button>`,vtArchivoPrevia);
+  const sel=$('#vaC');sel.onchange=()=>{$('#vaO').style.display=sel.value==='_otro'?'':'none'};
+  $('#vaOk').onclick=()=>{let cid=sel.value,nom='';if(cid==='_otro'){nom=$('#vaO').value.trim();cid='';if(nom&&$('#vaN')&&$('#vaN').checked){const nc={id:uid(),creado:hoy(),nombre:nom,tel:r.tel||'',contacto:r.contacto||'',correo:r.correo||'',rnc:r.rnc||'',dir:r.dir||'',notas:''};db.clientes.push(nc);cid=nc.id;nom=''}}
+    let doc=null;try{if(f.b64&&AND&&AND.guardarDocB64){const fid=AND.guardarDocB64(f.b64);if(fid)doc={fid,nombre:f.nombre,mime:f.mime}}}catch(e){}
+    const pre={clienteId:cid,cliente:nom,nro:$('#vaQ').value.trim(),factura:$('#vaF').value.trim(),monto:num($('#vaM').value),fecha:$('#vaD').value||hoy(),desc:$('#vaP').value.trim(),items:r.items.map(i=>({cod:i.cod||'',desc:i.desc,cant:num(i.cant),precio:num(i.precio),importe:num(i.importe)||round2(num(i.cant)*num(i.precio))})),doc,moneda:r.moneda||'RD$'};
+    save();VTA=null;pila.pop();formVenta(id,pre)}}
+/* el formulario de la venta: botón para leer el documento y los datos que vienen de él */
+formVenta=function(id,pre){const v=id?venta(id):null,P=pre||{},g=(k,d)=>P[k]!=null&&P[k]!==''?P[k]:(v&&v[k]!=null?v[k]:d),clis=db.clientes.slice().sort((a,b)=>String(a.nombre).localeCompare(String(b.nombre))),cid=P.clienteId!=null&&(P.clienteId||P.cliente)?P.clienteId:(v?v.clienteId:(VTC||''));
+  const otro=!cid&&!!(P.cliente||(v&&v.cliente)),items=P.items||(v&&v.items)||[],doc=P.doc||(v&&v.doc)||null;
+  abrirSheet('fvt:'+(id||'n'),v?'Editar venta':'Nueva venta',`<button class="btn full" id="vtarch" style="margin-bottom:10px">📎 Llenar desde la cotización o factura</button><div class="mut" style="font-size:12px;margin:-4px 4px 10px;text-align:center">PDF, Excel, Word, CSV o foto: toma el cliente, la mercancía y el monto</div>
+   <div class="card"><label style="margin-top:0">Cliente *</label>${clis.length>6?'<input id="vtcq" type="search" autocomplete="off" placeholder="🔍 Buscar cliente…" style="margin-bottom:6px">':''}
+    <select id="vtc"><option value="">— Selecciona —</option>${clis.map(c=>`<option value="${c.id}" ${c.id===cid?'selected':''}>${esc(c.nombre)}</option>`).join('')}<option value="_otro" ${otro?'selected':''}>✏️ Otro (escribir)</option></select>
+    <input id="vto" placeholder="Nombre del cliente" value="${esc(otro?(P.cliente||(v&&v.cliente)||''):'')}" style="margin-top:6px;${otro?'':'display:none'}">
+    <label>¿Qué se vendió?</label><input id="vtd" value="${esc(g('desc',''))}" placeholder="Ej.: rack selectivo 3 niveles">
+    <div class="row" style="gap:8px"><div class="grow"><label>Monto total (RD$) *</label><input id="vtm" type="number" inputmode="decimal" value="${esc(g('monto',''))}"></div><div class="grow"><label>Fecha</label><input id="vtf" type="date" value="${esc(g('fecha',hoy()))}"></div></div>
+    <div class="row" style="gap:8px"><div class="grow"><label>Nº cotización</label><input id="vtn" value="${esc(g('nro',''))}"></div><div class="grow"><label>Factura</label><input id="vtfa" value="${esc(g('factura',''))}"></div></div>
+    ${v?'':`<div class="row" style="gap:8px"><div class="grow"><label>Avance recibido (RD$)</label><input id="vta" type="number" inputmode="decimal" placeholder="0"></div><div class="grow"><label>¿Cuándo paga el resto?</label><input id="vtp" type="date"></div></div>`}
+    <label>Notas</label><textarea id="vtt" placeholder="Opcional">${esc(v?v.notas:'')}</textarea></div>
+   ${items.length?`<div class="card" style="font-size:12.5px"><b>📦 Mercancía (${items.length})</b>${items.slice(0,8).map(i=>`<div class="row" style="gap:6px;padding:3px 0"><span style="width:38px;text-align:right">${i.cant}×</span><span class="grow ell">${esc(i.desc)}</span><span>${i.importe?fmt(i.importe):''}</span></div>`).join('')}${items.length>8?`<div class="mut">y ${items.length-8} más</div>`:''}</div>`:''}
+   ${doc?`<div class="card mut" style="font-size:12.5px">📎 Se guarda con el documento: ${esc(doc.nombre)}</div>`:''}
+   <button class="btn full" id="vtok">Guardar</button>`,()=>formVenta(id,pre));
+  $('#vtarch').onclick=()=>vtDesdeArchivo(id||null);
+  const sel=$('#vtc'),q=$('#vtcq');sel.onchange=()=>{$('#vto').style.display=sel.value==='_otro'?'':'none'};
+  if(q)q.oninput=()=>{const t=q.value.trim();[...sel.options].forEach(op=>{if(op.value&&op.value!=='_otro')op.hidden=!!t&&!coincide(t,op.textContent)});const m=[...sel.options].filter(op=>op.value&&op.value!=='_otro'&&!op.hidden);if(t&&m.length===1){sel.value=m[0].value;sel.onchange()}};
+  $('#vtok').onclick=()=>{const sv=sel.value,o2=$('#vto').value.trim(),m=num($('#vtm').value);if(!sv||(sv==='_otro'&&!o2))return toast('Elige el cliente');if(!(m>0))return toast('Pon el monto');
+    const d={clienteId:sv==='_otro'?'':sv,cliente:sv==='_otro'?o2:'',desc:$('#vtd').value.trim(),monto:m,fecha:$('#vtf').value||hoy(),nro:$('#vtn').value.trim(),factura:$('#vtfa').value.trim(),notas:$('#vtt').value.trim(),items,doc};
+    let x=v;if(x)Object.assign(x,d);else{x=Object.assign({id:uid(),creado:Date.now(),pagos:[],promesa:''},d);const a=num($('#vta').value);if(a>0)x.pagos.push({id:uid(),fecha:d.fecha,monto:Math.min(a,m),forma:'Avance',nota:''});x.promesa=$('#vtp').value||'';ventas().push(x)}
+    save();programarAvisos();toast('Venta guardada');pila.pop();verVenta(x.id)}};
+/* en el detalle: mercancía y el documento original */
+function vtAbrirDoc(id){const v=venta(id),d=v&&v.doc;if(!d)return;if(AND&&AND.abrirArchivoPlano)return AND.abrirArchivoPlano(d.fid,d.nombre,d.mime||'application/pdf','abrir','');toast('No se pudo abrir el documento')}
+const _verVenta145=verVenta;verVenta=function(id){const r=_verVenta145.apply(this,arguments);try{const v=venta(id),sb=$('#sbody');if(!v||!sb||$('#vtdet'))return r;const I=v.items||[];if(!I.length&&!v.doc){const b=document.createElement('button');b.id='vtdet';b.className='btn sec full';b.style.marginTop='8px';b.textContent='📎 Agregar la cotización o factura';b.onclick=()=>vtDesdeArchivo(id);sb.appendChild(b);return r}
+  const d=document.createElement('div');d.id='vtdet';d.innerHTML=`${I.length?`<h3>Mercancía (${I.length})</h3><div class="card" style="font-size:13px">${I.map(i=>`<div class="row" style="gap:8px;padding:5px 0;border-bottom:1px solid var(--line)"><span style="width:44px;text-align:right">${i.cant}×</span><span class="grow">${esc(i.desc)}${i.cod?' <span class="mut">('+esc(i.cod)+')</span>':''}</span><b>${i.importe?fmt(i.importe):''}</b></div>`).join('')}</div>`:''}
+    ${v.doc?`<button class="btn sec full" style="margin-top:8px" onclick="vtAbrirDoc('${id}')">📎 Ver ${esc(v.doc.nombre)}</button>`:''}`;
+  const h=[...sb.querySelectorAll('h3')].find(x=>/^Pagos/.test(x.textContent));if(h)sb.insertBefore(d,h);else sb.appendChild(d)}catch(e){console.log('vtdet',e)}return r};
+/* desde la lista: «+ Venta» también ofrece leer el documento directamente */
+const _abrirVentas145=abrirVentas;abrirVentas=function(){const r=_abrirVentas145.apply(this,arguments);try{const b=[...document.querySelectorAll('#sbody .btns .btn')].find(x=>/\+ Venta/.test(x.textContent));if(b&&!$('#vtdoc')){const n=document.createElement('button');n.id='vtdoc';n.className='btn sec';n.textContent='📎 Desde documento';n.onclick=()=>vtDesdeArchivo(null);b.after(n)}}catch(e){}return r};
 
 /* ===== ajustes de la versión web (PWA) ===== */
 if(AND&&AND.web){

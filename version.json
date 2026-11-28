@@ -1,9 +1,9 @@
 {
   "vendedores": {
-    "versionCode": 135,
-    "versionName": "14.3",
+    "versionCode": 136,
+    "versionName": "14.4",
     "apk": "Benderrack_Vendedores.apk",
-    "notas": "• Nuevo «Ventas y cobros» (solo para ti): la cotización que marcas Vendida entra sola; registras avances y pagos, ves lo pendiente, quién te debe y la fecha en que dijo que paga, con aviso y recordatorio por WhatsApp.\n• Resultado de las cotizaciones con el cliente, lista para SharePoint y reportes con las solicitudes."
+    "notas": "• Ventas y cobros: «📎 Llenar desde la cotización o factura» lee el PDF, Excel, Word, CSV o la foto y pone solo el cliente, el Nº, la factura, el monto y la mercancía; el documento queda guardado con la venta.\n• Ventas y cobros (avances, pagos, lo pendiente y cuándo dijo que paga) y resultado de las cotizaciones con el cliente."
   },
   "clientes": {
     "versionCode": 8,
