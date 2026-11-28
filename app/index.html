@@ -738,7 +738,7 @@ function vAjustes(){
    <button class="btn full sec" onclick="exportCSV('productos')">📄 Exportar detalle de productos</button>
    <button class="btn full sec" onclick="exportCSV('pagos')">📄 Exportar pagos</button>
    <button class="btn full sec" onclick="exportCSV('clientes')">📄 Exportar clientes con balance</button></div>
-  ${AND&&AND.web?`<h3>Versión web</h3><div class="card"><b>Benderrack Vendedores web · v14.4</b><div class="mut" style="margin-top:4px">Se actualiza sola cuando la abres con internet y funciona sin internet. Tus datos se guardan en este navegador: haz copias de seguridad seguido (Ajustes → Copia de seguridad).</div>
+  ${AND&&AND.web?`<h3>Versión web</h3><div class="card"><b>Benderrack Vendedores web · v14.5</b><div class="mut" style="margin-top:4px">Se actualiza sola cuando la abres con internet y funciona sin internet. Tus datos se guardan en este navegador: haz copias de seguridad seguido (Ajustes → Copia de seguridad).</div>
    <div class="btns" style="margin-top:8px"><button class="btn" onclick="__instalarWeb()">📲 Instalar en este equipo</button><a class="btn sec" href="${esc(urlApkClientes().replace('Benderrack_Clientes.apk','Benderrack_Vendedores.apk')||'#')}" download>⬇ App para Android (APK)</a></div></div>
 `:`  <h3>Actualizaciones</h3><div class="card"><div class="row"><div class="grow"><b>Versión instalada:</b> ${AND&&AND.version?esc(AND.version()):'2.x'}<div class="mut">${otaKv('act_ultima')?'Última revisión: '+fHora(otaKv('act_ultima')):'Aún no se ha revisado'}</div></div></div>
    <label>Dirección del archivo de versiones (version.json)</label><input id="otau" value="${esc(otaKv('act_url')||OTA_URL_DEFECTO)}" placeholder="https://servidor.empresa.com/benderrack/version.json">
@@ -777,7 +777,7 @@ function vAjustes(){
   <h3>Copia en archivo</h3><div class="card"><div class="mut">${infoDatos()}</div><div class="mut">Guarda una copia en un archivo (Drive, Descargas, etc.).</div>
    <button class="btn full" onclick="backup()">💾 Guardar copia en archivo</button>
    <button class="btn full red" onclick="restaurar()">♻️ Restaurar desde archivo</button></div>
-  <div class="mut" style="text-align:center;margin-top:16px">${db.clientes.length} clientes · ${db.pedidos.length} pedidos · ${db.visitas.length} visitas · Benderrack Vendedores v14.4${AND&&AND.version?' · instalada '+esc(AND.version()):''}</div>`;
+  <div class="mut" style="text-align:center;margin-top:16px">${db.clientes.length} clientes · ${db.pedidos.length} pedidos · ${db.visitas.length} visitas · Benderrack Vendedores v14.5${AND&&AND.version?' · instalada '+esc(AND.version()):''}</div>`;
 }
 function csv(rows){return '﻿'+rows.map(r=>r.map(v=>{v=v==null?'':String(v);return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')}
 function exportCSV(t){
@@ -10137,6 +10137,57 @@ const _verVenta145=verVenta;verVenta=function(id){const r=_verVenta145.apply(thi
   const h=[...sb.querySelectorAll('h3')].find(x=>/^Pagos/.test(x.textContent));if(h)sb.insertBefore(d,h);else sb.appendChild(d)}catch(e){console.log('vtdet',e)}return r};
 /* desde la lista: «+ Venta» también ofrece leer el documento directamente */
 const _abrirVentas145=abrirVentas;abrirVentas=function(){const r=_abrirVentas145.apply(this,arguments);try{const b=[...document.querySelectorAll('#sbody .btns .btn')].find(x=>/\+ Venta/.test(x.textContent));if(b&&!$('#vtdoc')){const n=document.createElement('button');n.id='vtdoc';n.className='btn sec';n.textContent='📎 Desde documento';n.onclick=()=>vtDesdeArchivo(null);b.after(n)}}catch(e){}return r};
+
+
+/* ================= v14.5: archivo compartido desde otra app (Outlook, WhatsApp, Drive…): elegir a dónde va y la app sugiere según lo que dice el documento ================= */
+const b64aFile=(b64,nombre,mime)=>{const s=atob(b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new File([u],nombre,{type:mime||'application/octet-stream'})};
+function recibFile(a){let b=null;try{b=AND&&AND.leerArchivoPlanoB64?AND.leerArchivoPlanoB64(a.fid):null}catch(e){}if(!b&&typeof _memArch!=='undefined'&&_memArch[a.fid])b=String(_memArch[a.fid]).split(',')[1];return b?b64aFile(b,a.nombre,a.mime||mimeDe(a)):null}
+const esPdfA=a=>/pdf/i.test(a.mime||'')||/\.pdf$/i.test(a.nombre||'');
+/* qué parece ser el documento */
+async function recibAdivinar(a){const n=String(a.nombre||''),out={tipo:'',r:null,sol:null};
+  if(/\.(dwg|dxf|skp)$/i.test(n))return Object.assign(out,{tipo:'plano'});
+  let L=[];try{const f=recibFile(a);if(f&&(esPdfA(a)||/\.(xlsx|xlsm|docx|csv|txt)$/i.test(n)))L=/\.pdf$/i.test(n)||esPdfA(a)?await lineasPdf(await f.arrayBuffer()):await vtLineas(f)}catch(e){}
+  const t=(L.map(l=>l.t).join('\n')+'\n'+n).toUpperCase();
+  try{out.r=L.length?vtInterpretar(L,n):null}catch(e){}
+  const c=out.r&&clienteDePdf(out.r),pend=solcots().filter(x=>scSin(x)||x.estado==='realizada');
+  out.sol=pend.find(x=>c&&x.clienteId===c.id)||pend.find(x=>{const nm=nCli(scCli(x));return nm&&nm.length>=4&&nCli(t).includes(nm)})||null;
+  if(/LEVANTAMIENTO|SITE SURVEY/.test(t))out.tipo='arq';
+  else if(/FACTURA|NCF|COMPROBANTE FISCAL|ESTADO DE CUENTA|RECIBO DE PAGO/.test(t))out.tipo='venta';
+  else if(/COTIZACI[OÓ]N|QUOTATION|PRESUPUESTO/.test(t))out.tipo=out.sol?'llego':'venta';
+  else if(/\bPLANO\b|ESCALA|PLANTA|ELEVACI[OÓ]N|LAYOUT|CROQUIS/.test(t)||/^image\//.test(a.mime||''))out.tipo='plano';
+  return out}
+const RECIB_OPC=[
+  ['llego','✅','#1e8e3e','Llegó la cotización del arquitecto','Se une a la solicitud y sigue a «Enviar al cliente»'],
+  ['venta','💵','#c0392b','Venta o factura','Ventas y cobros: toma cliente, monto y mercancía'],
+  ['arq','📲','#0e7490','Levantamiento para cotizar','Enviar al arquitecto por WhatsApp'],
+  ['plano','📐','#44546a','Plano','Guardar en Planos (nuevo o uno que ya tienes)'],
+  ['proy','📁','#b45309','Proyecto del cliente','Guardar en la carpeta de un proyecto']];
+let RECIB=null;
+const _recibPrev146=window.__archivosRecibidos;
+window.__archivosRecibidos=function(l){if(!l||!l.length)return;if(typeof bloqueada!=='undefined'&&bloqueada){window.__recibidosTrasDesbloquear=l;return}
+  RECIB={l,sug:'',info:null};pila.length=0;recibPintar();
+  recibAdivinar(l[0]).then(g=>{if(!RECIB||RECIB.l!==l)return;RECIB.sug=g.tipo;RECIB.info=g;const t=pila[pila.length-1];if(t&&t.key==='recib2')recibPintar()}).catch(()=>{})};
+function recibPintar(){const {l,sug,info}=RECIB,haySol=solcots().some(x=>scSin(x)||x.estado==='realizada'),proys=typeof proyectos==='function'&&proyectos().length;
+  const ops=RECIB_OPC.filter(o=>(o[0]!=='llego'||haySol)&&(o[0]!=='proy'||proys)).sort((a,b)=>(b[0]===sug)-(a[0]===sug));
+  abrirSheet('recib2','Archivo recibido',`<div class="card">${l.map(a=>`<div class="row" style="gap:10px;padding:4px 0">${chipArch(a,40)}<div class="grow" style="min-width:0"><b class="ell" style="display:block">${esc(a.nombre)}</b><div class="mut">${fTam(a.tam)}</div></div></div>`).join('')}</div>
+   <h3>¿Qué es?</h3>${info?'':'<div class="mut" style="font-size:12px;margin:-4px 4px 8px">⏳ Revisando el documento…</div>'}
+   ${ops.map(o=>`<div class="card tap row" data-d="${o[0]}" style="gap:12px;${o[0]===sug?'border:2px solid '+o[2]:''}"><span class="pi" style="background:${o[2]};color:#fff;width:42px;height:42px;font-size:20px">${o[1]}</span><div class="grow" style="min-width:0"><b>${o[3]}</b>${o[0]===sug?' <span class="badge b-ent">Sugerido</span>':''}
+     <div class="mut" style="font-size:12px">${o[0]==='llego'&&sug==='llego'&&info&&info.sol?'De '+esc(scCli(info.sol))+(scProyN(info.sol)?' · '+esc(scProyN(info.sol)):''):o[4]}</div></div>${ico('chev',18)}</div>`).join('')}`,recibPintar);
+  document.querySelectorAll('#sbody [data-d]').forEach(e=>e.onclick=()=>recibIr(e.dataset.d))}
+async function recibIr(d){const {l,info}=RECIB,a=l[0];
+  if(d==='plano'||d==='proy'){pila.length=0;_recibPrev146(l);setTimeout(()=>{const t=d==='proy'&&$('#rproy');if(t)t.scrollIntoView({behavior:'smooth'})},200);return}
+  if(d==='venta'){const f=recibFile(a);if(!f)return toast('No se pudo leer el archivo');toast('⏳ Leyendo '+a.nombre+'…');let r=info&&info.r;
+    if(!r||(!r.items.length&&!r.total)){try{r=vtInterpretar(await vtLineas(f),a.nombre)}catch(e){r=r||{archivo:a.nombre,items:[]}}finally{try{ocupado()}catch(e){}}}
+    VTA={id:null,r,f:{nombre:a.nombre,mime:a.mime||mimeDe(a),b64:''}};VTA.docFid=a.fid;pila.length=0;return vtArchivoPrevia()}
+  if(d==='arq'){const f=recibFile(a);pila.length=0;SCA=null;const c=info&&info.r&&clienteDePdf(info.r);scEnviarArq(c?{clienteId:c.id}:{});
+    if(SCA&&f){const b64=await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.readAsDataURL(f)});SCA.files=l.map((x,i)=>({nombre:x.nombre,mime:x.mime||mimeDe(x),b64:i===0?b64:(()=>{try{return AND.leerArchivoPlanoB64(x.fid)}catch(e){return ''}})()})).filter(x=>x.b64&&/pdf|image/.test(x.mime));SCA.adj='arch';scEnviarArq(SCA.o)}return}
+  if(d==='llego'){const L=solcots().filter(x=>scSin(x)||x.estado==='realizada').sort((x,y)=>(y.enviado||y.creado||0)-(x.enviado||x.creado||0)),s0=info&&info.sol;
+    abrirSheet('reciblleg','¿De cuál solicitud es?',`<div class="card mut" style="font-size:12.5px">El archivo queda guardado con la solicitud y luego se lo envías al cliente.</div>
+     ${L.map(x=>`<div class="card tap row" data-s="${x.id}" style="gap:10px;${s0&&s0.id===x.id?'border:2px solid #1e8e3e':''}"><div class="grow" style="min-width:0"><b class="ell" style="display:block">${esc(scCli(x))}</b><div class="mut" style="font-size:12px">${esc(String(x.desc||'').slice(0,70))}${scProyN(x)?' · '+esc(scProyN(x)):''} · ${fFecha(x.fecha)}</div></div>${s0&&s0.id===x.id?'<span class="badge b-ent">Sugerida</span>':''}</div>`).join('')}`,()=>recibIr('llego'));
+    document.querySelectorAll('#sbody [data-s]').forEach(e=>e.onclick=()=>{const x=solc(e.dataset.s);x.pdf={fid:a.fid,nombre:a.nombre,mime:a.mime||'application/pdf'};x.llego=hoy();
+      if(info&&info.r&&info.r.numero&&!x.nro)x.nro=String(info.r.numero).padStart(4,'0')+(info.r.yy?'-'+info.r.yy:'');save();scEstado(x.id,'realizada');pila.length=0;cerrarTodo();scEnviarCli(x.id)});return}}
+/* la venta creada desde un archivo compartido guarda el archivo que ya está en el teléfono */
+const _vtPrev146=vtArchivoPrevia;vtArchivoPrevia=function(){const r=_vtPrev146.apply(this,arguments);try{if(VTA&&VTA.docFid){const b=$('#vaOk'),fid=VTA.docFid,f=VTA.f;if(b){const o=b.onclick;b.onclick=()=>{const keep=formVenta;formVenta=function(id,pre){if(pre&&!pre.doc)pre.doc={fid,nombre:f.nombre,mime:f.mime};formVenta=keep;return keep.apply(this,arguments)};o()}}}}catch(e){}return r};
 
 /* ===== ajustes de la versión web (PWA) ===== */
 if(AND&&AND.web){

@@ -1,9 +1,9 @@
 {
   "vendedores": {
-    "versionCode": 136,
-    "versionName": "14.4",
+    "versionCode": 137,
+    "versionName": "14.5",
     "apk": "Benderrack_Vendedores.apk",
-    "notas": "• Ventas y cobros: «📎 Llenar desde la cotización o factura» lee el PDF, Excel, Word, CSV o la foto y pone solo el cliente, el Nº, la factura, el monto y la mercancía; el documento queda guardado con la venta.\n• Ventas y cobros (avances, pagos, lo pendiente y cuándo dijo que paga) y resultado de las cotizaciones con el cliente."
+    "notas": "• Comparte un archivo desde Outlook, WhatsApp, Drive… a «Benderrack» y te pregunta qué es: Llegó la cotización del arquitecto, Venta o factura, Levantamiento para cotizar, Plano o Proyecto. Lee el documento y te sugiere la opción.\n• También acepta Excel, Word y CSV, y «Abrir con Benderrack».\n• La venta se llena sola desde la cotización o factura."
   },
   "clientes": {
     "versionCode": 8,
