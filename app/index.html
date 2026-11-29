@@ -738,7 +738,7 @@ function vAjustes(){
    <button class="btn full sec" onclick="exportCSV('productos')">📄 Exportar detalle de productos</button>
    <button class="btn full sec" onclick="exportCSV('pagos')">📄 Exportar pagos</button>
    <button class="btn full sec" onclick="exportCSV('clientes')">📄 Exportar clientes con balance</button></div>
-  ${AND&&AND.web?`<h3>Versión web</h3><div class="card"><b>Benderrack Vendedores web · v14.5</b><div class="mut" style="margin-top:4px">Se actualiza sola cuando la abres con internet y funciona sin internet. Tus datos se guardan en este navegador: haz copias de seguridad seguido (Ajustes → Copia de seguridad).</div>
+  ${AND&&AND.web?`<h3>Versión web</h3><div class="card"><b>Benderrack Vendedores web · v14.6</b><div class="mut" style="margin-top:4px">Se actualiza sola cuando la abres con internet y funciona sin internet. Tus datos se guardan en este navegador: haz copias de seguridad seguido (Ajustes → Copia de seguridad).</div>
    <div class="btns" style="margin-top:8px"><button class="btn" onclick="__instalarWeb()">📲 Instalar en este equipo</button><a class="btn sec" href="${esc(urlApkClientes().replace('Benderrack_Clientes.apk','Benderrack_Vendedores.apk')||'#')}" download>⬇ App para Android (APK)</a></div></div>
 `:`  <h3>Actualizaciones</h3><div class="card"><div class="row"><div class="grow"><b>Versión instalada:</b> ${AND&&AND.version?esc(AND.version()):'2.x'}<div class="mut">${otaKv('act_ultima')?'Última revisión: '+fHora(otaKv('act_ultima')):'Aún no se ha revisado'}</div></div></div>
    <label>Dirección del archivo de versiones (version.json)</label><input id="otau" value="${esc(otaKv('act_url')||OTA_URL_DEFECTO)}" placeholder="https://servidor.empresa.com/benderrack/version.json">
@@ -777,7 +777,7 @@ function vAjustes(){
   <h3>Copia en archivo</h3><div class="card"><div class="mut">${infoDatos()}</div><div class="mut">Guarda una copia en un archivo (Drive, Descargas, etc.).</div>
    <button class="btn full" onclick="backup()">💾 Guardar copia en archivo</button>
    <button class="btn full red" onclick="restaurar()">♻️ Restaurar desde archivo</button></div>
-  <div class="mut" style="text-align:center;margin-top:16px">${db.clientes.length} clientes · ${db.pedidos.length} pedidos · ${db.visitas.length} visitas · Benderrack Vendedores v14.5${AND&&AND.version?' · instalada '+esc(AND.version()):''}</div>`;
+  <div class="mut" style="text-align:center;margin-top:16px">${db.clientes.length} clientes · ${db.pedidos.length} pedidos · ${db.visitas.length} visitas · Benderrack Vendedores v14.6${AND&&AND.version?' · instalada '+esc(AND.version()):''}</div>`;
 }
 function csv(rows){return '﻿'+rows.map(r=>r.map(v=>{v=v==null?'':String(v);return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')}
 function exportCSV(t){
@@ -10188,6 +10188,184 @@ async function recibIr(d){const {l,info}=RECIB,a=l[0];
       if(info&&info.r&&info.r.numero&&!x.nro)x.nro=String(info.r.numero).padStart(4,'0')+(info.r.yy?'-'+info.r.yy:'');save();scEstado(x.id,'realizada');pila.length=0;cerrarTodo();scEnviarCli(x.id)});return}}
 /* la venta creada desde un archivo compartido guarda el archivo que ya está en el teléfono */
 const _vtPrev146=vtArchivoPrevia;vtArchivoPrevia=function(){const r=_vtPrev146.apply(this,arguments);try{if(VTA&&VTA.docFid){const b=$('#vaOk'),fid=VTA.docFid,f=VTA.f;if(b){const o=b.onclick;b.onclick=()=>{const keep=formVenta;formVenta=function(id,pre){if(pre&&!pre.doc)pre.doc={fid,nombre:f.nombre,mime:f.mime};formVenta=keep;return keep.apply(this,arguments)};o()}}}}catch(e){}return r};
+
+
+/* ================= v14.6: recrear el plano en la app desde el PDF de AutoCAD (planos de Bender) o un DXF ================= */
+/* ---- 1. leer el PDF vectorial: textos y líneas en coordenadas de la hoja ---- */
+async function planoPdfVec(buf){const Lb=await lectorPdf(),doc=await Lb.getDocument({data:new Uint8Array(buf),isEvalSupported:false}).promise,pg=await doc.getPage(1),vp=pg.getViewport({scale:1});
+  const tc=await pg.getTextContent(),T=tc.items.filter(i=>i.str&&i.str.trim()).map(i=>{const t=i.transform,rot=Math.round(Math.atan2(t[1],t[0])*180/Math.PI);return{s:i.str.replace(/\s+/g,' ').trim(),x:t[4],y:t[5],rot:((rot%360)+360)%360,w:i.width||0,h:Math.hypot(t[2],t[3])||8}});
+  const capN={};try{const cfg=await doc.getOptionalContentConfig();for(const [id,g] of cfg)capN[id]=g.name}catch(e){}
+  const ops=await pg.getOperatorList(),O=pdfjsLib.OPS,P=[];let ctm=[1,0,0,1,0,0];const st=[],mc=[];const capa=()=>{for(let j=mc.length-1;j>=0;j--)if(mc[j]!=null)return mc[j];return''};
+  const mul=(a,b)=>[a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]];
+  const ap=(x,y)=>[ctm[0]*x+ctm[2]*y+ctm[4],ctm[1]*x+ctm[3]*y+ctm[5]];
+  for(let i=0;i<ops.fnArray.length;i++){const fn=ops.fnArray[i],a=ops.argsArray[i];
+    if(fn===O.beginMarkedContentProps){const pr=a&&a[1];mc.push(pr&&pr.type==='OCG'?(capN[pr.id]||pr.id):null)}else if(fn===O.beginMarkedContent)mc.push(null);else if(fn===O.endMarkedContent)mc.pop();
+    else if(fn===O.save)st.push(ctm.slice());else if(fn===O.restore)ctm=st.pop()||[1,0,0,1,0,0];else if(fn===O.transform)ctm=mul(ctm,a);
+    else if(fn===O.constructPath){const op=a[0],c=a[1];let k=0,cur=null;
+      const cp=capa();for(const o of op){if(o===O.moveTo){cur=[ap(c[k],c[k+1])];cur.capa=cp;P.push(cur);k+=2}else if(o===O.lineTo){if(!cur){cur=[];cur.capa=cp;P.push(cur)}cur.push(ap(c[k],c[k+1]));k+=2}
+        else if(o===O.curveTo){if(cur)cur.push(ap(c[k+4],c[k+5]));k+=6}else if(o===O.curveTo2||o===O.curveTo3){if(cur)cur.push(ap(c[k+2],c[k+3]));k+=4}
+        else if(o===O.closePath){if(cur&&cur.length)cur.push(cur[0].slice())}else if(o===O.rectangle){const x=c[k],y=c[k+1],w=c[k+2],h=c[k+3];cur=[ap(x,y),ap(x+w,y),ap(x+w,y+h),ap(x,y+h),ap(x,y)];cur.capa=cp;P.push(cur);k+=4}}}}
+  return{W:vp.width,H:vp.height,T,P:P.filter(p=>p.length>=2),capas:Object.values(capN)}}
+/* ---- 2. entender el plano de Bender ---- */
+const pbb=P=>{const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);return{x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)}};
+const plen=P=>P.reduce((s,p,i)=>i?s+Math.hypot(p[0]-P[i-1][0],p[1]-P[i-1][1]):0,0);
+function planoAnalizar(D){const {W,H,T}=D,R={W,H};const TBx=W*0.855,enTB=t=>t.x>=TBx;
+  /* cajetín */
+  const TB=T.filter(enTB),lab=re=>TB.find(t=>re.test(t.s)),der=l=>l?TB.filter(t=>Math.abs(t.y-l.y)<3&&t.x>l.x+l.w-1).sort((a,b)=>a.x-b.x).map(t=>t.s).join(' '):'';
+  const lc=lab(/^CLIENTE$/i),ld=lab(/^DISE[ÑN]O$/i),lv=lab(/^VENDEDOR$/i);
+  if(lc&&ld)R.cliente=TB.filter(t=>t.y<lc.y-2&&t.y>ld.y+2&&!/^(CLIENTE)$/i.test(t.s)).sort((a,b)=>b.y-a.y).map(t=>t.s).join(' ').trim();
+  const nombreBajo=l=>{if(!l)return'';const c=TB.filter(t=>t.y<l.y-2&&t.y>l.y-12&&!/^-+$|^CEL|^X+/i.test(t.s)).sort((a,b)=>b.y-a.y)[0];return c?c.s:''};
+  R.diseno=nombreBajo(ld);R.vendedor=nombreBajo(lv);R.cad=der(lab(/^CAD\.?$/i));R.cot=der(lab(/^COTIZACI[OÓ]N\s*NO\.?$/i));
+  const ls=TB.find(t=>/\b(RACK\s+\w+|ENTREPISO|MEZZANINE|CANTILEVER|DRIVE|PUSH|DIN[AÁ]MICO|SHUTTLE|ESTANTER\w*)/i.test(t.s)&&!/BENDER/i.test(t.s));R.sistema=ls?ls.s:'';
+  const tt=T.find(t=>/\d+\s*M[OÓ]DULOS?\s+DE\s+\d+\s+NIVEL/i.test(t.s));if(tt){const m=tt.s.match(/(\d+)\s*M[OÓ]DULOS?\s+DE\s+(\d+)\s+NIVEL/i);R.mod=+m[1];R.niv=+m[2];R.suelo=/SUELO|PISO/i.test(tt.s);R.titulo=tt.s}
+  /* números (cotas) */
+  const N=T.filter(t=>!enTB(t)&&/^\d{2,5}$/.test(t.s)).map(t=>Object.assign({},t,{v:+t.s,h0:t.rot===90||t.rot===270}));
+  /* escala: cada cota junto a su línea de cota (paralela, al lado del texto) */
+  const segs=[];D.P.forEach(P=>{for(let i=1;i<P.length;i++)segs.push([P[i-1][0],P[i-1][1],P[i][0],P[i][1]])});
+  const rat=[];N.forEach(n=>{const cx=n.h0?n.x:n.x+n.w/2,cy=n.h0?n.y+n.w/2:n.y;
+    segs.forEach(s=>{const hz=Math.abs(s[1]-s[3])<0.3,vt=Math.abs(s[0]-s[2])<0.3;if(n.h0?!vt:!hz)return;const L=n.h0?Math.abs(s[3]-s[1]):Math.abs(s[2]-s[0]);if(L<8)return;
+      if(n.h0){if(Math.abs(s[0]-cx)>9||cy<Math.min(s[1],s[3])||cy>Math.max(s[1],s[3]))return}else{if(Math.abs(s[1]-cy)>9||cx<Math.min(s[0],s[2])||cx>Math.max(s[0],s[2]))return}
+      rat.push(n.v/L)})});
+  rat.sort((a,b)=>a-b);let best=null,bn=0;rat.forEach(r=>{const c=rat.filter(q=>Math.abs(q-r)/r<0.02).length;if(c>bn){bn=c;best=r}});
+  R.mmPt=best?rat.filter(q=>Math.abs(q-best)/best<0.02).reduce((a,b)=>a+b,0)/bn:null;R.escVotos=bn;
+  /* módulos: cotas de larguero repetidas, agrupadas por fila */
+  const cnt={};N.forEach(n=>{if(n.v>=800&&n.v<=4500)cnt[n.v]=(cnt[n.v]||0)+1});
+  const B=N.filter(n=>cnt[n.v]>=2&&n.v>=800&&n.v<=4500),rows=[];
+  B.forEach(n=>{const k=n.h0?n.x:n.y;let r=rows.find(r=>r.h0===n.h0&&Math.abs(r.k-k)<3);if(!r){r={h0:n.h0,k,L:[]};rows.push(r)}r.L.push(n)});
+  rows.forEach(r=>{r.n=r.L.length;r.ymin=Math.min(...r.L.map(n=>n.y))});
+  let plan=rows;if(rows.length>1){const tot=R.mod;let mejor=null;const nR=rows.length;
+    if(tot&&nR<=14){for(let m=1;m<(1<<nR);m++){const S=rows.filter((r,i)=>m&(1<<i));if(S.reduce((a,r)=>a+r.n,0)!==tot)continue;const sc=S.length*1000+S.reduce((a,r)=>a+r.ymin,0)/1000;if(!mejor||sc>mejor.sc)mejor={S,sc}}}
+    if(mejor)plan=mejor.S;else{const low=rows.slice().sort((a,b)=>a.ymin-b.ymin)[0];if(!low.h0&&rows.some(r=>r!==low))plan=rows.filter(r=>r!==low)}}
+  const PL=[].concat(...plan.map(r=>r.L));R.modCont=PL.length;
+  const vc={};PL.forEach(n=>vc[n.v]=(vc[n.v]||0)+1);R.vigas=Object.entries(vc).sort((a,b)=>b[1]-a[1]).map(([v,c])=>({v:+v,c}));R.viga=R.vigas[0]?R.vigas[0].v:null;R.orient=plan[0]?(plan[0].h0?'v':'h'):'h';
+  const pb=PL.length?{x0:Math.min(...PL.map(n=>n.x)),x1:Math.max(...PL.map(n=>n.x+(n.h0?0:n.w))),y0:Math.min(...PL.map(n=>n.y)),y1:Math.max(...PL.map(n=>n.y+(n.h0?n.w:0)))}:null;
+  /* paredes: capa de muros (o la «0») cerca de los racks del plano; se toma la línea de afuera y se unen los tramos */
+  const esRack=c=>/LARGUER|ESCALA|RACK|BEAM|FRAME|UPRIGHT|MODUL/i.test(c||''),esOtra=c=>/TITUL|TARJETA|COTA|DIM|TEXT|MOBIL|PUERTA/i.test(c||'');
+  const frame=P=>{const b=pbb(P);return(b.x1-b.x0)>W*0.6&&(b.y1-b.y0)>H*0.6};
+  const cerca=(b,n,m)=>n.x>=b.x0-m&&n.x<=b.x1+m&&n.y>=b.y0-m&&n.y<=b.y1+m;
+  const RK=D.P.filter(P=>esRack(P.capa)),RP=RK.filter(P=>{const b=pbb(P);return PL.some(n=>cerca(b,n,8))}),RE=RK.filter(P=>!RP.includes(P)&&pbb(P).x0<TBx);
+  const Rp=RP.length?pbb([].concat(...RP)):pb,Re=RE.length?pbb([].concat(...RE)):null;
+  const solapa=(a,b)=>{const w=Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0),h=Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0);return w>0&&h>0?w*h:0};
+  let C=D.P.filter(P=>!esRack(P.capa)&&!esOtra(P.capa)&&!frame(P)&&pbb(P).x1<TBx);
+  if(Rp){const pw=Math.max(Rp.x1-Rp.x0,40),ph=Math.max(Rp.y1-Rp.y0,40),E={x0:Rp.x0-pw*0.7,x1:Rp.x1+pw*0.7,y0:Rp.y0-ph*0.7,y1:Rp.y1+ph*0.7},mn=Math.max(pw,ph)*0.12;
+    C=C.filter(P=>{const b=pbb(P),ar=Math.max((b.x1-b.x0)*(b.y1-b.y0),1);if(!solapa(b,E))return false;if(plen(P)<mn)return false;if(P.length<3&&plen(P)<Math.max(pw,ph)*0.5)return false;
+      if(Re&&solapa(b,Re)>0.3*ar&&!solapa(b,Rp))return false;return true});
+    /* quitar líneas de cota: rectas con un número al lado */
+    C=C.filter(P=>{if(P.length>2)return true;const [a,b]=[P[0],P[P.length-1]],hz=Math.abs(a[1]-b[1])<0.5;return !N.some(n=>hz?(Math.abs(n.y-a[1])<9&&n.x>=Math.min(a[0],b[0])-2&&n.x<=Math.max(a[0],b[0])+2):(Math.abs(n.x-a[0])<9&&n.y>=Math.min(a[1],b[1])-2&&n.y<=Math.max(a[1],b[1])+2))})}
+  /* fuera columnas, marcos y figuras chicas (< 2.5 m) y copias repetidas */
+  if(R.mmPt){const lim=2500/R.mmPt;C=C.filter(P=>{const b=pbb(P);return Math.max(b.x1-b.x0,b.y1-b.y0)>=lim})}
+  {const vis=new Set();C=C.filter(P=>{const b=pbb(P),k=[b.x0,b.x1,b.y0,b.y1].map(v=>Math.round(v)).join(',')+':'+Math.round(plen(P));if(vis.has(k))return false;vis.add(k);return true})}
+  /* doble línea: de cada par paralelo cercano queda el de afuera */
+  const dSeg=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy;let t=L2?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L2:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)};
+  const dPol=(p,Q)=>{let m=1e9;for(let i=1;i<Q.length;i++)m=Math.min(m,dSeg(p,Q[i-1],Q[i]));return m};
+  if(C.length){const Ga=pbb([].concat(...C)),cx=(Ga.x0+Ga.x1)/2,cy=(Ga.y0+Ga.y1)/2,dc=P=>{const b=pbb(P);return Math.hypot((b.x0+b.x1)/2-cx,(b.y0+b.y1)/2-cy)+((b.x1-b.x0)+(b.y1-b.y0))/2};
+    const fuera=new Set();C.forEach(a=>C.forEach(b=>{if(a===b||fuera.has(a)||fuera.has(b))return;if(a.every(p=>dPol(p,b)<9)&&dc(a)<dc(b))fuera.add(a)}));C=C.filter(P=>!fuera.has(P))}
+  if(C.length){const G=pbb([].concat(...C)),tol=R.mmPt?Math.max(15,1500/R.mmPt):15,area=b=>(b.x1-b.x0)*(b.y1-b.y0);const rest=C.map(p=>p.slice()).sort((a,b)=>plen(b)-plen(a)),cad=[];
+    while(rest.length){let ch=rest.shift();for(;;){const e=ch[ch.length-1],s0=ch[0];let bi=-1,bd=tol,modo=0;
+        rest.forEach((p,i)=>{const q0=p[0],q1=p[p.length-1],ds=[[Math.hypot(q0[0]-e[0],q0[1]-e[1]),1],[Math.hypot(q1[0]-e[0],q1[1]-e[1]),2],[Math.hypot(q1[0]-s0[0],q1[1]-s0[1]),3],[Math.hypot(q0[0]-s0[0],q0[1]-s0[1]),4]];ds.forEach(([d,m])=>{if(d<bd){bd=d;bi=i;modo=m}})});
+        if(bi<0)break;const p=rest.splice(bi,1)[0];ch=modo===1?ch.concat(p):modo===2?ch.concat(p.reverse()):modo===3?p.concat(ch):p.reverse().concat(ch)}
+      cad.push(ch)}
+    cad.sort((a,b)=>area(pbb(b))-area(pbb(a)));let ch=cad[0];
+    /* nave en L o en T: rectángulos cerrados que se tocan → un solo contorno */
+    const rect=c=>{const b=pbb(c);return c.length>=4&&c.length<=6&&Math.hypot(c[0][0]-c[c.length-1][0],c[0][1]-c[c.length-1][1])<3&&c.every(p=>(Math.abs(p[0]-b.x0)<2||Math.abs(p[0]-b.x1)<2)&&(Math.abs(p[1]-b.y0)<2||Math.abs(p[1]-b.y1)<2))};
+    if(rect(ch)){const B=[pbb(ch)],t=4;cad.slice(1).filter(rect).forEach(c=>{const b=pbb(c);if(area(b)>0.15*area(B[0])&&B.some(o=>b.x0<=o.x1+t&&b.x1>=o.x0-t&&b.y0<=o.y1+t&&b.y1>=o.y0-t)&&!B.some(o=>b.x0>=o.x0-t&&b.x1<=o.x1+t&&b.y0>=o.y0-t&&b.y1<=o.y1+t))B.push(b)});
+      if(B.length>1){const sn=v=>Math.round(v/t)*t;B.forEach(b=>{b.x0=sn(b.x0);b.x1=sn(b.x1);b.y0=sn(b.y0);b.y1=sn(b.y1)});const xs=[...new Set(B.flatMap(b=>[b.x0,b.x1]))].sort((a,b)=>a-b),ys=[...new Set(B.flatMap(b=>[b.y0,b.y1]))].sort((a,b)=>a-b);
+        const llena=(i,j)=>i>=0&&j>=0&&i<xs.length-1&&j<ys.length-1&&B.some(b=>(xs[i]+xs[i+1])/2>b.x0&&(xs[i]+xs[i+1])/2<b.x1&&(ys[j]+ys[j+1])/2>b.y0&&(ys[j]+ys[j+1])/2<b.y1);
+        const E=[];for(let i=0;i<xs.length-1;i++)for(let j=0;j<ys.length-1;j++)if(llena(i,j)){if(!llena(i,j-1))E.push([[xs[i],ys[j]],[xs[i+1],ys[j]]]);if(!llena(i+1,j))E.push([[xs[i+1],ys[j]],[xs[i+1],ys[j+1]]]);if(!llena(i,j+1))E.push([[xs[i+1],ys[j+1]],[xs[i],ys[j+1]]]);if(!llena(i-1,j))E.push([[xs[i],ys[j+1]],[xs[i],ys[j]]])}
+        if(E.length){const o=[E[0][0],E[0][1]];E.splice(0,1);while(E.length){const e=o[o.length-1],k=E.findIndex(s=>s[0][0]===e[0]&&s[0][1]===e[1]);if(k<0)break;o.push(E[k][1]);E.splice(k,1)}
+          const q=o.filter((p,i)=>{if(i===0||i===o.length-1)return true;const a=o[i-1],c=o[i+1];return !((a[0]===p[0]&&p[0]===c[0])||(a[1]===p[1]&&p[1]===c[1]))});ch=q}}}
+    if(area(pbb(ch))<0.5*area(G))ch=[[G.x0,G.y0],[G.x1,G.y0],[G.x1,G.y1],[G.x0,G.y1],[G.x0,G.y0]];
+    R.muro=ch;R.muroBB=pbb(ch);R.tramos=C.length;R.piezas=cad.length}
+  /* elevación: la escala lateral (fondo) y su altura */
+  const fuera=n=>!R.muroBB||n.x<R.muroBB.x0-4||n.x>R.muroBB.x1+4||n.y<R.muroBB.y0-4||n.y>R.muroBB.y1+4,EV=N.filter(n=>fuera(n)&&!PL.includes(n));
+  const prof=EV.filter(n=>!n.h0&&n.v>=400&&n.v<=1500&&n.v!==R.viga).sort((a,b)=>a.y-b.y)[0];
+  if(prof){R.prof=prof.v;const V=EV.filter(n=>n.h0&&n.v>=1500&&n.v<=15000).sort((a,b)=>Math.abs(a.x-prof.x)-Math.abs(b.x-prof.x));if(V[0])R.alto=V[0].v;const techo=EV.filter(n=>n.h0&&n.v>(R.alto||0)).sort((a,b)=>b.v-a.v)[0];if(techo)R.techo=techo.v}
+  else{const V=EV.filter(n=>n.h0&&n.v>=1500&&n.v<=15000).sort((a,b)=>a.v-b.v);if(V[0])R.alto=V[0].v}
+  /* medidas del área (por si no se ven las paredes) */
+  const libres=N.filter(n=>!PL.includes(n)&&(!R.muroBB||!fuera(n))),hz=libres.filter(n=>!n.h0),vt=libres.filter(n=>n.h0);
+  R.ancho=hz.length?Math.max(...hz.map(n=>n.v)):null;R.largo=vt.length?Math.max(...vt.map(n=>n.v)):null;
+  if(R.muro&&R.mmPt){const b=R.muroBB;R.anchoM=(b.x1-b.x0)*R.mmPt/1000;R.largoM=(b.y1-b.y0)*R.mmPt/1000;R.pts=R.muro.map(p=>[(p[0]-b.x0)*R.mmPt/1000,(b.y1-p[1])*R.mmPt/1000])}
+  return R}
+/* ---- 3. DXF (texto): líneas, polilíneas y textos en milímetros, por capas ---- */
+function planoDxf(txt){const L=String(txt).split(/\r?\n/);const pares=[];for(let i=0;i+1<L.length;i+=2)pares.push([L[i].trim(),L[i+1].replace(/\s+$/,'')]);
+  let i=pares.findIndex(p=>p[0]==='2'&&p[1]==='ENTITIES');if(i<0)return null;const P=[],T=[],capas={};let ins=4;
+  const hi=pares.findIndex(p=>p[0]==='9'&&p[1]==='$INSUNITS');if(hi>=0&&pares[hi+1])ins=+pares[hi+1][1];const f=ins===1?25.4:ins===2?304.8:ins===5?10:ins===6?1000:1;
+  let e=null;const fin=()=>{if(!e)return;const c=e.layer||'0';capas[c]=(capas[c]||0)+1;
+    if(e.t==='LINE')P.push({c,p:[[e.x*f,e.y*f],[e.x1*f,e.y1*f]]});else if((e.t==='LWPOLYLINE'||e.t==='POLYLINE')&&e.v&&e.v.length>=2){const p=e.v.map(v=>[v[0]*f,v[1]*f]);if(e.cerrada)p.push(p[0].slice());P.push({c,p})}
+    else if(e.t==='TEXT'||e.t==='MTEXT')T.push({c,s:String(e.s||'').replace(/\\P/g,' ').replace(/\{|\}|\\[A-Za-z][^;]*;/g,'').trim(),x:e.x*f,y:e.y*f,rot:Math.round(e.rot||0),w:0,h:(e.h||100)*f});
+    else if(e.t==='DIMENSION'&&e.m!=null)T.push({c,s:String(Math.round(e.m*f)),x:(e.x||0)*f,y:(e.y||0)*f,rot:0,w:0,h:100,dim:true});e=null};
+  let poly=null;
+  for(i=i+1;i<pares.length;i++){const [g,v]=pares[i];if(g==='0'){if(v==='VERTEX'&&poly){e={t:'VERTEX'};continue}if(v==='SEQEND'){if(poly){e=poly;poly=null;fin()}continue}fin();if(v==='ENDSEC')break;e={t:v,v:[]};if(v==='POLYLINE')poly=e;continue}
+    if(!e)continue;const n=+v;
+    if(e.t==='VERTEX'){if(g==='10')poly.v.push([n,0]);else if(g==='20'&&poly.v.length)poly.v[poly.v.length-1][1]=n;continue}
+    if(g==='8')e.layer=v;else if(g==='10'){if(e.t==='LWPOLYLINE')e.v.push([n,0]);else e.x=n}else if(g==='20'){if(e.t==='LWPOLYLINE'&&e.v.length)e.v[e.v.length-1][1]=n;else e.y=n}
+    else if(g==='11')e.x1=n;else if(g==='21')e.y1=n;else if(g==='1')e.s=(e.s||'')+v;else if(g==='3')e.s=(e.s||'')+v;else if(g==='40')e.h=n;else if(g==='50')e.rot=n;else if(g==='42'&&e.t==='DIMENSION')e.m=n;
+    else if(g==='70'&&(e.t==='LWPOLYLINE'||e.t==='POLYLINE'))e.cerrada=(n&1)===1}
+  fin();return{P,T,capas}}
+/* ---- 4. pantalla ---- */
+let PLR=null;
+function abrirRecrearPlano(){const i=document.createElement('input');i.type='file';i.accept='application/pdf,.pdf,.dxf,.dwg';i.style.display='none';document.body.appendChild(i);
+  i.onchange=async()=>{const f=i.files[0];i.remove();if(!f)return;planoRecrear({nombre:f.name,buf:await f.arrayBuffer()})};i.click()}
+async function planoRecrear(a){const n=String(a.nombre||'').toLowerCase();
+  if(/\.dwg$/.test(n))return abrirSheet('plr','Recrear plano',`<div class="card"><b>📐 ${esc(a.nombre)}</b><div style="margin-top:8px;font-size:13.5px">El DWG es el formato cerrado de AutoCAD y el teléfono no lo puede leer directo. Para recrearlo:</div>
+     <div style="font-size:13.5px;margin-top:6px;line-height:1.6">1. En AutoCAD: <b>Guardar como → DXF</b> (o «Exportar → PDF», como los planos de Bender).<br>2. Compártelo a Benderrack o elígelo aquí.<br><span class="mut">Sin AutoCAD: el programa gratis «ODA File Converter» en la computadora pasa DWG a DXF.</span></div></div>
+     <button class="btn full" onclick="pila.pop();abrirRecrearPlano()">Elegir el PDF o DXF</button>`);
+  toast('⏳ Leyendo el plano…');let R;
+  try{if(/\.dxf$/.test(n)){const D=planoDxf(new TextDecoder().decode(a.buf));if(!D||!D.P.length)throw new Error('El DXF no trae dibujo');PLR={a,dxf:D,capasSel:Object.keys(D.capas).filter(c=>/mur|wall|pared|arq|a-wall|estruct/i.test(c))};return planoDxfCapas()}
+    const D=await planoPdfVec(a.buf);if(!D.P.length)throw new Error('El PDF no trae líneas (parece escaneado). Usa «Proyecto desde cero → Desde un archivo» y cálcalo');R=planoAnalizar(D)}
+  catch(e){return alert('No se pudo leer el plano: '+e.message)}
+  PLR={a,R};planoRecrearPrevia()}
+function planoRecrearPrevia(){const {a,R}=PLR,c=R.cliente?clienteDePdf({empresa:R.cliente}):null,m=v=>v?pdcF(v/1000)+' m':'—';
+  const area=R.anchoM&&R.largoM?pdcF(R.anchoM)+' × '+pdcF(R.largoM)+' m':(R.ancho&&R.largo?m(R.ancho)+' × '+m(R.largo):'—');
+  abrirSheet('plr','Recrear plano',`<div class="card"><b>📐 ${esc(a.nombre)}</b><div class="mut" style="font-size:12.5px;margin-top:2px">Esto es lo que encontré. Revísalo: luego se abre en «Plano en limpio» para ajustar.</div></div>
+   <div class="card" style="font-size:13.5px;line-height:1.7">
+     <div>👤 Cliente: <b>${esc(R.cliente||'—')}</b>${c?' <span class="badge b-ent">ya está en la app</span>':R.cliente?' <span class="badge b-pend">nuevo</span>':''}</div>
+     <div>🏷 Sistema: <b>${esc(R.sistema||'—')}</b>${R.titulo?' · '+esc(R.titulo):''}</div>
+     <div>🧾 Cotización: <b>${esc(R.cot||'—')}</b> · Plano ${esc(R.cad||'—')}${R.diseno?' · diseñó '+esc(R.diseno):''}</div>
+     <div>📏 Escala: ${R.mmPt?'<b>1 cm de la hoja = '+pdcF(R.mmPt*72/2.54/1000)+' m</b> ('+R.escVotos+' cotas coinciden)':'<b style="color:var(--bad)">no encontrada</b>'}</div>
+     <div>🧱 Paredes: ${R.pts?'<b>'+(R.pts.length-1)+' tramos</b> · área '+area:'<span style="color:var(--bad)">no las encontré</span> · medidas '+area}</div>
+     <div>🗄 Módulos en el plano: <b>${R.modCont||0}</b>${R.mod?' (el título dice '+R.mod+')':''} · largueros ${R.vigas&&R.vigas.length?R.vigas.map(x=>x.c+' × '+m(x.v)).join(', '):'—'}</div>
+     <div>🪜 Marco: alto <b>${m(R.alto)}</b> · fondo <b>${m(R.prof)}</b> · niveles <b>${R.niv||'—'}</b>${R.suelo?' + suelo':''}${R.techo?' · altura disponible '+m(R.techo):''}</div></div>
+   <button class="btn full" id="plrok">✏️ Abrir en Plano en limpio</button>
+   <div class="mut" style="font-size:11.5px;margin:6px 4px">Se crea el proyecto con este cliente y estas medidas de rack; el archivo original queda guardado con el plano. Las cotas que no son de paredes ni de racks no se pasan.</div>`,planoRecrearPrevia);
+  $('#plrok').onclick=()=>planoRecrearAbrir()}
+function planoRecrearAbrir(){const {a,R}=PLR;let cid='';const c=R.cliente?clienteDePdf({empresa:R.cliente}):null;
+  if(c)cid=c.id;else if(R.cliente){const nc={id:uid(),creado:hoy(),nombre:R.cliente.replace(/\s+/g,' '),tel:'',contacto:'',correo:'',rnc:'',dir:'',notas:'Creado desde el plano '+(R.cad||a.nombre)};db.clientes.push(nc);cid=nc.id}
+  const sis={tipo:/manual/i.test(R.sistema)?'Rack manual':/selectivo/i.test(R.sistema)?'Rack selectivo':(R.sistema?R.sistema.replace(/^rack/i,'Rack'):PDC_SIS_DEF.tipo)};
+  if(R.viga)sis.viga=R.viga/1000;if(R.prof)sis.prof=R.prof/1000;if(R.alto)sis.alto=R.alto/1000;if(R.niv)sis.niv=R.niv+(R.suelo?1:0);if(R.techo)sis.techo=String(R.techo/1000);sis.orient=R.orient||'h';
+  window.__plrPend={sis,clienteId:cid,cliente:c?c.nombre:R.cliente||'',nombre:'Plano '+(R.cliente||a.nombre.replace(/\.[^.]+$/,''))+(R.cot?' · cot. '+R.cot:''),notas:[R.titulo,R.cad?'Plano '+R.cad:'',R.diseno?'Diseñó '+R.diseno:'',R.cot?'Cotización '+R.cot:''].filter(Boolean).join(' · '),archivo:a};
+  save();pila.length=0;cerrarTodo();
+  let pts=R.pts;if(!pts||pts.length<4){const w=R.anchoM||(R.ancho||10000)/1000,h=R.largoM||(R.largo||8000)/1000;pts=[[0,0],[w,0],[w,h],[0,h],[0,0]];toast('No vi las paredes: va un rectángulo de '+pdcF(w)+' × '+pdcF(h)+' m, ajústalo')}
+  pdcDesdeAR(pts);if(typeof PDT!=='undefined'&&PDT){PDT.nombre=window.__plrPend.nombre;PDT.ar=false;try{pdcCalcoPintar()}catch(e){}}
+  toast('📐 Plano recreado: revisa las paredes y toca «✔ Listo»')}
+/* el proyecto que sale de «✔ Listo» recibe el cliente, el sistema y el archivo */
+const _pdcNuevo147=pdcNuevo;pdcNuevo=function(pre){const X=window.__plrPend;if(X){window.__plrPend=null;pre=Object.assign({},pre||{});pre.sis=Object.assign({},PDC_SIS_DEF,pre.sis||{},X.sis);pre.clienteId=X.clienteId;pre.cliente=X.cliente;pre.nombre=X.nombre;pre.notas=X.notas;
+  const r=_pdcNuevo147.call(this,pre);try{const x=pdcs()[pdcs().length-1];if(x&&X.archivo&&X.archivo.buf&&AND&&AND.guardarDocB64){const u=new Uint8Array(X.archivo.buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));const fid=AND.guardarDocB64(btoa(s));if(fid){x.archivoOrig={fid,nombre:X.archivo.nombre};save()}}}catch(e){}return r}
+  return _pdcNuevo147.apply(this,arguments)};
+/* «✔ Listo» del calco crea el proyecto directo: se le pasan cliente, sistema y archivo */
+const _pdcCL147=pdcCalcoListo;pdcCalcoListo=function(){const X=window.__plrPend,n0=pdcs().length,r=_pdcCL147.apply(this,arguments);
+  if(X&&pdcs().length>n0){window.__plrPend=null;const x=pdcs()[pdcs().length-1];x.sis=Object.assign({},PDC_SIS_DEF,x.sis||{},X.sis);x.clienteId=X.clienteId;x.cliente=X.cliente;x.nombre=X.nombre;x.notas=X.notas;x.archivo=X.archivo&&X.archivo.nombre||x.archivo;
+    try{if(X.archivo&&X.archivo.buf&&AND&&AND.guardarDocB64){const u=new Uint8Array(X.archivo.buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));const fid=AND.guardarDocB64(btoa(s));if(fid)x.archivoOrig={fid,nombre:X.archivo.nombre}}}catch(e){}
+    save();try{if(pila.length&&pila[pila.length-1].key&&/pdc/.test(pila[pila.length-1].key))cerrarSheet()}catch(e){}pdcEditar(x.id)}return r};
+/* DXF: elegir las capas de paredes */
+function planoDxfCapas(){const {a,dxf,capasSel}=PLR,C=Object.entries(dxf.capas).sort((x,y)=>y[1]-x[1]);
+  abrirSheet('plrdxf','Recrear plano (DXF)',`<div class="card"><b>📐 ${esc(a.nombre)}</b><div class="mut" style="font-size:12.5px">Marca las capas donde están las paredes (las demás se ignoran).</div></div>
+   <div class="card">${C.map(([c,n])=>`<label class="row" style="gap:8px;color:var(--tx);padding:4px 0"><input type="checkbox" data-c="${esc(c)}" ${capasSel.includes(c)?'checked':''} style="width:20px;height:20px"><span class="grow">${esc(c)}</span><span class="mut">${n}</span></label>`).join('')}</div>
+   <button class="btn full" id="pldok">Usar estas capas</button>`,planoDxfCapas);
+  $('#pldok').onclick=()=>{PLR.capasSel=[...document.querySelectorAll('#sbody [data-c]')].filter(x=>x.checked).map(x=>x.dataset.c);if(!PLR.capasSel.length)return toast('Marca al menos una capa');
+    const P=dxf.P.filter(p=>PLR.capasSel.includes(p.c)).map(p=>p.p),T=dxf.T.map(t=>({s:t.s,x:t.x,y:t.y,rot:t.rot,w:0,h:t.h}));
+    const A=[].concat(...P),b=pbb(A),k=700/Math.max(b.x1-b.x0,b.y1-b.y0,1);
+    /* se pasa a «hoja» de 792×612 para usar el mismo análisis; 1 punto = 1/k mm */
+    const D={W:900,H:700,P:P.map(p=>p.map(q=>[(q[0]-b.x0)*k+20,(q[1]-b.y0)*k+20])),T:T.map(t=>Object.assign({},t,{x:(t.x-b.x0)*k+20,y:(t.y-b.y0)*k+20}))};
+    const R=planoAnalizar(D);R.mmPt=1/k;R.escVotos='DXF';if(R.muro){const bb=R.muroBB;R.anchoM=(bb.x1-bb.x0)/k/1000;R.largoM=(bb.y1-bb.y0)/k/1000;R.pts=R.muro.map(p=>[(p[0]-bb.x0)/k/1000,(bb.y1-p[1])/k/1000])}
+    else{R.pts=[[0,0],[(b.x1-b.x0)/1000,0],[(b.x1-b.x0)/1000,(b.y1-b.y0)/1000],[0,(b.y1-b.y0)/1000],[0,0]];R.anchoM=(b.x1-b.x0)/1000;R.largoM=(b.y1-b.y0)/1000}
+    PLR.R=R;pila.pop();planoRecrearPrevia()}}
+/* accesos: menú de Planos y archivos compartidos */
+if(typeof abrirMenuPlanos==='function'){const _amp147=abrirMenuPlanos;abrirMenuPlanos=function(){const r=_amp147.apply(this,arguments);try{const g=$('#sbody>div');if(g&&!$('[data-hub="recrear"]')){const b=document.createElement('button');b.className='card tap row';b.dataset.hub='recrear';b.style.cssText='margin:0;border:0;gap:12px;text-align:left;padding:14px';
+  b.innerHTML=`<span class="pi" style="background:#16233f;color:#fff;width:46px;height:46px">${ico('doc',24)}</span><div class="grow" style="min-width:0"><b style="font-size:16px">Recrear desde PDF o DXF</b><div class="mut" style="font-size:12.5px">El plano de AutoCAD pasa a la app con paredes, medidas y racks</div></div>${ico('chev',18)}`;b.onclick=()=>{pila.length=0;abrirRecrearPlano()};g.insertBefore(b,g.children[3]||null)}}catch(e){}return r}}
+if(typeof RECIB_OPC!=='undefined'){RECIB_OPC.splice(4,0,['recrear','🗺','#16233f','Recrear el plano en la app','Paredes, medidas y racks desde el PDF de AutoCAD o DXF']);
+  const _adiv147=recibAdivinar;recibAdivinar=async function(a){const g=await _adiv147.apply(this,arguments);try{if(/\.dxf$/i.test(a.nombre||''))g.tipo='recrear';else if(esPdfA(a)){const f=recibFile(a),t=f?(await lineasPdf(await f.arrayBuffer())).map(l=>l.t).join(' '):'';if(/M[OÓ]DULOS?\s+DE\s+\d+\s+NIVEL|ESCALA GR[AÁ]FICA|AutoCAD/i.test(t)&&!/FACTURA|NCF/i.test(t))g.tipo='recrear'}}catch(e){}return g};
+  const _recibIr147=recibIr;recibIr=async function(d){if(d==='recrear'){const a=RECIB.l[0],f=recibFile(a);if(!f)return toast('No se pudo leer el archivo');pila.length=0;return planoRecrear({nombre:a.nombre,buf:await f.arrayBuffer()})}return _recibIr147.apply(this,arguments)}}
 
 /* ===== ajustes de la versión web (PWA) ===== */
 if(AND&&AND.web){

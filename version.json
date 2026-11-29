@@ -1,9 +1,9 @@
 {
   "vendedores": {
-    "versionCode": 137,
-    "versionName": "14.5",
+    "versionCode": 138,
+    "versionName": "14.6",
     "apk": "Benderrack_Vendedores.apk",
-    "notas": "• Comparte un archivo desde Outlook, WhatsApp, Drive… a «Benderrack» y te pregunta qué es: Llegó la cotización del arquitecto, Venta o factura, Levantamiento para cotizar, Plano o Proyecto. Lee el documento y te sugiere la opción.\n• También acepta Excel, Word y CSV, y «Abrir con Benderrack».\n• La venta se llena sola desde la cotización o factura."
+    "notas": "• Recrear un plano: comparte o elige el PDF de AutoCAD (o un DXF) y la app saca cliente, cotización, escala, paredes, módulos, largueros y el marco, y lo abre en «Plano en limpio» para ajustar.\n• Planos → «Recrear desde PDF o DXF». El DWG hay que pasarlo a DXF o PDF."
   },
   "clientes": {
     "versionCode": 8,
