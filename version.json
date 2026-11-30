@@ -1,9 +1,9 @@
 {
   "vendedores": {
-    "versionCode": 138,
-    "versionName": "14.6",
+    "versionCode": 139,
+    "versionName": "14.7",
     "apk": "Benderrack_Vendedores.apk",
-    "notas": "• Recrear un plano: comparte o elige el PDF de AutoCAD (o un DXF) y la app saca cliente, cotización, escala, paredes, módulos, largueros y el marco, y lo abre en «Plano en limpio» para ajustar.\n• Planos → «Recrear desde PDF o DXF». El DWG hay que pasarlo a DXF o PDF."
+    "notas": "• Nuevo: Agenda .P, tu agenda personal. Tareas, llamadas, citas, apuntes e ideas en una línea o con la voz: «Tarea llamar a Arias mañana a las 3».\n• Manejando: di «Ok Google, abre Agenda P» (o toca el icono Agenda .P); se abre escuchando, lo guarda solo y te lo lee.\n• Lo dictado queda en «Por revisar» y te avisa a la hora que dijiste."
   },
   "clientes": {
     "versionCode": 8,

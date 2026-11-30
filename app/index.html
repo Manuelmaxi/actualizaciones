@@ -738,7 +738,7 @@ function vAjustes(){
    <button class="btn full sec" onclick="exportCSV('productos')">📄 Exportar detalle de productos</button>
    <button class="btn full sec" onclick="exportCSV('pagos')">📄 Exportar pagos</button>
    <button class="btn full sec" onclick="exportCSV('clientes')">📄 Exportar clientes con balance</button></div>
-  ${AND&&AND.web?`<h3>Versión web</h3><div class="card"><b>Benderrack Vendedores web · v14.6</b><div class="mut" style="margin-top:4px">Se actualiza sola cuando la abres con internet y funciona sin internet. Tus datos se guardan en este navegador: haz copias de seguridad seguido (Ajustes → Copia de seguridad).</div>
+  ${AND&&AND.web?`<h3>Versión web</h3><div class="card"><b>Benderrack Vendedores web · v14.7</b><div class="mut" style="margin-top:4px">Se actualiza sola cuando la abres con internet y funciona sin internet. Tus datos se guardan en este navegador: haz copias de seguridad seguido (Ajustes → Copia de seguridad).</div>
    <div class="btns" style="margin-top:8px"><button class="btn" onclick="__instalarWeb()">📲 Instalar en este equipo</button><a class="btn sec" href="${esc(urlApkClientes().replace('Benderrack_Clientes.apk','Benderrack_Vendedores.apk')||'#')}" download>⬇ App para Android (APK)</a></div></div>
 `:`  <h3>Actualizaciones</h3><div class="card"><div class="row"><div class="grow"><b>Versión instalada:</b> ${AND&&AND.version?esc(AND.version()):'2.x'}<div class="mut">${otaKv('act_ultima')?'Última revisión: '+fHora(otaKv('act_ultima')):'Aún no se ha revisado'}</div></div></div>
    <label>Dirección del archivo de versiones (version.json)</label><input id="otau" value="${esc(otaKv('act_url')||OTA_URL_DEFECTO)}" placeholder="https://servidor.empresa.com/benderrack/version.json">
@@ -777,7 +777,7 @@ function vAjustes(){
   <h3>Copia en archivo</h3><div class="card"><div class="mut">${infoDatos()}</div><div class="mut">Guarda una copia en un archivo (Drive, Descargas, etc.).</div>
    <button class="btn full" onclick="backup()">💾 Guardar copia en archivo</button>
    <button class="btn full red" onclick="restaurar()">♻️ Restaurar desde archivo</button></div>
-  <div class="mut" style="text-align:center;margin-top:16px">${db.clientes.length} clientes · ${db.pedidos.length} pedidos · ${db.visitas.length} visitas · Benderrack Vendedores v14.6${AND&&AND.version?' · instalada '+esc(AND.version()):''}</div>`;
+  <div class="mut" style="text-align:center;margin-top:16px">${db.clientes.length} clientes · ${db.pedidos.length} pedidos · ${db.visitas.length} visitas · Benderrack Vendedores v14.7${AND&&AND.version?' · instalada '+esc(AND.version()):''}</div>`;
 }
 function csv(rows){return '﻿'+rows.map(r=>r.map(v=>{v=v==null?'':String(v);return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')}
 function exportCSV(t){
@@ -10366,6 +10366,163 @@ if(typeof abrirMenuPlanos==='function'){const _amp147=abrirMenuPlanos;abrirMenuP
 if(typeof RECIB_OPC!=='undefined'){RECIB_OPC.splice(4,0,['recrear','🗺','#16233f','Recrear el plano en la app','Paredes, medidas y racks desde el PDF de AutoCAD o DXF']);
   const _adiv147=recibAdivinar;recibAdivinar=async function(a){const g=await _adiv147.apply(this,arguments);try{if(/\.dxf$/i.test(a.nombre||''))g.tipo='recrear';else if(esPdfA(a)){const f=recibFile(a),t=f?(await lineasPdf(await f.arrayBuffer())).map(l=>l.t).join(' '):'';if(/M[OÓ]DULOS?\s+DE\s+\d+\s+NIVEL|ESCALA GR[AÁ]FICA|AutoCAD/i.test(t)&&!/FACTURA|NCF/i.test(t))g.tipo='recrear'}}catch(e){}return g};
   const _recibIr147=recibIr;recibIr=async function(d){if(d==='recrear'){const a=RECIB.l[0],f=recibFile(a);if(!f)return toast('No se pudo leer el archivo');pila.length=0;return planoRecrear({nombre:a.nombre,buf:await f.arrayBuffer()})}return _recibIr147.apply(this,arguments)}}
+
+/* ================= v14.7: Agenda .P — agenda personal del vendedor: tareas, apuntes, llamadas y citas; se escribe en una línea o se dicta con la voz (manejando: «Ok Google, abre Agenda P») ================= */
+try{ICO.mic='M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3M8 21h8'}catch(e){}
+const AGP_TIPOS={tarea:['✅','Tarea','#24559b'],llamada:['📞','Llamada','#1e8e3e'],cita:['🤝','Cita','#d98a00'],nota:['📝','Apunte','#44546a'],idea:['💡','Idea','#7c3aed']};
+const agpTipo=n=>n.tipo&&AGP_TIPOS[n.tipo]?n.tipo:(n.recordar?'tarea':'nota');
+const agpEsNota=n=>{const t=agpTipo(n);return(t==='nota'||t==='idea')&&!n.recordar};
+const agpQuitaAc=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+/* expresión que acepta las palabras con o sin acento */
+const agpR=(p,f)=>new RegExp(p.replace(/[aeiou]/g,c=>({a:'[aá]',e:'[eé]',i:'[ií]',o:'[oó]',u:'[uúü]'})[c]).replace(/ñ/g,'[nñ]'),f||'i');
+const AGP_NUM={una:1,uno:1,un:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12};
+const AGP_DIAS=['domingo','lunes','martes','miercoles','jueves','viernes','sabado'];
+const AGP_MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const agpN=v=>{v=String(v||'').toLowerCase();return /^\d+$/.test(v)?+v:(AGP_NUM[agpQuitaAc(v)]||0)};
+const agpHH=(h,m)=>String(h).padStart(2,'0')+':'+String(m||0).padStart(2,'0');
+function agpParse(raw,ahora){ahora=ahora||new Date();const H=hoy();let s=' '+String(raw||'').replace(/\s+/g,' ').trim()+' ';
+  const out={tipo:'',prio:false,recordar:'',hora:'',clienteId:'',titulo:'',raw:String(raw||'').trim()};
+  const cut=re=>{const m=s.match(re);if(m)s=s.slice(0,m.index)+' '+s.slice(m.index+m[0].length);return m};
+  if(cut(agpR('\\b(es )?(urgente|importante|prioridad alta)\\b[,.]?')))out.prio=true;
+  /* la palabra con que empiezas dice qué es */
+  let m=s.match(agpR('^\\s*(agenda p[,.]?\\s*)?(una |un |nueva |nuevo )?(tarea|nota|apunte|anotar|anota|anotacion|recordatorio|recuerdame|recordarme|recordar|idea|cita|reunion|llamada|llamar)\\b[,:.]?\\s*(de |que |para |a )?'));
+  if(m){const w=agpQuitaAc(m[3]);out.tipo=/tarea|record|recuerd/.test(w)?'tarea':/nota|apunte|anot/.test(w)?'nota':w==='idea'?'idea':/cita|reunion/.test(w)?'cita':'llamada';
+    const rest=s.slice(m.index+m[0].length);if(w==='llamar')s=' Llamar '+(m[4]&&/a /i.test(m[4])?'a ':'')+rest;else if(/cita|reunion|llamada/.test(w)&&/^\s*con\b/i.test(rest))s=' '+m[3]+' '+rest;else s=' '+rest}
+  if(out.tipo==='tarea'&&agpR('^\\s*llamar\\b').test(s))out.tipo='llamada';
+  if(!out.tipo){if(agpR('\\bllamar\\b').test(s))out.tipo='llamada';else if(agpR('\\b(reunion|cita)\\b').test(s))out.tipo='cita'}
+  let f='',h=null,mi=0,parte='';
+  /* «en 2 horas», «en media hora», «en 20 minutos» */
+  if(m=cut(agpR('\\b(dentro de|en) (\\d+|una|un|dos|tres|cuatro|cinco|media) (hora|horas|minuto|minutos)\\b'))){const n=agpQuitaAc(m[2])==='media'?0.5:agpN(m[2]),d=new Date(ahora.getTime()+(/hora/.test(m[3])?n*60:n)*60000);
+    f=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');h=d.getHours();mi=d.getMinutes()}
+  /* fecha */
+  if(!f){if(cut(agpR('\\bpasado mañana\\b')))f=addD(H,2);
+    else if(cut(agpR('(?<!(de la|en la|por la|esta) )\\b(para )?mañana\\b')))f=addD(H,1);
+    else if(cut(agpR('\\b(para )?(hoy|esta tarde|esta noche|esta mañana)\\b')))f=H;
+    else if(m=cut(agpR('\\b(la )?(proxima semana|semana que viene)\\b')))f=addD(lunes(H),7);
+    else if(m=cut(agpR('\\b(dentro de|en) (\\d+|una|un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|quince) (dias|dia|semanas|semana)\\b'))){const n=agpN(m[2])||(agpQuitaAc(m[2])==='quince'?15:0);f=addD(H,/semana/.test(m[3])?n*7:n)}
+    else if(m=cut(agpR('\\b(para )?(el )?(proximo )?(lunes|martes|miercoles|jueves|viernes|sabado|domingo)( que viene| proximo)?\\b'))){const dw=AGP_DIAS.indexOf(agpQuitaAc(m[4])),hd=new Date(H+'T12:00').getDay();const d=(dw-hd+7)%7||7;f=addD(H,d)}
+    else if(m=cut(agpR('\\b(para )?el (dia )?(\\d{1,2})( de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre))?\\b(?![:.]\\d)'))){const dd=+m[3];if(dd>=1&&dd<=31){let y=+H.slice(0,4),mo=m[5]?AGP_MESES.indexOf(agpQuitaAc(m[5]).replace('setiembre','septiembre'))+1:+H.slice(5,7);let c=y+'-'+String(mo).padStart(2,'0')+'-'+String(dd).padStart(2,'0');
+      if(c<H){if(m[5])y++;else{mo++;if(mo>12){mo=1;y++}}c=y+'-'+String(mo).padStart(2,'0')+'-'+String(dd).padStart(2,'0')}f=c}}}
+  /* hora */
+  if(h===null){const PM='(de la tarde|de la noche|de la mañana|en la tarde|en la noche|en la mañana|por la tarde|por la noche|por la mañana|p\\.? ?m\\.?|a\\.? ?m\\.?|hrs|horas)';
+    if(cut(agpR('\\b(al |a |a eso del )?mediodia\\b'))){h=12}
+    else if(m=cut(agpR('\\b(a la|a las|a eso de las?|para las?|tipo|como a las?)\\s+(\\d{1,2}|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)(?:[:.](\\d{2})| y (media|cuarto)| menos cuarto)?\\s*'+PM+'?'))){h=agpN(m[2]);mi=m[3]?+m[3]:m[4]?(/media/i.test(m[4])?30:15):0;if(/menos cuarto/i.test(m[0])){h=h-1;mi=45}parte=m[5]||''}
+    else if(m=cut(agpR('\\b(\\d{1,2})(?:[:.](\\d{2}))?\\s*'+PM))){h=+m[1];mi=m[2]?+m[2]:0;parte=m[3]}
+    else if(m=cut(agpR('\\b(\\d{1,2}):(\\d{2})\\b'))){h=+m[1];mi=+m[2]}
+    if(h!==null){const p=agpQuitaAc(parte);if(/tarde|noche|p/.test(p)&&!/a\.? ?m/.test(p)&&h<12)h+=12;else if(/a\.? ?m/.test(p)&&h===12)h=0;else if(!p&&h>=1&&h<=7)h+=12}
+    else{const pd=cut(agpR('\\b(en|por) la (mañana|tarde|noche)\\b|\\btemprano\\b'));const q=pd?agpQuitaAc(pd[0]):agpQuitaAc(parte);if(/manana|temprano/.test(q)){h=9}else if(/tarde/.test(q)){h=15}else if(/noche/.test(q)){h=19}
+      if(h===null){const ex=agpQuitaAc(out.raw);if(/esta tarde/.test(ex))h=15;else if(/esta noche/.test(ex))h=19}}}
+  if(h!==null&&h>=0&&h<24){out.hora=agpHH(h,mi);if(!f){const t=new Date(ahora);t.setHours(h,mi,0,0);f=t.getTime()>ahora.getTime()+60000?H:addD(H,1)}}
+  out.recordar=f;
+  /* cliente: el nombre (o su primera palabra si es única) */
+  const ns=' '+agpQuitaAc(s).replace(/[^a-z0-9ñ ]/g,' ').replace(/\s+/g,' ')+' ',SUF=/\b(srl|s r l|sas|s a s|sa|s a|eirl|c por a|cxa|inc|ltd|ltda)\b/g;let best=null,bl=0;
+  const prim={};db.clientes.forEach(c=>{const w=agpQuitaAc(c.nombre).replace(/[^a-z0-9ñ ]/g,' ').replace(SUF,' ').trim().split(/\s+/)[0];if(w)prim[w]=(prim[w]||0)+1});
+  db.clientes.forEach(c=>{const k=agpQuitaAc(c.nombre).replace(/[^a-z0-9ñ ]/g,' ').replace(SUF,' ').replace(/\s+/g,' ').trim();if(k.length<3)return;
+    if(ns.includes(' '+k+' ')&&k.length>bl){best=c;bl=k.length;return}const w=k.split(' ')[0];if(w.length>=5&&prim[w]===1&&!/^(almacen|ferreteria|farmacia|supermercado|colmado|distribuidora|comercial|grupo|industrias|tienda|centro)$/.test(w)&&ns.includes(' '+w+' ')&&w.length>bl){best=c;bl=w.length}});
+  if(best)out.clienteId=best.id;
+  let t=s.replace(/\s+/g,' ').replace(/\s+([,.;:])/g,'$1').trim().replace(/^[,.;:\-–]+|[,;:\-–]+$/g,'').trim().replace(agpR('^(que|de|para|y)\\s+'),'').trim();
+  t=t.replace(agpR('\\s+(para|a las|el|de|y)$'),'').trim();
+  if(!out.tipo)out.tipo=out.recordar||h!==null||out.prio||/^[a-záéíóúñ]+(ar|er|ir)\b/i.test(t)?'tarea':'nota';
+  out.titulo=(t?t.charAt(0).toUpperCase()+t.slice(1):'')||AGP_TIPOS[out.tipo][1];
+  if(out.titulo.length>90){const c=out.titulo.slice(0,90),k=c.lastIndexOf(' ');out.titulo=(k>40?c.slice(0,k):c)+'…'}
+  if(!out.tipo)out.tipo=out.recordar?'tarea':'nota';
+  return out}
+/* así lo dice la app en voz alta */
+function agpFraseFecha(n){if(!n.recordar)return'';const d=n.recordar,H=hoy();let f=d===H?'hoy':d===addD(H,1)?'mañana':d===addD(H,2)?'pasado mañana':'';
+  if(!f){const dt=new Date(d+'T12:00');f=(d<=addD(H,6)?'el '+AGP_DIAS[dt.getDay()].replace('miercoles','miércoles').replace('sabado','sábado'):'el '+AGP_DIAS[dt.getDay()].replace('miercoles','miércoles').replace('sabado','sábado')+' '+dt.getDate()+' de '+AGP_MESES[dt.getMonth()])}
+  if(n.hora){let [h,m]=n.hora.split(':').map(Number);const p=h<12?'de la mañana':h<19?'de la tarde':'de la noche';const h12=h%12||12;f+=' a la'+(h12===1?'':'s')+' '+h12+(m?(m===30?' y media':m===15?' y cuarto':':'+String(m).padStart(2,'0')):'')+' '+(h===12?'del mediodía':p)}
+  return f}
+function agpHablar(t){if(!agpVozOn())return;try{if(AND&&AND.hablar)return AND.hablar(t)}catch(e){}try{const u=new SpeechSynthesisUtterance(t);u.lang='es-DO';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+const agpVozOn=()=>kvGet('agp_hablar')!=='0';
+let AGP={f:'pend',ult:null};
+function agpGuardar(p,voz){const n={id:uid(),creado:Date.now(),fecha:hoy(),titulo:p.titulo,texto:voz&&p.raw&&agpQuitaAc(p.raw)!==agpQuitaAc(p.titulo)?p.raw:'',recordar:p.recordar||'',hora:p.hora||'',clienteId:p.clienteId||'',hecha:false,tipo:p.tipo,prio:!!p.prio,voz:!!voz,revisar:!!voz};
+  db.notas.push(n);save();try{programarAvisos()}catch(e){}AGP.ult=n.id;return n}
+function agpConfirmar(n){const T=AGP_TIPOS[agpTipo(n)],c=n.clienteId&&cli(n.clienteId);return 'Guardado. '+T[1]+': '+n.titulo+(c&&!agpQuitaAc(n.titulo).includes(agpQuitaAc(c.nombre).split(' ')[0])?', de '+c.nombre:'')+(n.recordar?', '+agpFraseFecha(n):'')+'.'}
+/* dictado: el texto que vuelve del micrófono se guarda solo */
+function agpDictar(manos,btn){AGP.manos=!!manos;AGP.esperando=Date.now();dictarEn('agpvoz',btn||null)}
+const _dictado148=window.__dictado;window.__dictado=function(campo,txt){if(campo!=='agpvoz')return _dictado148.apply(this,arguments);
+  document.querySelectorAll('.mic.on').forEach(b=>b.classList.remove('on'));txt=String(txt||'').trim();
+  if(!txt){if(AGP.manos)agpHablar('No te escuché. Toca el micrófono para intentar otra vez.');toast('🎤 No se escuchó nada');return}
+  const n=agpGuardar(agpParse(txt),true);agpHablar(agpConfirmar(n));toast('🎤 '+agpConfirmar(n));
+  if(typeof bloqueada!=='undefined'&&bloqueada)return;const t=pila[pila.length-1];if(t&&t.key==='agp')abrirAgendaP();else if(!pila.length){abrirAgendaP()}};
+/* texto que llega de otra app (Compartir → Agenda .P, o «nota para mí» del asistente) */
+window.__agpTexto=function(txt,auto){txt=String(txt||'').trim();if(!txt)return;
+  const n=agpGuardar(agpParse(txt),true);if(auto)agpHablar(agpConfirmar(n));toast('📓 Guardado en Agenda .P');if(!(typeof bloqueada!=='undefined'&&bloqueada)){pila.length=0;abrirAgendaP()}};
+/* cuentas */
+const agpPend=()=>db.notas.filter(n=>!n.hecha&&!agpEsNota(n));
+const agpHoyN=()=>agpPend().filter(n=>n.recordar&&n.recordar<=hoy()).length;
+const agpRevN=()=>db.notas.filter(n=>n.revisar&&!n.hecha).length;
+function agpFila(n){const T=AGP_TIPOS[agpTipo(n)],c=n.clienteId&&cli(n.clienteId),H=hoy(),atr=!n.hecha&&n.recordar&&(n.recordar<H||(n.recordar===H&&n.hora&&n.hora<new Date().toTimeString().slice(0,5)));
+  const cuando=n.recordar?(n.recordar===H?'Hoy':n.recordar===addD(H,1)?'Mañana':fFecha(n.recordar))+(n.hora?' · '+n.hora:''):'';
+  const tel=agpTipo(n)==='llamada'&&c&&c.tel?String(c.tel).replace(/[^\d+]/g,''):'';
+  return `<div class="card row agpf" data-id="${n.id}" style="gap:10px;padding:10px 12px;${n.id===AGP.ult?'border:2px solid #e8892f;':''}${n.prio&&!n.hecha?'border-left:4px solid var(--bad);':''}${n.hecha?'opacity:.55':''}">
+   <button class="agpck" data-ck="${n.id}" aria-label="Hecha" style="width:30px;height:30px;min-width:30px;border-radius:50%;border:2px solid ${n.hecha?'var(--ok)':T[2]};background:${n.hecha?'var(--ok)':'transparent'};color:#fff;font-size:16px;padding:0;display:flex;align-items:center;justify-content:center">${n.hecha?'✓':''}</button>
+   <div class="grow tap" data-ed="${n.id}" style="min-width:0"><div class="b" style="${n.hecha?'text-decoration:line-through;':''}overflow-wrap:anywhere">${T[0]} ${esc(n.titulo||String(n.texto||'').split('\n')[0]||'Nota')}</div>
+    <div class="mut" style="font-size:12px;margin-top:2px">${cuando?`<span style="${atr?'color:var(--bad);font-weight:700':''}">⏰ ${cuando}</span> · `:''}${c?'👤 '+esc(c.nombre)+' · ':''}${T[1]}${n.prio?' · <b style="color:var(--bad)">Urgente</b>':''}${n.revisar&&!n.hecha?' · <span class="badge b-pend">🎤 por revisar</span>':''}</div></div>
+   ${tel&&!n.hecha?`<button class="btn sm sec" style="padding:6px 10px" onclick="event.stopPropagation();abrirEnlace('tel:${esc(tel)}')">📞</button>`:''}</div>`}
+function agpLista(){const H=hoy(),f=AGP.f,q=agpQuitaAc(AGP.q||'').trim();let L=db.notas.slice();
+  if(q)L=L.filter(n=>agpQuitaAc([n.titulo,n.texto,(cli(n.clienteId)||{}).nombre].join(' ')).includes(q));
+  const ord=(a,b)=>((a.recordar||'9999')+(a.hora||'99')).localeCompare((b.recordar||'9999')+(b.hora||'99'))||(b.creado||0)-(a.creado||0);
+  const sec=(t,l,col)=>l.length?`<h3 style="${col?'color:'+col:''}">${t} <span class="mut" style="font-weight:400">(${l.length})</span></h3>${l.sort(ord).map(agpFila).join('')}`:'';
+  if(f==='rev'){const l=L.filter(n=>n.revisar&&!n.hecha);return l.length?`<div class="card mut" style="font-size:12.5px">Lo que dictaste. Tócalo para corregir la fecha, la hora o el cliente; al guardarlo sale de esta lista.</div>${l.sort((a,b)=>(b.creado||0)-(a.creado||0)).map(agpFila).join('')}<button class="btn sec full" id="agprevok">✔ Todo está bien</button>`:'<div class="empty">Nada por revisar.<br>Lo que dictes queda aquí hasta que lo mires.</div>'}
+  if(f==='notas'){const l=L.filter(n=>!n.hecha&&agpEsNota(n));return l.length?l.sort((a,b)=>(b.creado||0)-(a.creado||0)).map(agpFila).join(''):'<div class="empty">Sin apuntes ni ideas.<br>Di o escribe «Nota …» o «Idea …».</div>'}
+  if(f==='hechas'){const l=L.filter(n=>n.hecha).sort((a,b)=>(b.hechaEn||b.creado||0)-(a.hechaEn||a.creado||0)).slice(0,60);return l.length?l.map(agpFila).join(''):'<div class="empty">Todavía no has marcado nada como hecho.</div>'}
+  const P=L.filter(n=>!n.hecha&&!agpEsNota(n)),fin=addD(lunes(H),6);
+  const at=P.filter(n=>n.recordar&&n.recordar<H),hy=P.filter(n=>n.recordar===H),mn=P.filter(n=>n.recordar===addD(H,1)),sm=P.filter(n=>n.recordar>addD(H,1)&&n.recordar<=fin),ma=P.filter(n=>n.recordar>fin&&n.recordar>addD(H,1)),sf=P.filter(n=>!n.recordar);
+  const h=sec('⚠️ Atrasadas',at,'var(--bad)')+sec('📌 Hoy',hy)+sec('Mañana',mn)+sec('Esta semana',sm)+sec('Más adelante',ma)+sec('Sin fecha',sf);
+  return h||'<div class="empty">No tienes nada pendiente. 🎉<br>Dicta o escribe arriba lo próximo que tengas que hacer.</div>'}
+function agpVistaPrevia(p){if(!p||!p.raw)return'';const T=AGP_TIPOS[p.tipo],c=p.clienteId&&cli(p.clienteId);
+  return `<span class="chip">${T[0]} ${T[1]}</span>${p.recordar?`<span class="chip">📅 ${p.recordar===hoy()?'Hoy':p.recordar===addD(hoy(),1)?'Mañana':fFecha(p.recordar)}</span>`:''}${p.hora?`<span class="chip">⏰ ${p.hora}</span>`:''}${c?`<span class="chip">👤 ${esc(c.nombre)}</span>`:''}${p.prio?'<span class="chip" style="color:var(--bad)">Urgente</span>':''}`}
+function abrirAgendaP(){const rv=agpRevN(),hn=agpHoyN(),u=AGP.ult&&nota(AGP.ult);
+  const F=[['pend','Pendientes'+(hn?' ('+hn+')':'')],['rev','🎤 Por revisar'+(rv?' ('+rv+')':'')],['notas','📝 Apuntes'],['hechas','✓ Hechas']];
+  abrirSheet('agp','Agenda .P',`<div class="card" style="padding:12px">
+    <div class="row" style="gap:10px"><button id="agpmic" class="mic" style="width:64px;height:64px;min-width:64px;border-radius:50%;background:#e8892f;color:#fff;border:0;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px #e8892f66">${ico('mic',30)}</button>
+     <div class="grow" style="min-width:0"><b>Dicta o escribe</b><div class="mut" style="font-size:12px">Ej. «Tarea llamar a Arias Motors mañana a las 3» · «Nota: el cliente quiere 2 niveles más»</div></div></div>
+    <div class="row" style="gap:8px;margin-top:10px"><input id="agpin" class="grow" placeholder="Escribe aquí y toca ➤" autocomplete="off" enterkeyhint="send"><button class="btn" id="agpadd" style="padding:10px 16px">➤</button></div>
+    <div id="agppv" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></div>
+    <div class="mut tap" id="agpdet" style="font-size:12px;margin-top:6px;text-decoration:underline">+ Con más detalles (fecha, hora, cliente, tipo)</div></div>
+   ${u&&Date.now()-(u.creado||0)<120000?`<div class="card row" style="gap:8px;background:#fff7ed;border:1px solid #fed7aa"><div class="grow" style="font-size:13px">✔ Guardado: <b>${esc(u.titulo)}</b>${u.recordar?' · '+esc(agpFraseFecha(u)):''}</div><button class="btn sm sec" id="agpundo">Deshacer</button></div>`:''}
+   <div class="chips" style="display:flex;gap:6px;overflow-x:auto;margin:4px 0 6px">${F.map(x=>`<button class="chip ${AGP.f===x[0]?'on':''}" data-f="${x[0]}" style="${AGP.f===x[0]?'background:var(--pri);color:#fff':''}">${x[1]}</button>`).join('')}</div>
+   <input id="agpq" placeholder="🔍 Buscar en tu agenda" value="${esc(AGP.q||'')}" style="margin-bottom:6px">
+   <div id="agpl">${agpLista()}</div>
+   <details class="card" style="margin-top:14px"><summary class="b">🚗 Usarla manejando (sin tocar el teléfono)</summary><div style="font-size:13px;line-height:1.6;margin-top:6px">
+     1. Di <b>«Ok Google, abre Agenda P»</b>: se abre escuchando (también el icono <b>Agenda .P</b> del teléfono).<br>2. Di lo que tienes que hacer, por ejemplo <b>«Tarea visitar a Gibaur el jueves a las 10»</b>, <b>«Llamar a RH Mejía mañana en la tarde»</b>, <b>«Nota: pedir medidas del techo»</b>. Puedes empezar con <i>urgente</i>.<br>3. Se guarda sola y te lo lee en voz alta. Queda en <b>🎤 Por revisar</b> para que lo mires cuando puedas, y te avisa a la hora que dijiste.
+     <label class="row" style="color:var(--tx);margin-top:8px;gap:8px"><input type="checkbox" id="agphab" style="width:auto" ${agpVozOn()?'checked':''}> Leerme en voz alta lo que guardé</label></div></details>`,abrirAgendaP);
+  const inp=$('#agpin'),pv=$('#agppv');
+  const agregar=()=>{const t=inp.value.trim();if(!t)return toast('Escribe algo');const n=agpGuardar(agpParse(t),false);toast('✔ '+AGP_TIPOS[agpTipo(n)][1]+' guardada');abrirAgendaP();setTimeout(()=>{const i=$('#agpin');if(i)i.focus()},50)};
+  inp.oninput=()=>{pv.innerHTML=inp.value.trim()?agpVistaPrevia(agpParse(inp.value)):''};inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();agregar()}};
+  $('#agpadd').onclick=agregar;$('#agpmic').onclick=e=>agpDictar(false,e.currentTarget);
+  $('#agpdet').onclick=()=>{const t=inp.value.trim(),p=t?agpParse(t):null;formNota(null,p?{titulo:p.titulo,recordar:p.recordar,hora:p.hora,clienteId:p.clienteId,tipo:p.tipo,prio:p.prio}:{tipo:'tarea'})};
+  const un=$('#agpundo');if(un)un.onclick=()=>{db.notas=db.notas.filter(x=>x.id!==AGP.ult);AGP.ult=null;save();try{programarAvisos()}catch(e){}toast('Quitado');abrirAgendaP()};
+  document.querySelectorAll('#sbody [data-f]').forEach(b=>b.onclick=()=>{AGP.f=b.dataset.f;abrirAgendaP()});
+  const q=$('#agpq');q.oninput=()=>{AGP.q=q.value;$('#agpl').innerHTML=agpLista();agpEnlazar()};
+  $('#agphab').onchange=e=>kvSet('agp_hablar',e.target.checked?'1':'0');
+  agpEnlazar()}
+function agpEnlazar(){document.querySelectorAll('#agpl [data-ck]').forEach(b=>b.onclick=e=>{e.stopPropagation();const n=nota(b.dataset.ck);if(!n)return;n.hecha=!n.hecha;n.hechaEn=n.hecha?Date.now():0;if(n.hecha)n.revisar=false;save();try{programarAvisos()}catch(e){}toast(n.hecha?'✓ Hecha':'Pendiente otra vez');abrirAgendaP()});
+  document.querySelectorAll('#agpl [data-ed]').forEach(b=>b.onclick=()=>formNota(b.dataset.ed));
+  const ok=$('#agprevok');if(ok)ok.onclick=()=>{db.notas.forEach(n=>{if(n.revisar)n.revisar=false});save();toast('✔ Revisado');abrirAgendaP()}}
+/* el formulario de nota ahora tiene tipo y urgente; al guardarlo queda revisado */
+const _formNota148=formNota;formNota=function(id,pre){const r=_formNota148.apply(this,arguments);try{const n=id?nota(id):Object.assign({},pre||{}),tp=agpTipo(Object.assign({recordar:''},n,pre||{}));
+    const nt=$('#nt');if(nt&&!$('#ntipo')){const d=document.createElement('div');d.id='ntipo';d.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px';
+      d.innerHTML=Object.entries(AGP_TIPOS).map(([k,v])=>`<button type="button" class="chip" data-tp="${k}" style="${k===tp?'background:'+v[2]+';color:#fff':''}">${v[0]} ${v[1]}</button>`).join('')+`<label class="row chip" style="gap:4px;color:var(--bad)"><input type="checkbox" id="nprio" style="width:auto;margin:0" ${n.prio?'checked':''}> Urgente</label>`;
+      d.dataset.v=tp;const lab=nt.previousElementSibling;(lab||nt).before(d);
+      d.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{d.dataset.v=b.dataset.tp;d.querySelectorAll('[data-tp]').forEach(x=>{const v=AGP_TIPOS[x.dataset.tp];x.style.cssText=x===b?'background:'+v[2]+';color:#fff':''})});
+      const ok=$('#nok');if(ok){const o=ok.onclick;ok.onclick=()=>{const n0=db.notas.length,tipo=d.dataset.v,prio=$('#nprio').checked;o();const x=id?nota(id):(db.notas.length>n0?db.notas[db.notas.length-1]:null);
+        if(x){x.tipo=tipo;x.prio=prio;x.revisar=false;if(x.hecha&&!x.hechaEn)x.hechaEn=Date.now();save();try{programarAvisos()}catch(e){}if(!id)AGP.ult=x.id}}}}}catch(e){console.log('formNota148',e)}return r};
+/* abrir desde el aviso del teléfono, el icono «Agenda .P» o el asistente */
+const _abrirAviso148=window.__abrirAviso;window.__abrirAviso=function(a){a=String(a||'');
+  if(a==='agendavoz'){if(typeof bloqueada!=='undefined'&&bloqueada){AGP.manos=true;return agpDictar(true)}pila.length=0;try{cerrarTodo()}catch(e){}abrirAgendaP();setTimeout(()=>agpDictar(true,$('#agpmic')),450);return}
+  if(a==='agenda'){if(typeof bloqueada!=='undefined'&&bloqueada){window.__avisoTrasDesbloquear=a;return}pila.length=0;abrirAgendaP();return}
+  return _abrirAviso148.apply(this,arguments)};
+/* menú principal: «Agenda .P» */
+(function(){if(MENU_ITEMS.some(x=>x.k==='agendap'))return;const it={k:'agendap',g:'c',i:'mic',l:'Agenda .P',c:'#e8892f',f:'abrirAgendaP()',id:'bagendap',n:()=>_try(()=>agpHoyN()+agpRevN(),0),sub:()=>'Tareas, apuntes y dictado por voz'};
+  const i=MENU_ITEMS.findIndex(x=>x.k==='pend');MENU_ITEMS.splice(i>=0?i+1:0,0,it)})();
+/* Inicio: acceso directo con el micrófono */
+const _accIni148=accesosInicio;accesosInicio=function(){let h=_accIni148.apply(this,arguments);try{const hn=agpHoyN(),rv=agpRevN(),prox=agpPend().filter(n=>n.recordar===hoy()).sort((a,b)=>(a.hora||'99').localeCompare(b.hora||'99'))[0];
+  h=`<div class="card row" id="agpini" style="gap:10px;padding:10px 12px;border-left:4px solid #e8892f"><button class="mic" onclick="event.stopPropagation();pila.length=0;abrirAgendaP();setTimeout(()=>agpDictar(false,$('#agpmic')),300)" style="width:46px;height:46px;min-width:46px;border-radius:50%;background:#e8892f;color:#fff;border:0;display:flex;align-items:center;justify-content:center">${ico('mic',22)}</button>
+   <div class="grow tap" onclick="pila.length=0;abrirAgendaP()" style="min-width:0"><b>📓 Agenda .P</b><div class="mut ell" style="font-size:12.5px">${hn?hn+' para hoy'+(prox?' · '+(prox.hora?prox.hora+' ':'')+esc(prox.titulo):''):'Nada pendiente para hoy'}${rv?' · 🎤 '+rv+' por revisar':''}</div></div><div style="font-size:20px">›</div></div>`+h}catch(e){}return h};
+/* texto que quedó esperando al abrir la app desde «Compartir» o el asistente */
+setTimeout(()=>{try{const t=AND&&AND.agendaTextoPendiente&&AND.agendaTextoPendiente();if(t)window.__agpTexto(t.slice(1),t[0]==='1')}catch(e){}},600);
 
 /* ===== ajustes de la versión web (PWA) ===== */
 if(AND&&AND.web){
