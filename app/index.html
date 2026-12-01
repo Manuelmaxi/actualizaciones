@@ -738,7 +738,7 @@ function vAjustes(){
    <button class="btn full sec" onclick="exportCSV('productos')">📄 Exportar detalle de productos</button>
    <button class="btn full sec" onclick="exportCSV('pagos')">📄 Exportar pagos</button>
    <button class="btn full sec" onclick="exportCSV('clientes')">📄 Exportar clientes con balance</button></div>
-  ${AND&&AND.web?`<h3>Versión web</h3><div class="card"><b>Benderrack Vendedores web · v14.7</b><div class="mut" style="margin-top:4px">Se actualiza sola cuando la abres con internet y funciona sin internet. Tus datos se guardan en este navegador: haz copias de seguridad seguido (Ajustes → Copia de seguridad).</div>
+  ${AND&&AND.web?`<h3>Versión web</h3><div class="card"><b>Benderrack Vendedores web · v14.8</b><div class="mut" style="margin-top:4px">Se actualiza sola cuando la abres con internet y funciona sin internet. Tus datos se guardan en este navegador: haz copias de seguridad seguido (Ajustes → Copia de seguridad).</div>
    <div class="btns" style="margin-top:8px"><button class="btn" onclick="__instalarWeb()">📲 Instalar en este equipo</button><a class="btn sec" href="${esc(urlApkClientes().replace('Benderrack_Clientes.apk','Benderrack_Vendedores.apk')||'#')}" download>⬇ App para Android (APK)</a></div></div>
 `:`  <h3>Actualizaciones</h3><div class="card"><div class="row"><div class="grow"><b>Versión instalada:</b> ${AND&&AND.version?esc(AND.version()):'2.x'}<div class="mut">${otaKv('act_ultima')?'Última revisión: '+fHora(otaKv('act_ultima')):'Aún no se ha revisado'}</div></div></div>
    <label>Dirección del archivo de versiones (version.json)</label><input id="otau" value="${esc(otaKv('act_url')||OTA_URL_DEFECTO)}" placeholder="https://servidor.empresa.com/benderrack/version.json">
@@ -777,7 +777,7 @@ function vAjustes(){
   <h3>Copia en archivo</h3><div class="card"><div class="mut">${infoDatos()}</div><div class="mut">Guarda una copia en un archivo (Drive, Descargas, etc.).</div>
    <button class="btn full" onclick="backup()">💾 Guardar copia en archivo</button>
    <button class="btn full red" onclick="restaurar()">♻️ Restaurar desde archivo</button></div>
-  <div class="mut" style="text-align:center;margin-top:16px">${db.clientes.length} clientes · ${db.pedidos.length} pedidos · ${db.visitas.length} visitas · Benderrack Vendedores v14.7${AND&&AND.version?' · instalada '+esc(AND.version()):''}</div>`;
+  <div class="mut" style="text-align:center;margin-top:16px">${db.clientes.length} clientes · ${db.pedidos.length} pedidos · ${db.visitas.length} visitas · Benderrack Vendedores v14.8${AND&&AND.version?' · instalada '+esc(AND.version()):''}</div>`;
 }
 function csv(rows){return '﻿'+rows.map(r=>r.map(v=>{v=v==null?'':String(v);return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')}
 function exportCSV(t){
@@ -10523,6 +10523,89 @@ const _accIni148=accesosInicio;accesosInicio=function(){let h=_accIni148.apply(t
    <div class="grow tap" onclick="pila.length=0;abrirAgendaP()" style="min-width:0"><b>📓 Agenda .P</b><div class="mut ell" style="font-size:12.5px">${hn?hn+' para hoy'+(prox?' · '+(prox.hora?prox.hora+' ':'')+esc(prox.titulo):''):'Nada pendiente para hoy'}${rv?' · 🎤 '+rv+' por revisar':''}</div></div><div style="font-size:20px">›</div></div>`+h}catch(e){}return h};
 /* texto que quedó esperando al abrir la app desde «Compartir» o el asistente */
 setTimeout(()=>{try{const t=AND&&AND.agendaTextoPendiente&&AND.agendaTextoPendiente();if(t)window.__agpTexto(t.slice(1),t[0]==='1')}catch(e){}},600);
+
+/* ================= v14.8: clientes esperando mercancía — qué mercancía espera cada cliente, aviso el día que debe llegar, «📦 Llegó» y a quién avisar ================= */
+const espMerc=x=>String(x.mercancia||'').trim();
+const espKey=s=>agpQuitaAc(String(s||'')).replace(/[^a-z0-9ñ.]+/g,' ').trim();
+const espEsperando=x=>espActiva(x)&&!x.llego;
+const espPorAvisar=x=>espActiva(x)&&x.llego&&!x.avisado;
+/* grupos por mercancía (los que esperan lo mismo quedan juntos) */
+function espGrupos(){const G={};esperas().filter(espActiva).forEach(x=>{const m=espMerc(x);if(!m)return;const k=espKey(m);(G[k]=G[k]||{k,m,L:[]}).L.push(x)});
+  return Object.values(G).map(g=>{const E=g.L.filter(espEsperando),fs=E.map(x=>x.fecha).filter(Boolean).sort();return Object.assign(g,{E,A:g.L.filter(espPorAvisar),fecha:fs[0]||'',cant:E.reduce((a,x)=>a+num(x.cant),0)})})
+   .sort((a,b)=>(b.A.length>0)-(a.A.length>0)||(a.fecha||'9').localeCompare(b.fecha||'9'))}
+const espMercLista=()=>[...new Set(esperas().map(espMerc).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+function espCuando(f){if(!f)return'sin fecha';const H=hoy(),d=diasEntre(H,f);return f===H?'llega hoy':f<H?'debió llegar el '+fFecha(f):d===1?'llega mañana':'llega el '+fFecha(f)}
+/* tarjeta de cada mercancía */
+function espTarjGrupo(g){const ya=g.A.length>0,venc=!ya&&g.fecha&&g.fecha<=hoy();
+  return `<div class="card" style="border-left:4px solid ${ya?'var(--ok)':venc?'var(--bad)':'#7c3aed'}">
+   <div class="row" style="gap:10px"><span style="font-size:24px">📦</span><div class="grow" style="min-width:0"><b>${esc(g.m)}</b>
+    <div class="mut" style="font-size:12px">${ya?`<b style="color:var(--ok)">Llegó · ${g.A.length} cliente(s) por avisar</b>`:`<span style="${venc?'color:var(--bad);font-weight:700':''}">⏰ ${espCuando(g.fecha)}</span>`}${g.E.length?' · '+g.E.length+' esperando':''}${g.cant?' · '+g.cant+' unid.':''}</div>
+    <div style="font-size:12.5px;margin-top:4px">${g.L.map(x=>(x.llego?'✓ ':'• ')+esc(espCli(x))+(num(x.cant)?' ('+num(x.cant)+')':'')).join('<br>')}</div></div></div>
+   <div style="display:grid;grid-template-columns:${g.E.length?'1fr 1fr':'1fr'};gap:6px;margin-top:8px">
+    ${g.E.length?`<button class="btn" style="padding:9px 4px;background:var(--ok)" data-llego="${esc(g.k)}">📦 Llegó</button><button class="btn sec" style="padding:9px 4px" data-fecha="${esc(g.k)}">📅 Cambiar fecha</button>`:''}
+    ${ya?`<button class="btn" style="padding:9px 4px" data-avisar="${esc(g.k)}">📲 Avisar a los clientes (${g.A.length})</button>`:''}</div></div>`}
+/* la pantalla de espera: arriba, por mercancía */
+const _pintarEsp148=pintarEspera;pintarEspera=function(){const r=_pintarEsp148.apply(this,arguments);try{const sb=$('#sbody');if(!sb)return r;
+    $('#sttl').textContent='Clientes esperando mercancía';sb.querySelectorAll('b').forEach(b=>{b.innerHTML=b.innerHTML.replace(/(\d+) para retomar hoy/,'$1 para hoy')});
+    sb.querySelectorAll('b').forEach(b=>{if(b.textContent==='Pedidos en espera')b.textContent='Clientes esperando mercancía'});
+    sb.querySelectorAll('.mut').forEach(m=>{if(/^Cuando no hay mercancía/.test(m.textContent))m.innerHTML='Cuando no hay la mercancía y el cliente va a esperar: anota <b>qué mercancía</b> y <b>cuándo llega</b>. Ese día te aviso; cuando llegue toca <b>📦 Llegó</b> y te digo a qué clientes avisar.'});
+    const G=espGrupos();if(G.length&&ESPF==='espera'){const d=document.createElement('div');d.id='espgr';d.innerHTML=`<h3>📦 Por mercancía</h3>${G.map(espTarjGrupo).join('')}<h3>Por cliente</h3>`;const ch=sb.querySelector('.chips');if(ch)ch.after(d);else sb.appendChild(d);
+      d.querySelectorAll('[data-llego]').forEach(b=>b.onclick=()=>espLlego(b.dataset.llego));d.querySelectorAll('[data-avisar]').forEach(b=>b.onclick=()=>espAvisar(b.dataset.avisar));d.querySelectorAll('[data-fecha]').forEach(b=>b.onclick=()=>espFechaGrupo(b.dataset.fecha))}}catch(e){console.log('esp148',e)}return r};
+/* la tarjeta de cada cliente muestra la mercancía y si ya llegó */
+const _tarjEsp148=tarjetaEsp;tarjetaEsp=function(x){let h=_tarjEsp148.apply(this,arguments);try{if(espMerc(x)||x.llego){const add=`<div style="font-size:12.5px;margin-top:4px">📦 <b>${esc(espMerc(x)||'Mercancía')}</b>${num(x.cant)?' · '+num(x.cant)+' unid.':''}${x.llego?` · <b style="color:var(--ok)">llegó el ${fFecha(x.llego)}${x.avisado?' · cliente avisado ✓':' · avisa al cliente'}</b>`:''}</div>`;
+    h=h.replace(/(<div class="mut" style="font-size:12px">)/,add+'$1');if(x.llego)h=h.replace(/⏰ [^<]*/,x.avisado?'Avisado':'Llegó: avisar')}}catch(e){}return h};
+/* formulario: qué mercancía, cantidad y cuándo llega */
+const _pintarEspForm148=pintarEspForm;pintarEspForm=function(id){const r=_pintarEspForm148.apply(this,arguments);try{const E=ESPE,d=$('#efd');if(!d||$('#efmer'))return r;
+    const w=document.createElement('div');w.innerHTML=`<label>¿Qué mercancía espera?</label><input id="efmer" list="efmerl" value="${esc(E.mercancia||'')}" placeholder="Ej. Larguero 2.40 m, escalera 3 m, malla…" autocomplete="off"><datalist id="efmerl">${espMercLista().map(m=>`<option value="${esc(m)}">`).join('')}</datalist>
+      <label>Cantidad</label><input id="efcant" type="number" inputmode="numeric" value="${esc(E.cant||'')}" placeholder="Opcional">
+      <div class="mut" style="font-size:11.5px;margin-top:3px">Si otro cliente espera la misma mercancía, escríbela igual: quedan juntos y con un toque avisas a todos cuando llegue.</div>`;
+    const lab=d.previousElementSibling;(lab||d).before(w);$('#sttl').textContent=id?'Cliente esperando mercancía':'Nuevo cliente esperando mercancía';
+    const lee=()=>{E.mercancia=$('#efmer').value.trim();E.cant=$('#efcant').value};$('#efmer').onchange=lee;$('#efcant').onchange=lee;
+    $('#sbody').querySelectorAll('b').forEach(b=>{if(b.textContent==='¿Cuándo lo retomamos?')b.textContent='¿Cuándo llega la mercancía? (aproximado)'});
+    $('#sbody').querySelectorAll('.mut').forEach(m=>{if(/^Ese día te llega una notificación/.test(m.textContent))m.textContent='Ese día te llega una notificación para confirmar si llegó y avisar a los clientes que esperan.'});
+    $('#sbody').querySelectorAll('label').forEach(l=>{if(l.textContent==='Detalles del pedido')l.textContent='Detalles (lo que pidió)'});
+    const ok=$('#efok');if(ok){const o=ok.onclick;ok.onclick=()=>{lee();const n0=esperas().length;o();const x=id?esperas().find(e=>e.id===id):(esperas().length>n0?esperas()[esperas().length-1]:null);
+      if(x){x.mercancia=E.mercancia||'';x.cant=num(E.cant)||'';if(E.llego)x.llego=E.llego;if(E.avisado)x.avisado=E.avisado;save();try{programarAvisos()}catch(e){}if(pila.some(e=>e.key==='esp'))pintarEspera()}}}}catch(e){console.log('espf148',e)}return r};
+/* llegó la mercancía */
+function espLlego(k){const g=espGrupos().find(x=>x.k===k);if(!g||!g.E.length)return;
+  if(!confirm('¿Llegó «'+g.m+'»?\n\nSe marcan '+g.E.length+' cliente(s) que la esperaban y te muestro a quién avisar.'))return;
+  g.E.forEach(x=>{x.llego=hoy();(x.hist=x.hist||[]).push({f:hoy(),t:'Llegó la mercancía: '+g.m})});save();try{programarAvisos()}catch(e){}toast('📦 Llegó '+g.m);espAvisar(k)}
+function espMsg(x){const c=x.clienteId&&cli(x.clienteId),nom=c&&c.contacto?String(c.contacto).split(' ')[0]:'';
+  return `Hola${nom?' '+nom:''}, le saluda Paul de Benderrack. Le informo que ya llegó ${espMerc(x)?'la mercancía que estaba esperando: *'+espMerc(x)+'*'+(num(x.cant)?' ('+num(x.cant)+')':''):'la mercancía que estaba esperando'}. ¿Coordinamos la entrega?`}
+function espAvisar(k){const g=espGrupos().find(x=>x.k===k),L=g?g.L.filter(x=>x.llego):[];if(!L.length){if(pila.some(e=>e.key==='esp'))pintarEspera();return}
+  abrirSheet('espav','Avisar: '+g.m,`<div class="card mut" style="font-size:12.5px">Llegó <b>${esc(g.m)}</b>. Avísale a cada cliente por WhatsApp o llámalo; luego toca ✔ para marcarlo como avisado.</div>
+   ${L.map(x=>{const t=espTel(x);return `<div class="card" style="${x.avisado?'opacity:.6':''}"><div class="row" style="gap:8px"><b class="grow">${x.avisado?'✓ ':''}${esc(espCli(x))}</b>${num(x.cant)?'<span class="mut">'+num(x.cant)+' unid.</span>':''}</div>
+     <div class="mut" style="font-size:12px">${esc(t||'sin teléfono')}${x.avisado?' · avisado el '+fFecha(x.avisado):''}</div>
+     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px"><button class="btn sec" style="padding:8px 4px;font-size:13px" data-wa="${x.id}" ${t?'':'disabled'}>💬 WhatsApp</button><button class="btn sec" style="padding:8px 4px;font-size:13px" data-tel="${x.id}" ${t?'':'disabled'}>📞 Llamar</button><button class="btn" style="padding:8px 4px;font-size:13px" data-av="${x.id}">${x.avisado?'↺ Desmarcar':'✔ Avisado'}</button></div></div>`}).join('')}`,()=>espAvisar(k));
+  const X=id=>esperas().find(e=>e.id===id);
+  document.querySelectorAll('#sbody [data-wa]').forEach(b=>b.onclick=()=>{const x=X(b.dataset.wa);abrirWa(espTel(x),espMsg(x));if(!x.avisado){x.avisado=hoy();(x.hist=x.hist||[]).push({f:hoy(),t:'Avisado por WhatsApp'});save()}setTimeout(()=>espAvisar(k),400)});
+  document.querySelectorAll('#sbody [data-tel]').forEach(b=>b.onclick=()=>{const x=X(b.dataset.tel);abrirEnlace('tel:'+String(espTel(x)).replace(/[^\d+]/g,''));if(!x.avisado){x.avisado=hoy();(x.hist=x.hist||[]).push({f:hoy(),t:'Avisado por teléfono'});save()}setTimeout(()=>espAvisar(k),400)});
+  document.querySelectorAll('#sbody [data-av]').forEach(b=>b.onclick=()=>{const x=X(b.dataset.av);x.avisado=x.avisado?'':hoy();save();espAvisar(k)})}
+function espFechaGrupo(k){const g=espGrupos().find(x=>x.k===k);if(!g)return;
+  abrirSheet('espfg','¿Cuándo llega?',`<div class="card"><b>📦 ${esc(g.m)}</b><div class="mut" style="font-size:12px">${g.E.length} cliente(s) esperando · ahora: ${espCuando(g.fecha)}</div>
+   <div class="chips" style="flex-wrap:wrap;overflow:visible;margin-top:8px">${[[3,'3 días'],[7,'1 semana'],[15,'15 días'],[30,'1 mes']].map(([n,t])=>`<button class="chip" data-d="${n}">${t}</button>`).join('')}</div>
+   <label>O elige la fecha</label><input id="efgf" type="date" value="${esc(g.fecha||'')}"><button class="btn full" id="efgok" style="margin-top:10px">Guardar para todos</button></div>`,()=>espFechaGrupo(k));
+  const put=f=>{if(!f)return;g.E.forEach(x=>{x.fecha=f;(x.hist=x.hist||[]).push({f:hoy(),t:'Llegada de la mercancía cambiada al '+fFecha(f)})});save();try{programarAvisos()}catch(e){}pila.pop();toast('📅 Te aviso el '+fFecha(f));pintarEspera()};
+  document.querySelectorAll('#sbody [data-d]').forEach(b=>b.onclick=()=>put(addD(hoy(),+b.dataset.d)));$('#efgok').onclick=()=>put($('#efgf').value)}
+/* avisos en el teléfono: el día que debe llegar (uno por mercancía) */
+const _calcAv148=calcularAvisos;calcularAvisos=function(){let L=_calcAv148.apply(this,arguments)||[];try{const ahora=Date.now(),conM=new Set(esperas().filter(x=>espMerc(x)||x.llego).map(x=>'esp:'+x.id));
+    L=L.filter(a=>!conM.has(a.abrir));let sid=7600;
+    espGrupos().forEach(g=>{if(!g.E.length||!g.fecha)return;const h=g.E.map(x=>x.hora||'09:00').sort()[0];let t=momento(g.fecha,h);if(t<=ahora&&g.fecha===hoy())t=ahora+60000;if(t>ahora&&t-ahora<45*864e5)
+      L.push({id:sid++,t,titulo:'📦 Hoy debe llegar: '+g.m,texto:g.E.length+' cliente(s) esperando: '+g.E.map(espCli).slice(0,4).join(', ')+'. ¿Llegó? Toca para marcarlo y avisarles.',abrir:'espm:'+g.k})})}catch(e){}return L};
+const _abrirAv148=window.__abrirAviso;window.__abrirAviso=function(a){a=String(a||'');if(a.startsWith('espm:')){if(typeof bloqueada!=='undefined'&&bloqueada){window.__avisoTrasDesbloquear=a;return}pila.length=0;try{cerrarTodo()}catch(e){}ESPF='espera';pintarEspera();return}return _abrirAv148.apply(this,arguments)};
+/* Inicio: llegó y falta avisar / debe llegar hoy */
+const _alertasIni148=alertasInicio;alertasInicio=function(){const all=esperas();let h;db.espera=all.filter(x=>!espMerc(x)&&!x.llego);try{h=_alertasIni148.apply(this,arguments)}finally{db.espera=all}try{const G=espGrupos(),av=G.filter(g=>g.A.length),hy=G.filter(g=>g.E.length&&g.fecha&&g.fecha<=hoy());let a='';
+    av.forEach(g=>{a+=alerta('box','#1e8e3e','📦 Llegó '+g.m+': avisa a '+g.A.length+' cliente(s)',g.A.map(espCli).slice(0,3).join(' · '),`pila.length=0;ESPF='espera';pintarEspera();espAvisar('${g.k}')`)});
+    if(hy.length)a+=alerta('box','#7c3aed',hy.length===1?'📦 ¿Llegó '+hy[0].m+'?':'📦 '+hy.length+' mercancías debían llegar',hy.map(g=>g.E.length+' esperando'+(hy.length>1?' '+g.m:'')).join(' · '),"pila.length=0;ESPF='espera';pintarEspera()");
+    if(a)h=h&&h.includes('<div class="alertas">')?h.replace('<div class="alertas">','<div class="alertas">'+a):`<div class="alertas">${a}</div>`+(h||'')}catch(e){}return h};
+/* Pendientes: también sin la parte de ventas, con el nombre nuevo */
+const _pdCat148=pdCategorias;pdCategorias=function(){const C=_pdCat148.apply(this,arguments);try{if(!C.some(c=>c.k==='esp')){const T=_pdCat142.apply(this,arguments).find(c=>c.k==='esp');if(T){const i=C.findIndex(c=>c.k==='seg');C.splice(i<0?C.length:i,0,T)}}
+    const e=C.find(c=>c.k==='esp');if(e){e.t='Clientes esperando mercancía';e.sub='Qué espera cada uno, cuándo llega y a quién avisar';const ea=esperas().filter(espActiva).sort((a,b)=>(a.fecha||'9').localeCompare(b.fecha||'9'));e.L=ea.map(x=>({t:espCli(x),d:(espMerc(x)?'📦 '+espMerc(x)+(x.llego?(x.avisado?' · avisado':' · llegó: avisar'):''):'')+(x.detalle&&!espMerc(x)?x.detalle:''),f:x.llego?'':x.fecha||'',m:num(x.total),abrir:'abrirEspera()',u:espHoy(x)||espPorAvisar(x)}))}}catch(e){console.log('pd148',e)}return C};
+/* sin ventas: al retomar, la venta va a «Ventas y cobros» */
+const _espRet148=espRetomar;espRetomar=function(id){const r=_espRet148.apply(this,arguments);try{if(sinVentas()){const x=esperas().find(e=>e.id===id),b1=$('#er1'),b2=$('#er2');
+    if(b1&&x){b1.innerHTML='💵 Se vendió: registrar en Ventas y cobros';b1.onclick=()=>{x.estado='convertido';x.cerrado=Date.now();(x.hist=x.hist||[]).push({f:hoy(),t:'Venta concretada'});save();pila.length=0;cerrarTodo();
+      formVenta(null,{clienteId:x.clienteId||'',cliente:x.clienteId?'':x.cliente,desc:[espMerc(x),x.detalle].filter(Boolean).join(' · ').slice(0,120),monto:num(x.total)||''})}}
+    if(b2)b2.style.display='none'}}catch(e){}return r};
 
 /* ===== ajustes de la versión web (PWA) ===== */
 if(AND&&AND.web){
