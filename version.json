@@ -1,9 +1,9 @@
 {
   "vendedores": {
-    "versionCode": 143,
-    "versionName": "15.1",
+    "versionCode": 146,
+    "versionName": "15.4",
     "apk": "Benderrack_Vendedores.apk",
-    "notas": "• Nuevo: Buscan racks. Licitaciones del Estado de estanterías, racks y anaqueles (datos abiertos de Compras Públicas) con institución, fecha de cierre y monto; con un toque creas el prospecto y la tarea.\n• Señales de compra: Corotos, Facebook y empleos de almacén.\n• Busca solo una vez al día y avisa en Inicio."
+    "notas": "• Proyecto desde cero → Ubica los elementos: abajo ahora escoges el larguero por medida según el sistema (selectivo 2400, 2500, 2700, 3300 mm; rack manual 1220, 1425, 1650, 1785, 1960, 2500 mm). Toca una hilera y su larguero; sin hilera escogida cambia todas. Si no cabe, se acorta sola.\n• Puertas, portón, columnas y demás quedan en el botón «🚪 Elementos».\n• Materiales con un renglón por cada largo de larguero."
   },
   "clientes": {
     "versionCode": 8,

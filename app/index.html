@@ -738,7 +738,7 @@ function vAjustes(){
    <button class="btn full sec" onclick="exportCSV('productos')">📄 Exportar detalle de productos</button>
    <button class="btn full sec" onclick="exportCSV('pagos')">📄 Exportar pagos</button>
    <button class="btn full sec" onclick="exportCSV('clientes')">📄 Exportar clientes con balance</button></div>
-  ${AND&&AND.web?`<h3>Versión web</h3><div class="card"><b>Benderrack Vendedores web · v15.1</b><div class="mut" style="margin-top:4px">Se actualiza sola cuando la abres con internet y funciona sin internet. Tus datos se guardan en este navegador: haz copias de seguridad seguido (Ajustes → Copia de seguridad).</div>
+  ${AND&&AND.web?`<h3>Versión web</h3><div class="card"><b>Benderrack Vendedores web · v15.4</b><div class="mut" style="margin-top:4px">Se actualiza sola cuando la abres con internet y funciona sin internet. Tus datos se guardan en este navegador: haz copias de seguridad seguido (Ajustes → Copia de seguridad).</div>
    <div class="btns" style="margin-top:8px"><button class="btn" onclick="__instalarWeb()">📲 Instalar en este equipo</button><a class="btn sec" href="${esc(urlApkClientes().replace('Benderrack_Clientes.apk','Benderrack_Vendedores.apk')||'#')}" download>⬇ App para Android (APK)</a></div></div>
 `:`  <h3>Actualizaciones</h3><div class="card"><div class="row"><div class="grow"><b>Versión instalada:</b> ${AND&&AND.version?esc(AND.version()):'2.x'}<div class="mut">${otaKv('act_ultima')?'Última revisión: '+fHora(otaKv('act_ultima')):'Aún no se ha revisado'}</div></div></div>
    <label>Dirección del archivo de versiones (version.json)</label><input id="otau" value="${esc(otaKv('act_url')||OTA_URL_DEFECTO)}" placeholder="https://servidor.empresa.com/benderrack/version.json">
@@ -777,7 +777,7 @@ function vAjustes(){
   <h3>Copia en archivo</h3><div class="card"><div class="mut">${infoDatos()}</div><div class="mut">Guarda una copia en un archivo (Drive, Descargas, etc.).</div>
    <button class="btn full" onclick="backup()">💾 Guardar copia en archivo</button>
    <button class="btn full red" onclick="restaurar()">♻️ Restaurar desde archivo</button></div>
-  <div class="mut" style="text-align:center;margin-top:16px">${db.clientes.length} clientes · ${db.pedidos.length} pedidos · ${db.visitas.length} visitas · Benderrack Vendedores v15.1${AND&&AND.version?' · instalada '+esc(AND.version()):''}</div>`;
+  <div class="mut" style="text-align:center;margin-top:16px">${db.clientes.length} clientes · ${db.pedidos.length} pedidos · ${db.visitas.length} visitas · Benderrack Vendedores v15.4${AND&&AND.version?' · instalada '+esc(AND.version()):''}</div>`;
 }
 function csv(rows){return '﻿'+rows.map(r=>r.map(v=>{v=v==null?'':String(v);return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')}
 function exportCSV(t){
@@ -7714,7 +7714,6 @@ function pdcContorno(trazos){const T=(trazos||[]).filter(t=>t.k!=='t'&&t.p&&t.p.
   const perC=c=>{const B=bb(c);return 2*((B[2]-B[0])+(B[3]-B[1]))},cerrado=c=>perC(c)>=40&&Math.hypot(c[0][0]-c[c.length-1][0],c[0][1]-c[c.length-1][1])<Math.max(perC(c)*0.05,25),areaC=c=>{const B=bb(c);return(B[2]-B[0])*(B[3]-B[1])};
   /* el borde del área es el trazo cerrado más grande; si no hay, un solo trazo con forma de contorno; si no, el rectángulo que encierra todo */
   let ch=chains.filter(cerrado).sort((a,b)=>areaC(b)-areaC(a))[0]||null;
-  if(!ch&&chains.length===1){const q=pdcMuroOrto(chains[0],epsT);if(q&&q.length-1>=3)ch=chains[0]}
   const murosDe=L=>L.map(c=>pdcMuroOrto(c,epsT)).filter(Boolean).map(px=>({px}));
   if(!ch){const mgT=Math.max(BT[2]-BT[0],BT[3]-BT[1])*0.06;BT[0]-=mgT;BT[1]-=mgT;BT[2]+=mgT;BT[3]+=mgT;const V=[[BT[0],BT[1]],[BT[2],BT[1]],[BT[2],BT[3]],[BT[0],BT[3]]],W=V.map((v,i)=>{const n=V[(i+1)%4],dx=n[0]-v[0],dy=n[1]-v[1];return{dir:Math.abs(dx)>=Math.abs(dy)?(dx>=0?'E':'W'):(dy>=0?'S':'N'),sk:Math.round(Math.max(1,Math.hypot(dx,dy))*10)/10,m:''}});
     return{walls:W,ok:true,caja:true,muros:murosDe(chains),muBox:{x0:BT[0],y0:BT[1],w:Math.max(1,BT[2]-BT[0]),h:Math.max(1,BT[3]-BT[1])}}}
@@ -7782,16 +7781,16 @@ function pdcSvg(pd,A,o){o=o||{};const C=pdcCol(),G=A.G,S=A.S,u=100,W=G.ancho*u,H
   let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vw} ${vh}" width="${o.px||'100%'}" ${o.px?'height="'+Math.round(o.px*vh/vw)+'"':''} font-family="Arial,Helvetica,sans-serif" style="background:#fff">`;
   s+=`<defs><pattern id="pzr" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="24" height="24" fill="${C.zona}" opacity=".35"/><line x1="0" y1="0" x2="0" y2="24" stroke="${C.zona}" stroke-width="8"/></pattern>
     <marker id="pfl" markerWidth="5" markerHeight="5" refX="2.5" refY="2.5" orient="auto-start-reverse"><path d="M0,0 L5,2.5 L0,5 z" fill="#555"/></marker></defs>`;
-  s+=`<polygon points="${p}" fill="${C.pasillo}" stroke="none"/>`;
+  s+=`<polygon points="${p}" fill="${pd.sinMarco?'#fff':C.pasillo}" stroke="none"/>`;
   (pd.obst||[]).forEach(z=>{s+=pdcObstSvg(z,u,m,fs,lw,C)});
   A.filas.forEach((f,i)=>{const x=f.x*u+m,y=f.y*u+m,w=f.w*u,h=f.h*u,vg=6;
     s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${C.marco}" fill-opacity=".10"/>`;
-    if(f.vert){s+=`<rect x="${x}" y="${y}" width="${vg}" height="${h}" fill="${C.viga}"/><rect x="${x+w-vg}" y="${y}" width="${vg}" height="${h}" fill="${C.viga}"/>`;for(let k=0;k<=f.n;k++){const yy=y+k*(S.viga+PDC_FW)*u;s+=`<rect x="${x}" y="${yy}" width="${w}" height="${PDC_FW*u}" fill="${C.marco}"/>`}}
-    else{s+=`<rect x="${x}" y="${y}" width="${w}" height="${vg}" fill="${C.viga}"/><rect x="${x}" y="${y+h-vg}" width="${w}" height="${vg}" fill="${C.viga}"/>`;for(let k=0;k<=f.n;k++){const xx=x+k*(S.viga+PDC_FW)*u;s+=`<rect x="${xx}" y="${y}" width="${PDC_FW*u}" height="${h}" fill="${C.marco}"/>`}}
+    if(f.vert){s+=`<rect x="${x}" y="${y}" width="${vg}" height="${h}" fill="${C.viga}"/><rect x="${x+w-vg}" y="${y}" width="${vg}" height="${h}" fill="${C.viga}"/>`;for(let k=0;k<=f.n;k++){const yy=y+k*((pdcN(f.viga)||pdcN(S.viga)||2.7)+PDC_FW)*u;s+=`<rect x="${x}" y="${yy}" width="${w}" height="${PDC_FW*u}" fill="${C.marco}"/>`}}
+    else{s+=`<rect x="${x}" y="${y}" width="${w}" height="${vg}" fill="${C.viga}"/><rect x="${x}" y="${y+h-vg}" width="${w}" height="${vg}" fill="${C.viga}"/>`;for(let k=0;k<=f.n;k++){const xx=x+k*((pdcN(f.viga)||pdcN(S.viga)||2.7)+PDC_FW)*u;s+=`<rect x="${xx}" y="${y}" width="${PDC_FW*u}" height="${h}" fill="${C.marco}"/>`}}
     const lb='H'+(i+1)+' · '+f.n+' mód.',tw=lb.length*fs*0.36,th=fs*0.78;s+=f.vert?`<rect x="${x+w/2-th/2}" y="${y+h/2-tw/2}" width="${th}" height="${tw}" fill="#fff" opacity=".9"/>`:`<rect x="${x+w/2-tw/2}" y="${y+h/2-th/2}" width="${tw}" height="${th}" fill="#fff" opacity=".9"/>`;s+=f.vert?`<text x="${x+w/2}" y="${y+h/2}" font-size="${fs*0.62}" fill="${C.muro}" text-anchor="middle" transform="rotate(-90 ${x+w/2} ${y+h/2})" dy="${fs*0.22}">${lb}</text>`:`<text x="${x+w/2}" y="${y+h/2+fs*0.22}" font-size="${fs*0.62}" fill="${C.muro}" text-anchor="middle">${lb}</text>`});
-  s+=`<polygon points="${p}" fill="none" stroke="${C.muro}" stroke-width="20" stroke-linejoin="miter"/>`;s+=pdcMurosSvg(pd,G,u,m,fs,lw,C,14,true);s+=pdcAberSvg(pd,G,u,m,fs,lw,C,20,true);
+  if(!pd.sinMarco)s+=`<polygon points="${p}" fill="none" stroke="${C.muro}" stroke-width="20" stroke-linejoin="miter"/>`;s+=pdcMurosSvg(pd,G,u,m,fs,lw,C,pd.sinMarco?20:14,true);s+=pdcAberSvg(pd,G,u,m,fs,lw,C,20,true);
   /* cotas de cada pared */
-  const P=G.P;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);if(L<0.05)continue;
+  const P=G.P;for(let i=0;i<(pd.sinMarco?0:P.length);i++){const a=P[i],b=P[(i+1)%P.length],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);if(L<0.05)continue;
     const nxv=dy/L,nyv=-dx/L,mid=[(a[0]+b[0])/2,(a[1]+b[1])/2],sgn=pdcDentro(P,mid[0]+nxv*0.3,mid[1]+nyv*0.3)?-1:1,off=fs*1.6*sgn,
       ax=a[0]*u+m+nxv*off,ay=a[1]*u+m+nyv*off,bx=b[0]*u+m+nxv*off,by=b[1]*u+m+nyv*off,tx=(ax+bx)/2+nxv*fs*0.9*sgn,ty=(ay+by)/2+nyv*fs*0.9*sgn+fs*0.35,ang=(()=>{let q=Math.atan2(dy,dx)*180/Math.PI;if(q>90)q-=180;if(q<=-90)q+=180;return Math.abs(Math.abs(q)-90)<0.5?-90:Math.abs(q)<0.5?0:Math.round(q*10)/10})();
     s+=`<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#555" stroke-width="${lw}" marker-start="url(#pfl)" marker-end="url(#pfl)"/><line x1="${a[0]*u+m}" y1="${a[1]*u+m}" x2="${ax+nxv*fs*0.3*sgn}" y2="${ay+nyv*fs*0.3*sgn}" stroke="#999" stroke-width="${lw*0.6}"/><line x1="${b[0]*u+m}" y1="${b[1]*u+m}" x2="${bx+nxv*fs*0.3*sgn}" y2="${by+nyv*fs*0.3*sgn}" stroke="#999" stroke-width="${lw*0.6}"/>
@@ -7800,7 +7799,7 @@ function pdcSvg(pd,A,o){o=o||{};const C=pdcCol(),G=A.G,S=A.S,u=100,W=G.ancho*u,H
   const fh=A.filas.filter(f=>!f.vert).sort((a,b)=>a.y-b.y),fv=A.filas.filter(f=>f.vert).sort((a,b)=>a.x-b.x);
   for(let i=0;i<0;i++){const a=fh[i],b=fh[i+1];const gap=b.y-(a.y+a.h);if(gap>=(pdcN(S.pas)||3)-0.05){const x=Math.max(a.x,b.x)*u+m+fs*1.5,y1=(a.y+a.h)*u+m,y2=b.y*u+m;s+=`<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="#777" stroke-width="${lw}" stroke-dasharray="${lw*3} ${lw*2.5}" marker-start="url(#pfl)" marker-end="url(#pfl)"/><text x="${x+fs*0.4}" y="${(y1+y2)/2+fs*0.3}" font-size="${fs*0.7}" fill="#555">Pasillo ${pdcF(gap)} m</text>`;break}}
   for(let i=0;i<0;i++){const a=fv[i],b=fv[i+1];const gap=b.x-(a.x+a.w);if(gap>=(pdcN(S.pas)||3)-0.05){const y=Math.max(a.y,b.y)*u+m+fs*1.5,x1=(a.x+a.w)*u+m,x2=b.x*u+m;s+=`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#777" stroke-width="${lw}" stroke-dasharray="${lw*3} ${lw*2.5}" marker-start="url(#pfl)" marker-end="url(#pfl)"/><text x="${(x1+x2)/2}" y="${y-fs*0.4}" font-size="${fs*0.7}" fill="#555" text-anchor="middle">Pasillo ${pdcF(gap)} m</text>`;break}}
-  if(o.leyenda){const y=H+2*m-fs*0.6,it=[[C.marco,'Escala ('+pdcF(S.alto)+' × '+pdcF(S.prof)+' m)'],[C.viga,'Vigas ('+pdcF(S.viga)+' m)'],[C.pasillo,'Piso libre'],[C.pasT||'#d9f0df','Pasillo de trabajo'],[C.zona,'Zona sin racks']];
+  if(o.leyenda){const y=H+2*m-fs*0.6,it=[[C.marco,'Escala ('+pdcF(S.alto)+' × '+pdcF(S.prof)+' m)'],[C.viga,'Vigas ('+[...new Set([pdcN(S.viga)].concat(A.filas.map(f=>pdcN(f.viga)||pdcN(S.viga))))].sort((a,b)=>a-b).map(v=>pdcF(v)).join(' / ')+' m)'],[C.pasillo,'Piso libre'],[C.pasT||'#d9f0df','Pasillo de trabajo'],[C.zona,'Zona sin racks']];
     it.forEach(([c,t],i)=>{const x=m+i*(W/5);s+=`<rect x="${x}" y="${y}" width="${fs}" height="${fs}" fill="${c}" stroke="#888" stroke-width="${lw*0.5}"/><text x="${x+fs*1.3}" y="${y+fs*0.8}" font-size="${fs*0.8}" fill="#333">${esc(t)}</text>`});
     s+=pdcLeyendaEl(pd,m,y+fs*3.2,W,fs);const esc1=Math.pow(10,Math.floor(Math.log10(Math.max(G.ancho,G.largo)/4)));const lm=esc1*u;s+=`<rect x="${m}" y="${y+fs*1.9}" width="${lm}" height="${fs*0.3}" fill="#333"/><text x="${m+lm+fs*0.4}" y="${y+fs*2.3}" font-size="${fs*0.75}" fill="#333">${esc1} m</text>`}
   return s+'</svg>'}
@@ -7818,23 +7817,23 @@ function pdcElegirPlano(){const L=db.planos.filter(p=>p.tipo!=='archivo'&&(p.pag
   abrirSheet('pdcpl','Elige el plano a mano',L.length?L.map(p=>`<div class="card tap row" style="gap:10px;cursor:pointer" data-pl="${p.id}" onclick="pdcDesdePlano('${p.id}')"><canvas data-mini="${p.id}" width="96" height="100" style="width:72px;height:75px;border:1px solid var(--line);border-radius:6px;background:#fff;flex:none"></canvas><div class="grow" style="min-width:0"><b class="ell" style="display:block">${esc(p.titulo||'Plano')}</b><div class="mut ell" style="font-size:12px">${esc(p.cliente||'Sin cliente')} · ${fFecha(p.fecha)}</div></div></div>`).join(''):'<div class="card mut" style="text-align:center;padding:20px">No hay planos dibujados a mano todavía.</div>');setTimeout(()=>{try{dibujarMinis()}catch(e){}},30)}
 function pdcDesdePlano(pid,pag){const p=plano(pid);if(!p)return;const pg=(p.paginas||[])[pag||0]||p.paginas.find(x=>(x.trazos||[]).length);const r=pdcContorno(pg&&pg.trazos);
   if(!r){toast('No encontré las paredes en el dibujo: empieza con un área rectangular');return pdcNuevo({planoId:pid,clienteId:p.clienteId,cliente:p.cliente,nombre:p.titulo})}
-  const x={id:uid(),creado:Date.now(),editado:Date.now(),planoId:pid,clienteId:p.clienteId||'',cliente:p.cliente||'',nombre:p.titulo||'Proyecto '+fFecha(hoy()),walls:r.walls,obst:[],muros:r.muros||[],muBox:r.muBox||null,sis:Object.assign({},PDC_SIS_DEF),enderezado:r.ok};
-  pdcs().push(x);save();toast(r.caja?'📐 Tus paredes quedaron tal cual las dibujaste ('+(r.muros||[]).length+'); el área es el rectángulo que las encierra':r.ok?'📐 Paredes enderezadas: '+r.walls.length+((r.muros||[]).length?' y '+r.muros.length+' pared(es) interior(es)':''):'📐 No se pudo seguir el contorno: se usó un rectángulo');pdcEditar(x.id)}
+  const x={id:uid(),creado:Date.now(),editado:Date.now(),planoId:pid,clienteId:p.clienteId||'',cliente:p.cliente||'',nombre:p.titulo||'Proyecto '+fFecha(hoy()),walls:r.walls,obst:[],muros:r.muros||[],muBox:r.muBox||null,sis:Object.assign({},PDC_SIS_DEF),enderezado:r.ok,sinMarco:!!r.caja};
+  pdcs().push(x);save();toast(r.caja?'📐 Tus líneas quedaron tal cual las dibujaste ('+(r.muros||[]).length+'), sin encerrarlas':r.ok?'📐 Paredes enderezadas: '+r.walls.length+((r.muros||[]).length?' y '+r.muros.length+' pared(es) interior(es)':''):'📐 No se pudo seguir el contorno: se usó un rectángulo');pdcEditar(x.id)}
 function pdcNuevo(pre){pre=pre||{};const x=Object.assign({id:uid(),creado:Date.now(),editado:Date.now(),planoId:'',clienteId:'',cliente:'',nombre:'Proyecto '+fFecha(hoy()),walls:[{dir:'E',sk:30,m:''},{dir:'S',sk:20,m:''},{dir:'W',sk:30,m:''},{dir:'N',sk:20,m:''}],obst:[],sis:Object.assign({},PDC_SIS_DEF)},pre);
   pdcs().push(x);save();pdcEditar(x.id)}
 /* editor: medidas, zonas, sistema */
 function pdcEditar(id){const x=pdcG(id);if(!x)return abrirPdc();const G=pdcPoligono(x),S=Object.assign({},PDC_SIS_DEF,x.sis||{}),clis=db.clientes.slice().sort((a,b)=>String(a.nombre).localeCompare(String(b.nombre)));
   const EF=pdcEfectivas(x),letra=i=>EF.letra['w'+i]||'',igual=i=>EF.sigue['w'+i]?EF.letra[EF.sigue['w'+i]]:'';
-  const prev=G?(()=>{const u=100,m=60,P=G.P,W=G.ancho*u+2*m,H=G.largo*u+2*m,fs=Math.max(28,Math.max(W,H)/22);return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-height:260px;background:#fff;border-radius:12px"><defs><pattern id="pzr" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="24" height="24" fill="#b7bec9" opacity=".35"/><line x1="0" y1="0" x2="0" y2="24" stroke="#b7bec9" stroke-width="8"/></pattern><marker id="pfl" markerWidth="5" markerHeight="5" refX="2.5" refY="2.5" orient="auto-start-reverse"><path d="M0,0 L5,2.5 L0,5 z" fill="#555"/></marker></defs><polygon points="${P.map(v=>(v[0]*u+m)+','+(v[1]*u+m)).join(' ')}" fill="#f2f5f9" stroke="#16233f" stroke-width="10"/>${(x.obst||[]).map(z=>pdcObstSvg(z,u,m,fs*0.6,fs/12,pdcCol())).join('')}${pdcMurosSvg(x,G,u,m,fs*0.6,fs/12,pdcCol(),7,false)}${pdcAberSvg(x,G,u,m,fs*0.6,fs/12,pdcCol(),10,true)}${P.map((v,i)=>{const n=P[(i+1)%P.length];const mx=(v[0]+n[0])/2,my=(v[1]+n[1])/2,dx=n[0]-v[0],dy=n[1]-v[1],Ln=Math.hypot(dx,dy)||1,nx=dy/Ln,ny=-dx/Ln,sg=pdcDentro(P,mx+nx*0.2,my+ny*0.2)?1:-1,ox=nx*sg*fs*0.012*u/1,oy=ny*sg*fs*0.012*u/1;return `<text x="${mx*u+m+nx*sg*fs*0.9}" y="${my*u+m+ny*sg*fs*0.9+fs*0.35}" font-size="${fs}" font-weight="bold" fill="${letra(i)?'#c0392b':'#9aa4b1'}" text-anchor="middle">${letra(i)||'='+igual(i)}</text>`}).join('')}${pdcLetrasMurosSvg(x,G,u,m,fs,EF)}</svg>`})():'';
+  const prev=G?(()=>{const u=100,m=60,P=G.P,W=G.ancho*u+2*m,H=G.largo*u+2*m,fs=Math.max(28,Math.max(W,H)/22);return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-height:260px;background:#fff;border-radius:12px"><defs><pattern id="pzr" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="24" height="24" fill="#b7bec9" opacity=".35"/><line x1="0" y1="0" x2="0" y2="24" stroke="#b7bec9" stroke-width="8"/></pattern><marker id="pfl" markerWidth="5" markerHeight="5" refX="2.5" refY="2.5" orient="auto-start-reverse"><path d="M0,0 L5,2.5 L0,5 z" fill="#555"/></marker></defs>${x.sinMarco?'':`<polygon points="${P.map(v=>(v[0]*u+m)+','+(v[1]*u+m)).join(' ')}" fill="#f2f5f9" stroke="#16233f" stroke-width="10"/>`}${(x.obst||[]).map(z=>pdcObstSvg(z,u,m,fs*0.6,fs/12,pdcCol())).join('')}${pdcMurosSvg(x,G,u,m,fs*0.6,fs/12,pdcCol(),x.sinMarco?10:7,false)}${pdcAberSvg(x,G,u,m,fs*0.6,fs/12,pdcCol(),10,true)}${(x.sinMarco?[]:P).map((v,i)=>{const n=P[(i+1)%P.length];const mx=(v[0]+n[0])/2,my=(v[1]+n[1])/2,dx=n[0]-v[0],dy=n[1]-v[1],Ln=Math.hypot(dx,dy)||1,nx=dy/Ln,ny=-dx/Ln,sg=pdcDentro(P,mx+nx*0.2,my+ny*0.2)?1:-1,ox=nx*sg*fs*0.012*u/1,oy=ny*sg*fs*0.012*u/1;return `<text x="${mx*u+m+nx*sg*fs*0.9}" y="${my*u+m+ny*sg*fs*0.9+fs*0.35}" font-size="${fs}" font-weight="bold" fill="${letra(i)?'#c0392b':'#9aa4b1'}" text-anchor="middle">${letra(i)||'='+igual(i)}</text>`}).join('')}${pdcLetrasMurosSvg(x,G,u,m,fs,EF)}</svg>`})():'';
   const num=(idv,lab,v,st)=>`<div class="grow" style="min-width:120px"><label>${lab}</label><input id="${idv}" type="number" inputmode="decimal" step="${st||0.01}" value="${esc(v)}"></div>`;
   abrirSheet('pdce',x.nombre||'Proyecto',`<div class="card"><label style="margin-top:0">Nombre del proyecto</label><input id="pdn" value="${esc(x.nombre||'')}">
      <label>Cliente</label><select id="pdcl"><option value="">— ${esc(x.cliente||'Sin cliente')} —</option>${clis.map(c=>`<option value="${c.id}" ${c.id===x.clienteId?'selected':''}>${esc(c.nombre)}</option>`).join('')}</select></div>
    <h3>1. Medidas de las paredes</h3><div class="card">${prev}
-     <div class="mut" style="font-size:12px;margin:6px 0">${x.planoId?(x.enderezado===false?'⚠ No se pudo seguir bien el contorno; revisa las paredes. ':'✔ Se enderezó tu dibujo. '):''}Escribe la medida real de cada letra en metros. Las paredes que están de frente y miden lo mismo en el dibujo no llevan letra: toman la medida de su pareja. Las que dejes vacías se calculan en proporción para que el área cierre.</div>
-     ${(x.walls||[]).map((w,i)=>igual(i)?`<div class="row pdwig" style="gap:8px;margin-top:6px"><b style="width:22px;color:#9aa4b1">=</b><span style="width:24px;font-size:18px;color:#9aa4b1">${pdcFlecha(w)}</span><input class="pdw" data-i="${i}" type="hidden" value="${esc(w.m)}"><span class="grow mut" style="font-size:13px">Igual que <b>${igual(i)}</b> (de frente)${G?' · '+pdcF(G.L[i])+' m':''}</span><button class="btn sm sec" onclick="pdcLeer('${id}');pdcG('${id}').walls[${i}].suelta=true;save();pdcEditar('${id}')">Separar</button></div>`
+     <div class="mut" style="font-size:12px;margin:6px 0">${x.sinMarco?'✔ Tus líneas quedaron tal cual las dibujaste, sin encerrarlas. Toca cada línea (A, B, C…) para ponerle su medida real si hace falta.</div><div style="display:none">':''}${x.planoId?(x.enderezado===false?'⚠ No se pudo seguir bien el contorno; revisa las paredes. ':'✔ Se enderezó tu dibujo. '):''}Escribe la medida real de cada letra en metros. Las paredes que están de frente y miden lo mismo en el dibujo no llevan letra: toman la medida de su pareja. Las que dejes vacías se calculan en proporción para que el área cierre.</div>
+     ${(x.walls||[]).map((w,i)=>x.sinMarco?`<input class="pdw" data-i="${i}" type="hidden" value="${esc(w.m)}">`:igual(i)?`<div class="row pdwig" style="gap:8px;margin-top:6px"><b style="width:22px;color:#9aa4b1">=</b><span style="width:24px;font-size:18px;color:#9aa4b1">${pdcFlecha(w)}</span><input class="pdw" data-i="${i}" type="hidden" value="${esc(w.m)}"><span class="grow mut" style="font-size:13px">Igual que <b>${igual(i)}</b> (de frente)${G?' · '+pdcF(G.L[i])+' m':''}</span><button class="btn sm sec" onclick="pdcLeer('${id}');pdcG('${id}').walls[${i}].suelta=true;save();pdcEditar('${id}')">Separar</button></div>`
        :`<div class="row" style="gap:8px;margin-top:6px"><b style="width:22px;color:#c0392b">${letra(i)}</b><span style="width:24px;font-size:18px">${pdcFlecha(w)}</span><input class="pdw grow" data-i="${i}" type="number" inputmode="decimal" step="0.01" value="${esc(w.m)}" placeholder="${G?pdcF(G.L[i]):''} m" style="margin:0">${w.suelta?`<button class="btn sm sec" title="Volver a igualar con la de enfrente" onclick="pdcLeer('${id}');delete pdcG('${id}').walls[${i}].suelta;save();pdcEditar('${id}')">↔</button>`:''}</div>`).join('')}
      ${G&&G.aviso.length?`<div style="color:var(--bad);font-size:12.5px;margin-top:6px">⚠ ${G.aviso.map(esc).join(' ')}</div>`:''}
-     <div class="mut" style="font-size:12px;margin-top:6px">${G?'Área: <b>'+pdcF(G.area)+' m²</b> · '+pdcF(G.ancho)+' × '+pdcF(G.largo)+' m':''}</div>
+     <div class="mut" style="font-size:12px;margin-top:6px">${G?(x.sinMarco?'Espacio para ubicar los racks alrededor de tus líneas: '+pdcF(G.ancho)+' × '+pdcF(G.largo)+' m':'Área: <b>'+pdcF(G.area)+' m²</b> · '+pdcF(G.ancho)+' × '+pdcF(G.largo)+' m'):''}</div>
      <button class="btn sec sm" style="margin-top:8px" onclick="pdcLeer('${id}');pdcEditar('${id}')">🔄 Actualizar dibujo</button></div>
    ${pdcSeccionEl(x,id,G)}
    <h3>3. Sistema de racks</h3><div class="card">
@@ -7983,15 +7982,15 @@ function pdcCalcoListo(){if(!PDT)return;if(PDT.modo==='muros'){const x=pdcG(PDT.
   const bbA=P=>{const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);return(Math.max(...xs)-Math.min(...xs))*(Math.max(...ys)-Math.min(...ys))},tol=pdcCalcoTol();
   let per=T.filter(t=>t.c&&t.P.length>=3).sort((a,b)=>bbA(b.P)-bbA(a.P))[0]||null,caja=false;
   /* un solo trazo con forma de contorno (4 esquinas o más, o que termina cerca del inicio) se cierra como antes */
-  if(!per&&T.length===1&&(T[0].P.length>=4||(T[0].P.length>=3&&Math.hypot(T[0].P[0][0]-T[0].P[T[0].P.length-1][0],T[0].P[0][1]-T[0].P[T[0].P.length-1][1])<tol*2))){per=T[0];pdcCalcoCerrar(per.P)}
+  if(!per&&T.length===1&&T[0].P.length>=3&&Math.hypot(T[0].P[0][0]-T[0].P[T[0].P.length-1][0],T[0].P[0][1]-T[0].P[T[0].P.length-1][1])<tol*2){per=T[0];pdcCalcoCerrar(per.P)}
   /* si no: tus trazos quedan tal cual y el área es el rectángulo que los encierra */
   if(!per){const A=[].concat(...T.map(t=>t.P));if(!A.length)return toast('Dibuja el área o las paredes primero');const xs=A.map(p=>p[0]),ys=A.map(p=>p[1]),mg=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))*0.06,x0=Math.min(...xs)-mg,y0=Math.min(...ys)-mg,x1=Math.max(...xs)+mg,y1=Math.max(...ys)+mg;
     if(x1-x0<10+2*mg||y1-y0<10+2*mg)return toast('Dibuja un poco más: hace falta largo y ancho para el área');per={P:[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],c:true};caja=true}
   const W=pdcParedesDeVertices(per.P);if(W.length<3){toast('Faltan esquinas: el área necesita al menos 3 paredes');return}if(PDT.esc>0)W.forEach(w=>w.m=String(Math.round(w.sk*PDT.esc*100)/100));
   const xs=per.P.map(p=>p[0]),ys=per.P.map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys),r1=v=>Math.round(v*10)/10;
   const muros=T.filter(t=>t!==per).map(t=>({px:(t.c?t.P.concat([t.P[0]]):t.P).map(p=>[r1(p[0]),r1(p[1])])}));
-  const x={id:uid(),creado:Date.now(),editado:Date.now(),planoId:'',archivo:PDT.nombre,foto:PDT.url,clienteId:'',cliente:'',nombre:PDT.nombre,walls:W,obst:[],muros,muBox:{x0,y0,w:Math.max(1,Math.max(...xs)-x0),h:Math.max(1,Math.max(...ys)-y0)},sis:Object.assign({},PDC_SIS_DEF),enderezado:true};
-  pdcs().push(x);save();cerrarCapa();PDT=null;toast(caja?'📐 Tus '+muros.length+' pared(es) quedaron tal cual; el área es el rectángulo que las encierra. Pon las medidas':'📐 '+W.length+' paredes'+(muros.length?' y '+muros.length+' pared(es) interior(es)':'')+': ahora pon las medidas');pdcEditar(x.id)}
+  const x={id:uid(),creado:Date.now(),editado:Date.now(),planoId:'',archivo:PDT.nombre,foto:PDT.url,clienteId:'',cliente:'',nombre:PDT.nombre,walls:W,obst:[],muros,muBox:{x0,y0,w:Math.max(1,Math.max(...xs)-x0),h:Math.max(1,Math.max(...ys)-y0)},sis:Object.assign({},PDC_SIS_DEF),enderezado:true,sinMarco:caja};
+  pdcs().push(x);save();cerrarCapa();PDT=null;toast(caja?'📐 Tus '+muros.length+' línea(s) quedaron tal cual las dibujaste, sin encerrarlas':'📐 '+W.length+' paredes'+(muros.length?' y '+muros.length+' pared(es) interior(es)':'')+': ahora pon las medidas');pdcEditar(x.id)}
 /* eliminar un proyecto (pregunta antes; el plano a mano y lo guardado en Proyectos no se tocan) */
 function pdcEliminar(id){const x=pdcG(id);if(!x)return;if(!confirm('¿Eliminar el proyecto «'+(x.nombre||'Proyecto')+'»?\nEl plano a mano y lo que guardaste en Proyectos no se borran.'))return;
   db.pdcs=pdcs().filter(z=>z.id!==id);save();try{limpiarFotos()}catch(e){}toast('Proyecto eliminado');abrirPdc()}
@@ -8110,8 +8109,8 @@ function pdcUbicar(id,volver){const x=pdcG(id);if(!x)return;if($('#pdn'))pdcLeer
      <g id="pdurk"></g><g id="pduel"></g></svg></div></div>
    <div style="background:#0b0f17;padding:8px 12px 14px">
      <div id="pdui" style="font-size:13px;min-height:20px;margin-bottom:6px;opacity:.9">Toca un elemento para escogerlo, o un ícono de abajo para agregar uno.</div>
-     <div class="row" style="gap:6px;margin-bottom:8px;flex-wrap:wrap"><button class="btn sm sec" id="pdugir" style="background:#ffffff22;color:#fff;border:0" onclick="pdcUGirar()">⟳ Girar</button><button class="btn sm sec" id="pduqui" style="background:#ffffff22;color:#fff;border:0" onclick="pdcUQuitar()">🗑 Quitar</button><button class="btn sm sec" id="pduaddf" style="background:#ffffff22;color:#fff;border:0" onclick="pdcUFila()">＋ Hilera</button><button class="btn sm sec" id="pduauto" style="background:#ffffff22;color:#fff;border:0" onclick="pdcUAuto()">↺ Automático</button><div class="grow"></div><button class="btn sm" id="pduok" onclick="pdcUbicarListo()">✔ Listo</button></div>
-     <div id="pduadd" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:2px">${PDC_EL_ORD.map(t=>`<button data-t="${t}" onclick="pdcUPoner('${t}')" style="flex:none;border:1px solid #ffffff33;background:#ffffff14;color:${t==='emerg'?'#5fd38a':'#fff'};border-radius:10px;padding:6px;width:72px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;line-height:1.1">${pdcIcoEl(t,'width="24" height="24"')}<span>${PDC_EL[t].n}</span></button>`).join('')}</div></div>`);
+     <div class="row" style="gap:6px;margin-bottom:8px;flex-wrap:wrap"><button class="btn sm sec" id="pdugir" style="background:#ffffff22;color:#fff;border:0" onclick="pdcUGirar()">⟳ Girar</button><button class="btn sm sec" id="pduqui" style="background:#ffffff22;color:#fff;border:0" onclick="pdcUQuitar()">🗑 Quitar</button><button class="btn sm sec" id="pduaddf" style="background:#ffffff22;color:#fff;border:0" onclick="pdcUFila()">＋ Hilera</button><button class="btn sm sec" id="pduelb" style="background:#ffffff22;color:#fff;border:0" onclick="pdcUElementos()">🚪 Elementos ▾</button><button class="btn sm sec" id="pduauto" style="background:#ffffff22;color:#fff;border:0" onclick="pdcUAuto()">↺ Automático</button><div class="grow"></div><button class="btn sm" id="pduok" onclick="pdcUbicarListo()">✔ Listo</button></div>
+     <div id="pdularg" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;align-items:center"></div><div id="pduadd" style="display:none;gap:6px;overflow-x:auto;padding:6px 0 2px">${PDC_EL_ORD.map(t=>`<button data-t="${t}" onclick="pdcUPoner('${t}')" style="flex:none;border:1px solid #ffffff33;background:#ffffff14;color:${t==='emerg'?'#5fd38a':'#fff'};border-radius:10px;padding:6px;width:72px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;line-height:1.1">${pdcIcoEl(t,'width="24" height="24"')}<span>${PDC_EL[t].n}</span></button>`).join('')}</div></div>`);
   setTimeout(()=>{pdcUPintar(true);const sv=$('#pdusvg');if(!sv)return;sv.addEventListener('pointerdown',pdcUDown);window.addEventListener('pointermove',pdcUMove);window.addEventListener('pointerup',pdcUUp);window.addEventListener('pointercancel',pdcUUp)},20)}
 const pdcR1=v=>Math.round(v*10)/10;
 /* pantalla ↔ metros */
@@ -8128,8 +8127,8 @@ function pdcUColocarAber(e,xm,ym){const b=pdcUPared(xm,ym),w=Math.min(pdcNum(e.w
 function pdcUColocarObst(o,xm,ym){const G=PDU.G,w=pdcN(o.w),h=pdcN(o.h);o.x=String(Math.max(0,Math.min(pdcR1(G.ancho-w),pdcR1(xm))));o.y=String(Math.max(0,Math.min(pdcR1(G.largo-h),pdcR1(ym))))}
 /* dibujo */
 function pdcUPintar(racks){const x=pdcG(PDU.id);if(!x||!$('#pduel'))return;const{G,u,m,fs}=PDU,C=pdcCol(),lw=Math.max(3,fs/9);
-  if(racks){let r=`<polygon points="${G.P.map(v=>(v[0]*u+m)+','+(v[1]*u+m)).join(' ')}" fill="${C.pasillo}"/>`;try{const A=pdcAcomodar(x);PDU.A=A;A.filas.forEach(f=>{const mal=A.manual&&pdcFilaMal(x,G,f);r+=`<rect x="${f.x*u+m}" y="${f.y*u+m}" width="${f.w*u}" height="${f.h*u}" fill="${mal?'#c0392b':C.marco}" fill-opacity="${mal?.25:.14}" stroke="${mal?'#c0392b':C.viga}" stroke-opacity=".8" stroke-width="${lw*(mal?1.6:1)}"/>`});PDU.pos=A.tot.pos}catch(e){}$('#pdurk').innerHTML=r}
-  let s=(x.obst||[]).map(z=>pdcObstSvg(z,u,m,fs,lw,C)).join('')+`<polygon points="${G.P.map(v=>(v[0]*u+m)+','+(v[1]*u+m)).join(' ')}" fill="none" stroke="${C.muro}" stroke-width="20"/>`+pdcMurosSvg(x,G,u,m,fs,lw,C,14,false)+pdcAberSvg(x,G,u,m,fs,lw,C,20,true);
+  if(racks){let r=`<polygon points="${G.P.map(v=>(v[0]*u+m)+','+(v[1]*u+m)).join(' ')}" fill="${x.sinMarco?'#fff':C.pasillo}"/>`;try{const A=pdcAcomodar(x);PDU.A=A;A.filas.forEach(f=>{const mal=A.manual&&pdcFilaMal(x,G,f);r+=`<rect x="${f.x*u+m}" y="${f.y*u+m}" width="${f.w*u}" height="${f.h*u}" fill="${mal?'#c0392b':C.marco}" fill-opacity="${mal?.25:.14}" stroke="${mal?'#c0392b':C.viga}" stroke-opacity=".8" stroke-width="${lw*(mal?1.6:1)}"/>`});PDU.pos=A.tot.pos}catch(e){}$('#pdurk').innerHTML=r}
+  let s=(x.obst||[]).map(z=>pdcObstSvg(z,u,m,fs,lw,C)).join('')+(x.sinMarco?'':`<polygon points="${G.P.map(v=>(v[0]*u+m)+','+(v[1]*u+m)).join(' ')}" fill="none" stroke="${C.muro}" stroke-width="20"/>`)+pdcMurosSvg(x,G,u,m,fs,lw,C,x.sinMarco?20:14,false)+pdcAberSvg(x,G,u,m,fs,lw,C,20,true);
   const S=PDU.sel;if(S&&((S.k==='o'&&x.obst[S.i])||(S.k==='a'&&x.aber[S.i])||(S.k==='f'&&PDU.A&&PDU.A.filas[S.i]))){const[bx,by,bw,bh]=pdcUCaja(x,S.k,S.i),pd=0.12;s+=`<rect x="${(bx-pd)*u+m}" y="${(by-pd)*u+m}" width="${(bw+2*pd)*u}" height="${(bh+2*pd)*u}" fill="none" stroke="#1a73e8" stroke-width="${lw*1.3}" stroke-dasharray="${lw*4} ${lw*2}"/>`;
     if(S.k==='f'){const f=PDU.A.filas[S.i],hs=Math.max(0.45,fs*1.1/u),hx=f.vert?f.x+f.w/2:f.x+f.w,hy=f.vert?f.y+f.h:f.y+f.h/2;s+=`<rect id="pduh" x="${hx*u+m-hs*u/2}" y="${hy*u+m-hs*u/2}" width="${hs*u}" height="${hs*u}" rx="${hs*u*0.2}" fill="#1a73e8" stroke="#fff" stroke-width="${lw}"/>`}if(S.k==='o'){const hs=Math.max(0.35,fs*0.9/u);s+=`<rect id="pduh" x="${(bx+bw)*u+m-hs*u/2}" y="${(by+bh)*u+m-hs*u/2}" width="${hs*u}" height="${hs*u}" rx="${hs*u*0.2}" fill="#1a73e8" stroke="#fff" stroke-width="${lw}"/>`}}
   $('#pduel').innerHTML=s;pdcUInfo()}
@@ -8154,7 +8153,7 @@ function pdcUDown(ev){if(!PDU)return;ev.preventDefault();const[xm,ym]=pdcUMetros
 function pdcUMove(ev){if(!PDU||!PDU.drag)return;const D=PDU.drag,x=pdcG(PDU.id);
   if(D.tipo==='vista'){const z=$('#pduz');z.scrollLeft=D.sl-(ev.clientX-D.cx);z.scrollTop=D.st-(ev.clientY-D.cy);return}
   ev.preventDefault();const[xm,ym]=pdcUMetros(ev.clientX,ev.clientY);D.movio=true;
-  if(D.tipo==='moverf'||D.tipo==='estirarf'){const f=x.filasM[D.i],F=PDU.A.filas[D.i],G=PDU.G;if(!f||!F)return;if(D.tipo==='moverf'){f.x=Math.max(0,Math.min(pdcR1(G.ancho-F.w),pdcR1(xm-D.dx)));f.y=Math.max(0,Math.min(pdcR1(G.largo-F.h),pdcR1(ym-D.dy)))}else{const mod=(pdcN(PDU.A.S.viga)||2.7)+PDC_FW,len=f.vert?ym-f.y:xm-f.x;f.n=Math.max(1,Math.round((len-PDC_FW)/mod))}return pdcUPintar(true)}
+  if(D.tipo==='moverf'||D.tipo==='estirarf'){const f=x.filasM[D.i],F=PDU.A.filas[D.i],G=PDU.G;if(!f||!F)return;if(D.tipo==='moverf'){f.x=Math.max(0,Math.min(pdcR1(G.ancho-F.w),pdcR1(xm-D.dx)));f.y=Math.max(0,Math.min(pdcR1(G.largo-F.h),pdcR1(ym-D.dy)))}else{const mod=(pdcN(f.viga)||pdcN(PDU.A.S.viga)||2.7)+PDC_FW,len=f.vert?ym-f.y:xm-f.x;f.n=Math.max(1,Math.round((len-PDC_FW)/mod))}return pdcUPintar(true)}
   if(D.tipo==='estirar'){const o=D.o,G=PDU.G;o.w=String(Math.max(0.2,Math.min(pdcR1(G.ancho-pdcN(o.x)),pdcR1(xm-pdcN(o.x)))));o.h=String(Math.max(0.2,Math.min(pdcR1(G.largo-pdcN(o.y)),pdcR1(ym-pdcN(o.y)))))}
   else if(D.k==='o')pdcUColocarObst(x.obst[D.i],xm-D.dx,ym-D.dy);
   else pdcUColocarAber(x.aber[D.i],xm,ym);
@@ -8172,7 +8171,7 @@ const _pdcEd1=pdcEditar;pdcEditar=function(id){_pdcEd1.apply(this,arguments);try
 const _pdcRes1=pdcResultado;pdcResultado=function(id){_pdcRes1.apply(this,arguments);try{const c=$('#pdcsvg');if(c&&!$('#pdcubr')){const b=document.createElement('button');b.id='pdcubr';b.className='btn sec full';b.style.margin='0 0 8px';b.innerHTML='✋ Mover puertas y elementos en el plano';b.onclick=()=>pdcUbicar(id,'resultado');c.after(b)}}catch(e){}};
 
 /* hileras de racks a mano */
-function pdcUFijar(x){if(x.manual)return;const A=PDU.A||pdcAcomodar(x);x.manual=true;x.filasM=A.filas.map(f=>({x:f.x,y:f.y,n:f.n,vert:!!f.vert}));save()}
+function pdcUFijar(x){if(x.manual)return;const A=PDU.A||pdcAcomodar(x);x.manual=true;x.filasM=A.filas.map(f=>Object.assign({x:f.x,y:f.y,n:f.n,vert:!!f.vert},f.viga?{viga:f.viga}:{}));save()}
 function pdcUTocarFila(xm,ym){const F=(PDU.A&&PDU.A.filas)||[];for(let i=F.length-1;i>=0;i--){const f=F[i],e=0.25;if(xm>=f.x-e&&xm<=f.x+f.w+e&&ym>=f.y-e&&ym<=f.y+f.h+e)return i}return -1}
 function pdcUFila(){if(!PDU)return;const x=pdcG(PDU.id);pdcUFijar(x);const G=PDU.G,S=Object.assign({},PDC_SIS_DEF,x.sis||{}),v=S.orient==='v',mod=(pdcN(S.viga)||2.7)+PDC_FW,n=Math.max(1,Math.min(6,Math.floor(((v?G.largo:G.ancho)*0.5)/mod)));
   x.filasM.push({x:pdcR1(G.ancho/2-(v?0.5:n*mod/2)),y:pdcR1(G.largo/2-(v?n*mod/2:0.5)),n,vert:v});PDU.sel={k:'f',i:x.filasM.length-1};save();pdcUPintar(true);toast('Hilera nueva en el centro: arrástrala a su lugar y estírala con el cuadrito azul')}
@@ -8221,7 +8220,7 @@ function pdcTot(F,S,G){const t=pdcTipoDe(S.tipo),niv=Math.max(1,Math.round(pdcN(
 const _pdcAc3=pdcAcomodar;pdcAcomodar=function(pd){const S0=Object.assign({},PDC_SIS_DEF,pd.sis||{}),A=_pdcAc3(Object.assign({},pd,{sis:pdcSisEf(S0)}));if(!A)return A;A.S=Object.assign({},A.S,{tipo:S0.tipo});A.tot=pdcTot(A.filas,A.S,A.G);return A};
 /* hileras puestas a mano (se mueven con el dedo en «Ubicar en el plano») */
 const _pdcAc4=pdcAcomodar;pdcAcomodar=function(pd){if(!pd.manual)return _pdcAc4(pd);const G=pdcPoligono(pd);if(!G)return null;const S=Object.assign(pdcSisEf(Object.assign({},PDC_SIS_DEF,pd.sis||{})),{tipo:(pd.sis||{}).tipo||PDC_SIS_DEF.tipo}),mod=(pdcN(S.viga)||2.7)+PDC_FW,p=pdcN(S.prof)||1.07;
-  const F=(pd.filasM||[]).map(f=>{const n=Math.max(1,Math.round(f.n||1)),lg=n*mod+PDC_FW;return f.vert?{x:f.x,y:f.y,w:p,h:lg,n,vert:true}:{x:f.x,y:f.y,w:lg,h:p,n,vert:false}});
+  const F=(pd.filasM||[]).map(f=>{const n=Math.max(1,Math.round(f.n||1)),vg=pdcN(f.viga)>0?pdcN(f.viga):0,lg=n*(vg?vg+PDC_FW:mod)+PDC_FW;const o=f.vert?{x:f.x,y:f.y,w:p,h:lg,n,vert:true}:{x:f.x,y:f.y,w:lg,h:p,n,vert:false};if(vg)o.viga=vg;return o});
   return{G,S,filas:F,tot:pdcTot(F,S,G),manual:true}};
 /* ¿la hilera se sale del área o pisa algo? */
 function pdcFilaMal(pd,G,f){const e=0.02,inn=[[f.x+e,f.y+e],[f.x+f.w-e,f.y+e],[f.x+e,f.y+f.h-e],[f.x+f.w-e,f.y+f.h-e]].every(([a,b])=>pdcDentro(G.P,a,b));if(!inn)return 'se sale del área';
@@ -8266,8 +8265,8 @@ function pdc3d(pd,A,o){o=o||{};const R=pdcRotar(pd,A,o.rot),G=R.G,S=A.S,C=pdcCol
   const caja=(x,y,w,h,z0,z1,c,st,op)=>pol([P(x,y,z1),P(x+w,y,z1),P(x+w,y+h,z1),P(x,y+h,z1)],c,st,lw,op)+pol([P(x,y+h,z0),P(x+w,y+h,z0),P(x+w,y+h,z1),P(x,y+h,z1)],c,st,lw,op)+pol([P(x+w,y,z0),P(x+w,y+h,z0),P(x+w,y+h,z1),P(x+w,y,z1)],c,st,lw,op);
   let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${(W+2*pad).toFixed(0)} ${(H+2*pad).toFixed(0)}" width="${o.px||'100%'}" ${o.px?'height="'+Math.round(o.px*(H+2*pad)/(W+2*pad))+'"':''} style="background:#fff">`;
   /* paredes de atrás (las del frente se quitan para ver adentro) */
-  const hw=alto+1;G.P.forEach((v,i)=>{const W2=pdcPared(G,i);if(!((W2.n[1]>0.5)||(W2.n[0]>0.5)))return;const a=W2.o,b=[W2.o[0]+W2.t[0]*W2.L,W2.o[1]+W2.t[1]*W2.L];s+=pol([P(a[0],a[1],0),P(b[0],b[1],0),P(b[0],b[1],hw),P(a[0],a[1],hw)],'#dfe4ea','#b0b8c4',lw,0.9)});
-  s+=pol(G.P.map(v=>P(v[0],v[1],0)),'#eef1f5',C.muro,lw*3);
+  const hw=alto+1;G.P.forEach((v,i)=>{if(pd.sinMarco)return;const W2=pdcPared(G,i);if(!((W2.n[1]>0.5)||(W2.n[0]>0.5)))return;const a=W2.o,b=[W2.o[0]+W2.t[0]*W2.L,W2.o[1]+W2.t[1]*W2.L];s+=pol([P(a[0],a[1],0),P(b[0],b[1],0),P(b[0],b[1],hw),P(a[0],a[1],hw)],'#dfe4ea','#b0b8c4',lw,0.9)});
+  s+=pol(G.P.map(v=>P(v[0],v[1],0)),pd.sinMarco?'#fff':'#eef1f5',pd.sinMarco?'none':C.muro,pd.sinMarco?0:lw*3);
   R.M.forEach(L=>{for(let i=0;i<L.length-1;i++){const a=L[i],b=L[i+1];s+=pol([P(a[0],a[1],0),P(b[0],b[1],0),P(b[0],b[1],2.8),P(a[0],a[1],2.8)],'#cfd6df','#9aa4b1',lw,0.85)}});
   const it=[];R.F.forEach(f=>it.push({f,d:f.x+f.w/2+f.y+f.h/2}));R.O.forEach(z=>it.push({z,d:z.x+z.w/2+z.y+z.h/2}));it.sort((a,b)=>a.d-b.d);
   const piso=!!S.piso,sp=alto/(niv+(piso?1:0)+0.15),lev=[];if(piso)lev.push(0);for(let i=1;i<=niv;i++)lev.push(piso?i*sp:(i-1)*sp+0.12);const ph=Math.min(1.3,sp*0.72);
@@ -8275,10 +8274,10 @@ function pdc3d(pd,A,o){o=o||{};const R=pdcRotar(pd,A,o.rot),G=R.G,S=A.S,C=pdcCol
       if(z.t==='entrepiso'){s+=caja(z.x,z.y,z.w,z.h,2.85,3,col,'#b9770e',0.95);const lz=Math.max(1,pdcNum(pdcReglas().luzEntrepiso)||3),nx=Math.ceil(z.w/lz),ny=Math.ceil(z.h/lz);for(let i=0;i<=nx;i++){const yy=z.y+z.h,xx=z.x+z.w*i/nx;s+=ln(P(xx,yy,0),P(xx,yy,2.85),'#b9770e',lw*3)}for(let j=0;j<=ny;j++){const xx=z.x+z.w,yy=z.y+z.h*j/ny;s+=ln(P(xx,yy,0),P(xx,yy,2.85),'#b9770e',lw*3)}}
       else s+=caja(z.x,z.y,z.w,z.h,0,hz,col,'#7d8794',0.95);return}
     const f=q.f,v=f.vert,L=v?f.h:f.w,D=v?f.w:f.h,pt=(a,d,z)=>v?P(f.x+d,f.y+a,z):P(f.x+a,f.y+d,z),dF=D,dB=0;/* a: a lo largo, d: a lo hondo */
-    const fr=(d,cl,w)=>{let r='';for(let i=0;i<=f.n;i++){const a=Math.min(L,i*mod+PDC_FW/2);r+=ln(pt(a,d,0),pt(a,d,alto),cl,w)}return r},bm=(d,cl,w)=>lev.filter(z=>z>0||!piso).map(z=>ln(pt(0,d,z),pt(L,d,z),cl,w)).join('');
+    const fr=(d,cl,w)=>{let r='';for(let i=0;i<=f.n;i++){const a=Math.min(L,i*((pdcN(f.viga)||pdcN(S.viga)||2.7)+PDC_FW)+PDC_FW/2);r+=ln(pt(a,d,0),pt(a,d,alto),cl,w)}return r},bm=(d,cl,w)=>lev.filter(z=>z>0||!piso).map(z=>ln(pt(0,d,z),pt(L,d,z),cl,w)).join('');
     s+=fr(dB,C.marco,lw*2.2)+bm(dB,C.viga,lw*2);
     /* carga: paletas, cajas o tubos */
-    for(let i=0;i<f.n;i++)lev.forEach(z=>{const a0=i*mod+PDC_FW,a1=a0+mod-PDC_FW;if(t==='cantilever'){s+=pol([pt(a0,D*0.1,z+0.05),pt(a1,D*0.1,z+0.05),pt(a1,D*0.9,z+0.05),pt(a1,D*0.9,z+0.25),pt(a0,D*0.9,z+0.25),pt(a0,D*0.1,z+0.25)],'#9aa4b1','#6b7480',lw*0.6,0.95);return}
+    for(let i=0;i<f.n;i++)lev.forEach(z=>{const a0=i*((pdcN(f.viga)||pdcN(S.viga)||2.7)+PDC_FW)+PDC_FW,a1=a0+((pdcN(f.viga)||pdcN(S.viga)||2.7)+PDC_FW)-PDC_FW;if(t==='cantilever'){s+=pol([pt(a0,D*0.1,z+0.05),pt(a1,D*0.1,z+0.05),pt(a1,D*0.9,z+0.05),pt(a1,D*0.9,z+0.25),pt(a0,D*0.9,z+0.25),pt(a0,D*0.1,z+0.25)],'#9aa4b1','#6b7480',lw*0.6,0.95);return}
       const nP=t==='drivein'?1:Math.max(1,Math.round(pdcN(S.ppn)||1)),wP=(a1-a0)/nP;for(let p=0;p<nP;p++){const b0=a0+p*wP+0.06,b1=b0+wP-0.12,d0=0.04,d1=D-0.04,z0=z+(z>0?0.12:0),z1=z0+(t==='manual'?ph*0.6:ph);
         const cc=t==='manual'?'#d8a35d':'#e3c48f';s+=v?caja(f.x+d0,f.y+b0,d1-d0,b1-b0,z0,z1,cc,'#a9875a',1):caja(f.x+b0,f.y+d0,b1-b0,d1-d0,z0,z1,cc,'#a9875a',1)}});
     s+=fr(dF,C.marco,lw*2.6)+bm(dF,C.viga,lw*2.4)});
@@ -8332,9 +8331,9 @@ const _pdcLeer1=pdcLeer;pdcLeer=function(id){_pdcLeer1.apply(this,arguments);con
   document.querySelectorAll('.pdmt').forEach(e=>{const mu=(x.muros||[])[+e.dataset.i];if(!mu)return;mu.m=mu.m||[];mu.m[+e.dataset.j]=e.value.trim()});save()};
 /* ---- dibujar paredes interiores sobre el área (plano a mano o rectangular), con punto verde y punto mamey ---- */
 function pdcDibujarMuros(id){pdcLeer(id);const x=pdcG(id),G=pdcPoligono(x);if(!G)return toast('Faltan las paredes del área');const k=1400/Math.max(G.ancho,G.largo),mg=70,W=Math.round(G.ancho*k+2*mg),H=Math.round(G.largo*k+2*mg);
-  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#f2f5f9';g.strokeStyle='#16233f';g.lineWidth=8;g.beginPath();G.P.forEach((v,i)=>i?g.lineTo(mg+v[0]*k,mg+v[1]*k):g.moveTo(mg+v[0]*k,mg+v[1]*k));g.closePath();g.fill();g.stroke();
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);if(!x.sinMarco){g.fillStyle='#f2f5f9';g.strokeStyle='#16233f';g.lineWidth=8;g.beginPath();G.P.forEach((v,i)=>i?g.lineTo(mg+v[0]*k,mg+v[1]*k):g.moveTo(mg+v[0]*k,mg+v[1]*k));g.closePath();g.fill();g.stroke()}
   g.strokeStyle='#9aa4b1';g.lineWidth=3;(x.obst||[]).forEach(o=>{const w=pdcN(o.w),h=pdcN(o.h);if(w>0&&h>0)g.strokeRect(mg+pdcN(o.x)*k,mg+pdcN(o.y)*k,w*k,h*k)});
-  g.fillStyle='#c0392b';g.font='bold 34px Arial';g.textAlign='center';G.P.forEach((v,i)=>{const n=G.P[(i+1)%G.P.length];g.fillText(pdcEfectivas(x).et('w'+i)+' · '+pdcF(Math.hypot(n[0]-v[0],n[1]-v[1]))+' m',mg+(v[0]+n[0])/2*k,mg+(v[1]+n[1])/2*k+(Math.abs(n[1]-v[1])<1e-6?(v[1]<G.largo/2?-14:42):12))});
+  g.fillStyle='#c0392b';g.font='bold 34px Arial';g.textAlign='center';G.P.forEach((v,i)=>{if(x.sinMarco)return;const n=G.P[(i+1)%G.P.length];g.fillText(pdcEfectivas(x).et('w'+i)+' · '+pdcF(Math.hypot(n[0]-v[0],n[1]-v[1]))+' m',mg+(v[0]+n[0])/2*k,mg+(v[1]+n[1])/2*k+(Math.abs(n[1]-v[1])<1e-6?(v[1]<G.largo/2?-14:42):12))});
   const per={P:G.P.map(v=>[mg+v[0]*k,mg+v[1]*k]),c:true,fijo:true},ex=pdcMurosM(x,G).map(L=>({P:L.map(p=>[mg+p[0]*k,mg+p[1]*k]),c:false}));
   pdcCalcar(cv.toDataURL('image/png'),x.nombre,{modo:'muros',id,T:[per].concat(ex,[{P:[],c:false}]),box:{x0:mg,y0:mg,w:G.ancho*k,h:G.largo*k}})}
 /* ================= v11.7: Proyecto desde cero (deshacer, reglas de materiales, plantillas, pellizcar, medir) y día a día (respaldo, sin internet, buscar) ================= */
@@ -8487,10 +8486,10 @@ function pdcEfectivas(pd){const W=pd.walls||[],segs=[];let x=0,y=0;const V=[[0,0
   segs.forEach(z=>z.L=z.s1-z.s0);const sigue={},lider={};
   /* de frente: paralelas, casi el mismo largo (10%), una frente a la otra y sin otra línea en medio */
   segs.forEach((b,ib)=>{if(b.suelta||b.L<0.02)return;let best=null;
-    segs.forEach((a,ia)=>{if(ia>=ib||a.h!==b.h||sigue[a.k]||lider[a.k]||a.L<0.02)return;const gap=Math.abs(a.c-b.c);if(gap<0.02||Math.abs(a.L-b.L)>0.1*Math.max(a.L,b.L))return;const ov=Math.min(a.s1,b.s1)-Math.max(a.s0,b.s0);if(ov<0.6*Math.min(a.L,b.L))return;
+    segs.forEach((a,ia)=>{if(ia>=ib||a.h!==b.h||sigue[a.k]||lider[a.k]||a.L<0.02||(pd.sinMarco&&(a.k[0]==='w'||b.k[0]==='w')))return;const gap=Math.abs(a.c-b.c);if(gap<0.02||Math.abs(a.L-b.L)>0.1*Math.max(a.L,b.L))return;const ov=Math.min(a.s1,b.s1)-Math.max(a.s0,b.s0);if(ov<0.6*Math.min(a.L,b.L))return;
       const lo=Math.min(a.c,b.c),hi=Math.max(a.c,b.c);if(segs.some(o=>o!==a&&o!==b&&o.h===b.h&&(a.k[0]==='m'||b.k[0]==='m'||o.k[0]==='w')&&o.c>lo+1e-6&&o.c<hi-1e-6&&Math.min(o.s1,b.s1)-Math.max(o.s0,b.s0)>0.3*b.L))return;if(!best||gap<best.gap)best={a,gap}});
     if(best){sigue[b.k]=best.a.k;lider[best.a.k]=b.k}});
-  const letra={};let n=0;segs.forEach(z=>{if(!sigue[z.k])letra[z.k]=pdcLetraN(n++)});
+  const letra={};let n=0;segs.forEach(z=>{if(!sigue[z.k]&&!(pd.sinMarco&&z.k[0]==='w'))letra[z.k]=pdcLetraN(n++)});
   const val={};segs.forEach(z=>{val[z.k]=z.m!==''?z.m:(sigue[z.k]?((segs.find(o=>o.k===sigue[z.k])||{}).m||''):'')});
   return{segs,sigue,lider,letra,val,et:k=>letra[k]||('='+(letra[sigue[k]]||''))}}
 /* letras de las paredes interiores en el dibujo del editor */
@@ -8542,7 +8541,7 @@ const _pdcLeer2=pdcLeer;pdcLeer=function(id){_pdcLeer2.apply(this,arguments);con
   if($('#pdpe'))x.sis.perfil=$('#pdpe').value;if($('#pdcb'))x.sis.calibre=$('#pdcb').value;
   document.querySelectorAll('.pdfm').forEach(e=>{const f=(x.filasM||[])[+e.dataset.i];if(!f)return;const q=c=>e.querySelector(c).value;f.n=Math.max(1,Math.round(pdcNum(q('.pdfm-n'))||1));f.vert=q('.pdfm-o')==='v';const vx=pdcNum(q('.pdfm-x')),vy=pdcNum(q('.pdfm-y'));if(!isNaN(vx))f.x=vx;if(!isNaN(vy))f.y=vy});save()};
 /* ================= v12.1: tocar una línea del dibujo para ponerle la medida ================= */
-function pdcSegsM(x,G){const L=[];G.P.forEach((v,i)=>L.push({k:'w'+i,a:v,b:G.P[(i+1)%G.P.length]}));pdcMurosM(x,G).forEach((M,i)=>{for(let j=0;j<M.length-1;j++)L.push({k:'m'+i+'.'+j,a:M[j],b:M[j+1]})});return L}
+function pdcSegsM(x,G){const L=[];(x.sinMarco?[]:G.P).forEach((v,i)=>L.push({k:'w'+i,a:v,b:G.P[(i+1)%G.P.length]}));pdcMurosM(x,G).forEach((M,i)=>{for(let j=0;j<M.length-1;j++)L.push({k:'m'+i+'.'+j,a:M[j],b:M[j+1]})});return L}
 function pdcMedidaDe(x,k){if(k[0]==='w')return(x.walls[+k.slice(1)]||{}).m||'';const[i,j]=k.slice(1).split('.').map(Number);return((x.muros[i]||{}).m||[])[j]||''}
 function pdcPonerMedida(x,k,v,seguir){if(k[0]==='w'){const w=x.walls[+k.slice(1)];if(!w)return;w.m=v;if(seguir)w.suelta=true}else{const[i,j]=k.slice(1).split('.').map(Number),mu=x.muros[i];if(!mu)return;mu.m=mu.m||[];mu.m[j]=v;if(seguir){mu.sueltas=mu.sueltas||[];mu.sueltas[j]=true}}}
 let PDM=null;
@@ -8726,11 +8725,11 @@ pdcEfectivas=function(pd){const W=pd.walls||[],segs=[];let x=0,y=0;const V=[[0,0
   const B=pd.muBox;if(B&&B.w&&B.h)(pd.muros||[]).forEach((mu,i)=>{const P=(mu.px||[]).map(([a,b])=>[(a-B.x0)/B.w,(b-B.y0)/B.h]);for(let j=0;j<P.length-1;j++)add('m'+i+'.'+j,P[j],P[j+1],(mu.m||[])[j],(mu.sueltas||[])[j])});
   segs.forEach(z=>z.L=z.s1-z.s0);const par=(a,b)=>{const d=Math.abs(a.cls-b.cls);return d<2||d>178},sigue={},lider={};
   segs.forEach((b,ib)=>{if(b.suelta||b.L<0.02)return;let best=null;
-    segs.forEach((a,ia)=>{if(ia>=ib||!par(a,b)||sigue[a.k]||lider[a.k]||a.L<0.02)return;const cb=Math.abs(a.cls-b.cls)>178?-b.c:b.c,s0=Math.abs(a.cls-b.cls)>178?-b.s1:b.s0,s1=Math.abs(a.cls-b.cls)>178?-b.s0:b.s1,gap=Math.abs(a.c-cb);
+    segs.forEach((a,ia)=>{if(ia>=ib||!par(a,b)||sigue[a.k]||lider[a.k]||a.L<0.02||(pd.sinMarco&&(a.k[0]==='w'||b.k[0]==='w')))return;const cb=Math.abs(a.cls-b.cls)>178?-b.c:b.c,s0=Math.abs(a.cls-b.cls)>178?-b.s1:b.s0,s1=Math.abs(a.cls-b.cls)>178?-b.s0:b.s1,gap=Math.abs(a.c-cb);
       if(gap<0.02||Math.abs(a.L-b.L)>0.1*Math.max(a.L,b.L))return;const ov=Math.min(a.s1,s1)-Math.max(a.s0,s0);if(ov<0.6*Math.min(a.L,b.L))return;
       const lo=Math.min(a.c,cb),hi=Math.max(a.c,cb);if(segs.some(o=>o!==a&&o!==b&&par(o,a)&&(a.k[0]==='m'||b.k[0]==='m'||o.k[0]==='w')&&o.c>lo+1e-6&&o.c<hi-1e-6&&Math.min(o.s1,a.s1)-Math.max(o.s0,a.s0)>0.3*a.L))return;if(!best||gap<best.gap)best={a,gap}});
     if(best){sigue[b.k]=best.a.k;lider[best.a.k]=b.k}});
-  const letra={};let n=0;segs.forEach(z=>{if(!sigue[z.k])letra[z.k]=pdcLetraN(n++)});
+  const letra={};let n=0;segs.forEach(z=>{if(!sigue[z.k]&&!(pd.sinMarco&&z.k[0]==='w'))letra[z.k]=pdcLetraN(n++)});
   const val={};segs.forEach(z=>{val[z.k]=z.m!==''?z.m:(sigue[z.k]?((segs.find(o=>o.k===sigue[z.k])||{}).m||''):'')});
   return{segs,sigue,lider,letra,val,et:k=>letra[k]||('='+(letra[sigue[k]]||''))}};
 /* flecha de cada pared en la lista (diagonales con su flecha o su ángulo) */
@@ -10871,6 +10870,122 @@ setTimeout(()=>{try{if(AND&&AND.httpGet&&!DEMO_ON&&Date.now()-(+kvGet('br_ult')|
 const _alertasIni151=alertasInicio;alertasInicio=function(){let h=_alertasIni151.apply(this,arguments);try{const L=brLista().filter(x=>x.nuevo&&!x.desc&&!x.prosp&&brAbierto(x)),n=L.length;if(n){const lic=L.filter(x=>x.src==='lic').length;
     const a=alerta('cart','#b45309','🛒 '+(lic?lic+' licitación(es) de racks/estanterías':n+' señal(es) de compra de racks'),L.slice(0,2).map(x=>x.inst||x.titulo.slice(0,40)).join(' · '),"pila.length=0;BRF='abiertas';abrirBuscanRacks()");
     h=h&&h.includes('<div class="alertas">')?h.replace('<div class="alertas">','<div class="alertas">'+a):`<div class="alertas">${a}</div>`+(h||'')}}catch(e){}return h};
+
+/* ================= v15.2: «Llegó la cotización del arquitecto» — buscar el cliente (con o sin solicitud) y agregarle el plano en el mismo PDF ================= */
+let SCL=null;
+const sclLeerFile=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
+const sclMime=f=>f.type||(/\.pdf$/i.test(f.name)?'application/pdf':/\.(jpe?g|png|webp|heic)$/i.test(f.name)?'image/jpeg':'');
+function sclB64(a){if(!a)return null;if(a.b64)return a.b64;try{if(a.fid&&AND&&AND.leerArchivoPlanoB64)return AND.leerArchivoPlanoB64(a.fid)}catch(e){}try{if(typeof _memArch!=='undefined'&&_memArch[a.fid])return String(_memArch[a.fid]).split(',')[1]}catch(e){}return null}
+const sclCliNom=()=>{const S=SCL;if(S.sel){const x=solc(S.sel);return x?scCli(x):''}const c=S.clienteId&&cli(S.clienteId);return c?c.nombre:S.cliente||''};
+const sclCid=()=>{const S=SCL;if(S.sel){const x=solc(S.sel);return x?x.clienteId:''}return S.clienteId||''};
+/* planos del cliente guardados en la app (archivos PDF o fotos) */
+function sclPlanosApp(cid){if(!cid)return[];const out=[];(db.planos||[]).filter(p=>p.clienteId===cid).forEach(p=>(p.adjuntos||[]).forEach(a=>{if(a&&a.fid&&/pdf|image/.test(a.mime||'')||/\.(pdf|jpe?g|png)$/i.test(a&&a.nombre||''))out.push({fid:a.fid,nombre:a.nombre||'plano',mime:a.mime||(/\.pdf$/i.test(a.nombre)?'application/pdf':'image/jpeg'),de:p.titulo||'Plano',fecha:a.fecha||p.fecha})}));return out.slice(0,20)}
+function scLlegoN(o){o=o||{};SCL={sel:o.sel||'',sug:o.sug||'',clienteId:'',cliente:'',q:'',cot:o.cot||null,planos:[],r:o.r||null};
+  if(!SCL.sel&&SCL.sug)SCL.sel=SCL.sug;
+  if(!SCL.sel&&SCL.r){try{const c=clienteDePdf(SCL.r);if(c)SCL.clienteId=c.id}catch(e){}}sclPintar()}
+function sclPintar(){const S=SCL,q=agpQuitaAc(S.q||'').trim(),pend=solcots().filter(x=>scSin(x)||x.estado==='realizada').sort((a,b)=>(b.id===S.sug)-(a.id===S.sug)||(b.enviado||b.creado||0)-(a.enviado||a.creado||0));
+  const hay=!!(S.sel||S.clienteId||S.cliente),nom=sclCliNom(),cid=sclCid(),PA=sclPlanosApp(cid);
+  const Ls=pend.filter(x=>!q||agpQuitaAc(scCli(x)+' '+(x.desc||'')+' '+(scProyN(x)||'')).includes(q)).slice(0,25);
+  const Lc=q?db.clientes.filter(c=>agpQuitaAc([c.nombre,c.contacto,c.tel].join(' ')).includes(q)).sort((a,b)=>String(a.nombre).localeCompare(String(b.nombre))).slice(0,15):[];
+  const exacto=db.clientes.some(c=>agpQuitaAc(c.nombre)===q);
+  abrirSheet('sclleg2','Llegó la cotización',`<div class="card"><b>1. ¿De qué cliente es?</b>
+    ${hay?`<div class="row" style="gap:10px;margin-top:8px;padding:10px;border:2px solid #1e8e3e;border-radius:12px"><span style="font-size:20px">👤</span><div class="grow" style="min-width:0"><b class="ell" style="display:block">${esc(nom)}</b><div class="mut" style="font-size:12px">${S.sel?'Solicitud: '+esc(String((solc(S.sel)||{}).desc||'').slice(0,70)):S.clienteId?'Sin solicitud pendiente: se crea con esta cotización':'Cliente nuevo: se agrega a tus clientes'}</div></div><button class="btn sec sm" id="sclcam">Cambiar</button></div>`
+     :`<input id="sclq" type="search" autocomplete="off" placeholder="🔍 Buscar cliente, detalle o arquitecto…" value="${esc(S.q)}" style="margin-top:8px">
+      ${Ls.length?`<div class="mut" style="font-size:12px;margin:8px 2px 4px">Solicitudes pendientes</div>${Ls.map(x=>`<div class="card tap row" data-s="${x.id}" style="gap:10px;margin:0 0 6px;${x.id===S.sug?'border:2px solid #1e8e3e':''}"><div class="grow" style="min-width:0"><b class="ell" style="display:block">${esc(scCli(x))}</b><div class="mut" style="font-size:12px">${esc(String(x.desc||'').slice(0,70))}${scProyN(x)?' · '+esc(scProyN(x)):''} · ${fFecha(x.fecha)}</div></div>${x.id===S.sug?'<span class="badge b-ent">Sugerida</span>':''}</div>`).join('')}`:(q?'':'<div class="mut" style="font-size:12px;margin-top:8px">No hay solicitudes pendientes: busca el cliente.</div>')}
+      ${Lc.length?`<div class="mut" style="font-size:12px;margin:8px 2px 4px">Clientes</div>${Lc.map(c=>`<div class="card tap row" data-c="${c.id}" style="gap:10px;margin:0 0 6px"><span>👤</span><div class="grow" style="min-width:0"><b class="ell" style="display:block">${esc(c.nombre)}</b><div class="mut" style="font-size:12px">${esc([c.contacto,c.tel].filter(Boolean).join(' · ')||'Cliente')}</div></div></div>`).join('')}`:''}
+      ${q&&!exacto?`<div class="card tap row" id="sclnuevo" style="gap:10px;margin:0"><span>➕</span><div class="grow"><b>Cliente nuevo: «${esc(S.q.trim())}»</b></div></div>`:''}`}</div>
+   <div class="card"><b>2. Archivos</b>
+    ${S.cot?`<div class="row" style="gap:8px;margin-top:8px"><span>📄</span><span class="grow ell">${esc(S.cot.nombre)}</span><span class="badge b-ent">Cotización</span><button class="btn sec sm" id="sclcotx">✕</button></div>`:`<button class="btn full" id="sclcot" style="margin-top:8px">📎 Elegir la cotización (PDF)</button>`}
+    ${S.planos.map((p,i)=>`<div class="row" style="gap:8px;margin-top:6px"><span>${/pdf/.test(p.mime)?'📐':'🖼'}</span><span class="grow ell">${esc(p.nombre)}</span><span class="badge b-pend">Plano</span><button class="btn sec sm" data-px="${i}">✕</button></div>`).join('')}
+    <div class="btns" style="margin-top:8px"><button class="btn sec" id="sclpla">📎 Agregar plano (PDF o foto)</button>${PA.length?`<button class="btn sec" id="sclapp">📐 Plano de la app (${PA.length})</button>`:''}</div>
+    <div class="mut" style="font-size:11.5px;margin-top:6px">${S.planos.length?'Se unen en <b>un solo PDF</b>: primero la cotización y después el plano.':'Si le agregas el plano, va en el mismo PDF que la cotización.'}</div></div>
+   <button class="btn full" id="sclok">✔ Guardar y enviar al cliente</button>
+   <button class="btn sec full" id="sclsolo" style="margin-top:8px">Solo guardar (enviar después)</button>`,sclPintar);
+  const qi=$('#sclq');if(qi){qi.oninput=()=>{S.q=qi.value;const p=qi.selectionStart;sclPintar();const n=$('#sclq');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(e){}}}}
+  document.querySelectorAll('#sbody [data-s]').forEach(e=>e.onclick=()=>{S.sel=e.dataset.s;S.clienteId='';S.cliente='';sclPintar()});
+  document.querySelectorAll('#sbody [data-c]').forEach(e=>e.onclick=()=>{const c=e.dataset.c,s=pend.find(x=>x.clienteId===c&&scSin(x));
+    if(s&&confirm('«'+cli(c).nombre+'» tiene una solicitud pendiente:\n'+String(s.desc||'').slice(0,80)+'\n\n¿Es de esa solicitud? (Cancelar = crear una nueva)')){S.sel=s.id}else{S.sel='';S.clienteId=c}S.cliente='';sclPintar()});
+  const nv=$('#sclnuevo');if(nv)nv.onclick=()=>{S.sel='';S.clienteId='';S.cliente=S.q.trim();sclPintar()};
+  const cm=$('#sclcam');if(cm)cm.onclick=()=>{S.sel='';S.clienteId='';S.cliente='';S.sug='';sclPintar()};
+  const pick=(multi,fn)=>{const i=document.createElement('input');i.type='file';i.multiple=multi;i.accept='application/pdf,image/*,.pdf,.jpg,.jpeg,.png,.webp';i.style.display='none';document.body.appendChild(i);
+    i.onchange=async()=>{const L=[...i.files];i.remove();for(const f of L){const m=sclMime(f);if(!/pdf|image/.test(m)){toast('«'+f.name+'» no es PDF ni foto');continue}try{fn({nombre:f.name,mime:m,b64:await sclLeerFile(f)})}catch(e){toast('No se pudo leer '+f.name)}}sclPintar()};i.click()};
+  const bc=$('#sclcot');if(bc)bc.onclick=()=>pick(false,a=>{S.cot=a});const bx=$('#sclcotx');if(bx)bx.onclick=()=>{S.cot=null;sclPintar()};
+  $('#sclpla').onclick=()=>pick(true,a=>S.planos.push(a));
+  document.querySelectorAll('#sbody [data-px]').forEach(e=>e.onclick=()=>{S.planos.splice(+e.dataset.px,1);sclPintar()});
+  const ba=$('#sclapp');if(ba)ba.onclick=()=>{abrirSheet('sclapp','Planos de '+nom,PA.map((p,i)=>`<div class="card tap row" data-pa="${i}" style="gap:10px"><span style="font-size:20px">${/pdf/.test(p.mime)?'📐':'🖼'}</span><div class="grow" style="min-width:0"><b class="ell" style="display:block">${esc(p.nombre)}</b><div class="mut" style="font-size:12px">${esc(p.de)}${p.fecha?' · '+fFecha(p.fecha):''}</div></div>${ico('plus',18)}</div>`).join(''),()=>{});
+    document.querySelectorAll('#sbody [data-pa]').forEach(e=>e.onclick=()=>{const p=PA[+e.dataset.pa];if(!S.planos.some(x=>x.fid===p.fid))S.planos.push(p);pila.pop();sclPintar()})};
+  $('#sclok').onclick=()=>sclGuardar(true);$('#sclsolo').onclick=()=>sclGuardar(false)}
+async function sclGuardar(enviar){const S=SCL;if(!(S.sel||S.clienteId||S.cliente))return toast('Busca y elige el cliente');
+  if(!S.cot&&!S.planos.length&&!confirm('No elegiste el archivo de la cotización. ¿Marcarla como lista sin archivo?'))return;
+  let pdf=null;
+  try{if(S.cot||S.planos.length){const F=[S.cot,...S.planos].filter(Boolean).map(a=>({nombre:a.nombre,mime:a.mime||'application/pdf',b64:sclB64(a)}));const malos=F.filter(f=>!f.b64);if(malos.length)throw new Error('No se pudo leer '+malos.map(f=>f.nombre).join(', '));
+      if(F.length===1&&/pdf/.test(F[0].mime)&&S.cot&&S.cot.fid)pdf={fid:S.cot.fid,nombre:S.cot.nombre,mime:'application/pdf'};
+      else{toast(F.length>1?'⏳ Uniendo la cotización y el plano…':'⏳ Preparando el PDF…');const nombreC=sclCliNom().replace(/[\\/:*?"<>|]/g,'').trim()||'cliente';
+        const u=await scUnirPdf(F,(S.planos.length?'Cotizacion y plano - ':'Cotizacion - ')+nombreC+'.pdf');const fid=AND&&AND.guardarDocB64?AND.guardarDocB64(u.b64):null;pdf={fid,nombre:u.nombre,mime:'application/pdf',paginas:F.length};if(!fid)pdf._b64=u.b64}}}
+  catch(e){try{ocupado()}catch(_){}return alert('No se pudo preparar el archivo: '+e.message)}
+  let x=S.sel&&solc(S.sel);
+  if(!x){let cid=S.clienteId;if(!cid&&S.cliente){const c={id:uid(),creado:hoy(),nombre:S.cliente.replace(/\s+/g,' ').trim(),tel:'',contacto:'',correo:'',rnc:'',dir:'',notas:'Creado al llegar la cotización del arquitecto'};db.clientes.push(c);cid=c.id}
+    x={id:uid(),creado:Date.now(),estado:'pendiente',hist:[{f:new Date().toISOString(),e:'pendiente'}],clienteId:cid,cliente:'',desc:S.r&&S.r.numero?'Cotización '+String(S.r.numero).padStart(4,'0')+(S.r.yy?'-'+S.r.yy:''):(S.cot?S.cot.nombre.replace(/\.[^.]+$/,''):'Cotización del arquitecto'),fecha:hoy(),notas:''};solcots().push(x)}
+  if(pdf){if(pdf._b64){window.__scPdf=Object.assign(window.__scPdf||{},{[x.id]:pdf._b64});delete pdf._b64}x.pdf=pdf}
+  if(S.planos.length)x.conPlano=S.planos.map(p=>p.nombre);x.llego=hoy();
+  const r=S.r;if(r&&r.numero&&!x.nro)x.nro=String(r.numero).padStart(4,'0')+(r.yy?'-'+r.yy:'');
+  save();scEstado(x.id,'realizada');pila.length=0;cerrarTodo();toast('✔ Cotización guardada'+(S.planos.length?' con el plano':''));if(enviar)scEnviarCli(x.id);else pintarSolCot()}
+/* «Ya llegó» desde la tarjeta de la solicitud */
+scLlego=function(id){scLlegoN({sel:id,sug:id})};
+/* archivo compartido: la opción siempre está (aunque no haya solicitud) y abre esta pantalla */
+(function(){const i=RECIB_OPC.findIndex(o=>o[0]==='llego');const o=['llego2','✅','#1e8e3e','Llegó la cotización del arquitecto','Buscas el cliente, le agregas el plano si quieres y se la envías'];if(i>=0)RECIB_OPC.splice(i,1,o);else RECIB_OPC.unshift(o)})();
+const _recibAdiv152=recibAdivinar;recibAdivinar=async function(){const g=await _recibAdiv152.apply(this,arguments);if(g&&g.tipo==='llego')g.tipo='llego2';return g};
+const _recibIr152=recibIr;recibIr=async function(d){if(d==='llego2'){const a=RECIB.l[0],info=RECIB.info;pila.length=0;
+    return scLlegoN({cot:{fid:a.fid,nombre:a.nombre,mime:a.mime||mimeDe(a)},sug:info&&info.sol?info.sol.id:'',r:info&&info.r})}return _recibIr152.apply(this,arguments)};
+/* botón en la lista de cotizaciones pendientes */
+const _pintarSolCot152=pintarSolCot;pintarSolCot=function(){const r=_pintarSolCot152.apply(this,arguments);try{const b=$('#sbody .btns');if(b&&!$('#scllegb')){const x=document.createElement('button');x.className='btn sec full';x.id='scllegb';x.style.marginTop='8px';x.innerHTML='✅ Llegó una cotización (buscar cliente y agregar plano)';x.onclick=()=>scLlegoN({});b.after(x)}}catch(e){}return r};
+/* al enviar al cliente: el mensaje menciona el plano */
+const _scEnviarCli152=scEnviarCli;scEnviarCli=function(id){const r=_scEnviarCli152.apply(this,arguments);try{const x=solc(id),m=$('#scm');if(x&&m){m.value=m.value.replace(/la cotización de Cotización (\S+ )?/,'la cotización $1').replace(/la cotización de (\d{3,4}-\d\d)/,'la cotización $1');if(x.conPlano&&!/plano/i.test(m.value))m.value=m.value.replace('que nos solicitó','que nos solicitó, junto con el plano')}}catch(e){}return r};
+
+/* ================= v15.3: plano dibujado sin encerrar — las líneas quedan tal cual (sin el rectángulo alrededor) ================= */
+/* si no hay medidas del área (invisible), la escala sale de las medidas que le pongas a tus líneas */
+const _pdcPolSM=pdcPoligono;pdcPoligono=function(pd){if(!pd||!pd.sinMarco||!pd.muBox)return _pdcPolSM.apply(this,arguments);const W=pd.walls||[];
+  const r=[];(pd.muros||[]).forEach(mu=>{const P=mu.px||[];(mu.m||[]).forEach((v,j)=>{const L=P[j]&&P[j+1]?Math.hypot(P[j+1][0]-P[j][0],P[j+1][1]-P[j][1]):0;if(pdcN(v)>0&&L>1)r.push(pdcN(v)/L)})});
+  if(!r.length)return _pdcPolSM.apply(this,arguments);r.sort((a,b)=>a-b);const e=r[Math.floor(r.length/2)];
+  return _pdcPolSM.call(this,Object.assign({},pd,{walls:W.map(w=>Object.assign({},w,{m:String(Math.round(w.sk*e*100)/100)}))}))};
+
+/* ================= v15.4: largueros por medida según el sistema (rack manual y selectivo) en «Ubica los elementos» y en las hileras a mano; puertas y demás en un solo botón ================= */
+const PDC_VIGAS_DEF={manual:[1.22,1.425,1.65,1.785,1.96,2.5],selectivo:[2.4,2.5,2.7,3.3]};
+const pdcSisClave=t=>/manual/i.test(String(t||''))?'manual':'selectivo';
+function pdcVigasDe(t){const k=pdcSisClave(t);let L=null;try{const o=JSON.parse(kvGet('pdc_vigas_sis')||'{}');if(Array.isArray(o[k])&&o[k].length)L=o[k].map(Number).filter(v=>v>0)}catch(e){}return(L&&L.length?L:PDC_VIGAS_DEF[k]).slice().sort((a,b)=>a-b)}
+const pdcMm=v=>String(Math.round(pdcN(v)*1000));
+/* botón «Elementos»: puertas, portón, columnas, oficina… aparecen solo cuando lo tocas */
+function pdcUElementos(forzar){const p=$('#pduadd'),b=$('#pduelb');if(!p)return;const abrir=forzar!=null?forzar:p.style.display==='none';p.style.display=abrir?'flex':'none';const l=$('#pdularg');if(l)l.style.display=abrir?'none':'flex';if(b)b.innerHTML=abrir?'🚪 Elementos ▴':'🚪 Elementos ▾';if(b)b.style.background=abrir?'#1a73e8':'#ffffff22'}
+const _pdcUPoner154=pdcUPoner;pdcUPoner=function(t){_pdcUPoner154.apply(this,arguments);try{if(PDU&&PDU.poner){const l=$('#pdularg');if(l)l.style.display='none'}else pdcUElementos(false)}catch(e){}};
+/* fila de largueros: con una hilera escogida cambia esa hilera; sin hilera, todas */
+function pdcULargPintar(){const box=$('#pdularg');if(!box||!PDU)return;const x=pdcG(PDU.id);if(!x)return;const S=Object.assign({},PDC_SIS_DEF,x.sis||{}),L=pdcVigasDe(S.tipo),sel=PDU.sel&&PDU.sel.k==='f'?PDU.sel.i:-1;
+  const F=PDU.A&&PDU.A.filas||[],act=sel>=0&&F[sel]?(pdcN(F[sel].viga)||pdcN(S.viga)):pdcN(S.viga);
+  box.innerHTML=`<span style="flex:none;font-size:11.5px;opacity:.85;line-height:1.15">Larguero<br>${sel>=0?'<b>H'+(sel+1)+'</b>':'todas'}</span>`+L.map(v=>`<button data-vg="${v}" style="flex:none;border:1px solid ${Math.abs(v-act)<0.001?'#1a73e8':'#ffffff33'};background:${Math.abs(v-act)<0.001?'#1a73e8':'#ffffff14'};color:#fff;border-radius:10px;padding:6px 8px;font-size:12.5px;line-height:1.1;min-width:58px"><b>${pdcMm(v)}</b><br><span style="font-size:10px;opacity:.8">mm</span></button>`).join('')+
+    `<button id="pduvgx" style="flex:none;border:1px dashed #ffffff55;background:transparent;color:#fff;border-radius:10px;padding:6px 8px;font-size:12px">Otra…</button>`;
+  box.querySelectorAll('[data-vg]').forEach(b=>b.onclick=()=>pdcUVigaPoner(+b.dataset.vg));$('#pduvgx').onclick=()=>{const v=prompt('Largo del larguero en milímetros',pdcMm(act));const n=pdcN(v);if(n>300&&n<8000)pdcUVigaPoner(Math.round(n)/1000);else if(v)toast('Escribe los milímetros, ej. 2700')}}
+function pdcUCaber(x,f,v){const G=PDU.G,mg=Math.max(0,pdcN((x.sis||{}).margen)||0),av=(f.vert?G.largo-f.y:G.ancho-f.x)-mg,nMax=Math.floor((av-PDC_FW+1e-6)/(v+PDC_FW));if(nMax>=1&&f.n>nMax){const a=f.n;f.n=nMax;return a}return 0}
+function pdcUVigaPoner(v){if(!PDU)return;const x=pdcG(PDU.id);if(!x)return;const sel=PDU.sel&&PDU.sel.k==='f'?PDU.sel.i:-1;x.sis=x.sis||{};
+  if(sel>=0){pdcUFijar(x);const f=x.filasM[sel];if(!f)return;if(Math.abs(v-(pdcN(x.sis.viga)||PDC_SIS_DEF.viga))<0.001)delete f.viga;else f.viga=v;const antes=pdcUCaber(x,f,v);
+    toast('H'+(sel+1)+': larguero '+pdcMm(v)+' mm · '+f.n+' módulo(s) = '+pdcF(f.n*(v+PDC_FW)+PDC_FW)+' m'+(antes?' · se ajustó de '+antes+' a '+f.n+' módulos para que quepa':''))}
+  else{x.sis.viga=v;let aj=0;(x.filasM||[]).forEach(f=>{if(f.viga&&Math.abs(f.viga-v)<0.001)delete f.viga;if(!f.viga&&pdcUCaber(x,f,v))aj++});if(aj)setTimeout(()=>toast(aj+' hilera(s) se acortaron para que quepan'),1800);toast('Larguero de todas las hileras: '+pdcMm(v)+' mm'+((x.filasM||[]).some(f=>f.viga)?' (las que cambiaste aparte se quedan con el suyo)':''))}
+  x.editado=Date.now();save();pdcUPintar(true)}
+const _pdcUPintar154=pdcUPintar;pdcUPintar=function(){const r=_pdcUPintar154.apply(this,arguments);try{pdcULargPintar()}catch(e){}return r};
+/* la nota de abajo explica la nueva fila */
+const _pdcUbicar154=pdcUbicar;pdcUbicar=function(){const r=_pdcUbicar154.apply(this,arguments);try{const i=$('#pdui');if(i)i.textContent='Toca una hilera y luego su larguero; sin hilera escogida cambia todas. Puertas y demás: «🚪 Elementos».'}catch(e){}return r};
+/* medidas estándar del larguero según el sistema (en el editor) */
+const _pdcMedidas154=pdcMedidas;pdcMedidas=function(){const r=_pdcMedidas154.apply(this,arguments);try{let o={};try{o=JSON.parse(kvGet('pdc_medidas')||'{}')}catch(e){}
+  if(!(Array.isArray(o.viga)&&o.viga.length)){const x=typeof PDC_CUR!=='undefined'&&PDC_CUR&&pdcG(PDC_CUR),t=($('#pdst')&&$('#pdst').value)||(x&&x.sis&&x.sis.tipo)||PDC_SIS_DEF.tipo;r.viga=pdcVigasDe(t).map(v=>String(v))}}catch(e){}return r};
+/* hileras a mano: escoger el larguero al agregarlas */
+const _pdcEditar154=pdcEditar;pdcEditar=function(id){const r=_pdcEditar154.apply(this,arguments);try{const x=pdcG(id),n=$('#pdfan');if(x&&n&&!$('#pdfav')){const S=Object.assign({},PDC_SIS_DEF,x.sis||{}),L=pdcVigasDe(S.tipo),d=document.createElement('div');d.style.cssText='flex:1 1 22%;min-width:80px';
+    d.innerHTML=`<div class="mut" style="font-size:11px">Larguero</div><select id="pdfav" style="margin:0">${L.map(v=>`<option value="${v}" ${Math.abs(v-pdcN(S.viga))<0.001?'selected':''}>${pdcMm(v)} mm</option>`).join('')}${L.some(v=>Math.abs(v-pdcN(S.viga))<0.001)?'':`<option value="${pdcN(S.viga)}" selected>${pdcMm(S.viga)} mm</option>`}</select>`;n.parentNode.after(d)}}catch(e){}return r};
+const _pdcAgrFil154=pdcAgregarFilas;pdcAgregarFilas=function(id){const sel=$('#pdfav'),v=sel?pdcN(sel.value):0,x=pdcG(id),n0=x&&Array.isArray(x.filasM)?x.filasM.length:0,base=x?pdcN((x.sis||{}).viga)||PDC_SIS_DEF.viga:0;
+  if(v>0&&x&&Math.abs(v-base)>0.001){const keep=pdcFilaDims;pdcFilaDims=function(){const o=keep.apply(this,arguments);o.mod=v+PDC_FW;return o};try{_pdcAgrFil154.apply(this,arguments)}finally{pdcFilaDims=keep}
+    const y=pdcG(id);(y.filasM||[]).slice(n0).forEach(f=>f.viga=v);save();pdcEditar(id);return}
+  return _pdcAgrFil154.apply(this,arguments)};
+/* materiales: un renglón por cada largo de larguero */
+const _pdcMat154=pdcMateriales;pdcMateriales=function(x,A){const M=_pdcMat154.apply(this,arguments);try{if(!A||!A.filas||!A.filas.some(f=>pdcN(f.viga)>0&&Math.abs(pdcN(f.viga)-pdcN(A.S.viga))>0.001))return M;
+    const S=A.S,niv=Math.max(1,Math.round(pdcN(S.niv)||4)),g={};A.filas.forEach(f=>{const v=Math.round((pdcN(f.viga)||pdcN(S.viga))*1000)/1000;g[v]=(g[v]||0)+f.n*niv});
+    const out=[];M.forEach(m=>{if(m.k==='viga'||m.k==='entrepano'){const re=new RegExp(pdcF(S.viga).replace('.','\\.')+' m');Object.keys(g).sort((a,b)=>a-b).forEach(v=>out.push(Object.assign({},m,{desc:m.desc.replace(re,pdcF(+v)+' m').replace(pdcF(S.viga)+' ×',pdcF(+v)+' ×'),cant:g[v]})))}else out.push(m)});return out}catch(e){return M}};
 
 /* ===== ajustes de la versión web (PWA) ===== */
 if(AND&&AND.web){
