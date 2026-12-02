@@ -1,9 +1,9 @@
 {
   "vendedores": {
-    "versionCode": 142,
-    "versionName": "15.0",
+    "versionCode": 137,
+    "versionName": "14.5",
     "apk": "Benderrack_Vendedores.apk",
-    "notas": "• Clientes web: ahora solo inversiones en República Dominicana (zonas francas, plantas, naves, centros de distribución), con inversión, empleos y lugar.\n• «Preparar PDF y seguimiento»: corriges la empresa, eliges visitar/llamar/escribir y cuándo; sale el informe PDF y con «Cargar a la app» se crean los prospectos y las tareas con aviso en la Agenda .P.\n• El informe PDF se puede volver a cargar en otro teléfono o compartiéndolo a Benderrack."
+    "notas": "• Comparte un archivo desde Outlook, WhatsApp, Drive… a «Benderrack» y te pregunta qué es: Llegó la cotización del arquitecto, Venta o factura, Levantamiento para cotizar, Plano o Proyecto. Lee el documento y te sugiere la opción.\n• También acepta Excel, Word y CSV, y «Abrir con Benderrack».\n• La venta se llena sola desde la cotización o factura."
   },
   "clientes": {
     "versionCode": 8,
