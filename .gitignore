@@ -1,0 +1,10 @@
+# Datos de clientes y archivos privados: NUNCA van a GitHub
+Benderrack_respaldo_*.json
+respaldo_*.json
+respaldo_pedidos_*.json
+Correos_Benderrack*
+Clientes_desde_contactos*
+Cliente cero*
+*.keystore
+*.jks
+Fuera_de_GitHub/

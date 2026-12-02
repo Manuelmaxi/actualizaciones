@@ -1,16 +1,9 @@
 {
   "vendedores": {
-<<<<<<< HEAD
     "versionCode": 143,
     "versionName": "15.1",
     "apk": "Benderrack_Vendedores.apk",
     "notas": "• Nuevo: Buscan racks. Licitaciones del Estado de estanterías, racks y anaqueles (datos abiertos de Compras Públicas) con institución, fecha de cierre y monto; con un toque creas el prospecto y la tarea.\n• Señales de compra: Corotos, Facebook y empleos de almacén.\n• Busca solo una vez al día y avisa en Inicio."
-=======
-    "versionCode": 137,
-    "versionName": "14.5",
-    "apk": "Benderrack_Vendedores.apk",
-    "notas": "• Comparte un archivo desde Outlook, WhatsApp, Drive… a «Benderrack» y te pregunta qué es: Llegó la cotización del arquitecto, Venta o factura, Levantamiento para cotizar, Plano o Proyecto. Lee el documento y te sugiere la opción.\n• También acepta Excel, Word y CSV, y «Abrir con Benderrack».\n• La venta se llena sola desde la cotización o factura."
->>>>>>> c3826e18169d9f5092fa62e375f395182e27c087
   },
   "clientes": {
     "versionCode": 8,
