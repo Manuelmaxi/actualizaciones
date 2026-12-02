@@ -738,7 +738,7 @@ function vAjustes(){
    <button class="btn full sec" onclick="exportCSV('productos')">📄 Exportar detalle de productos</button>
    <button class="btn full sec" onclick="exportCSV('pagos')">📄 Exportar pagos</button>
    <button class="btn full sec" onclick="exportCSV('clientes')">📄 Exportar clientes con balance</button></div>
-  ${AND&&AND.web?`<h3>Versión web</h3><div class="card"><b>Benderrack Vendedores web · v15.0</b><div class="mut" style="margin-top:4px">Se actualiza sola cuando la abres con internet y funciona sin internet. Tus datos se guardan en este navegador: haz copias de seguridad seguido (Ajustes → Copia de seguridad).</div>
+  ${AND&&AND.web?`<h3>Versión web</h3><div class="card"><b>Benderrack Vendedores web · v15.1</b><div class="mut" style="margin-top:4px">Se actualiza sola cuando la abres con internet y funciona sin internet. Tus datos se guardan en este navegador: haz copias de seguridad seguido (Ajustes → Copia de seguridad).</div>
    <div class="btns" style="margin-top:8px"><button class="btn" onclick="__instalarWeb()">📲 Instalar en este equipo</button><a class="btn sec" href="${esc(urlApkClientes().replace('Benderrack_Clientes.apk','Benderrack_Vendedores.apk')||'#')}" download>⬇ App para Android (APK)</a></div></div>
 `:`  <h3>Actualizaciones</h3><div class="card"><div class="row"><div class="grow"><b>Versión instalada:</b> ${AND&&AND.version?esc(AND.version()):'2.x'}<div class="mut">${otaKv('act_ultima')?'Última revisión: '+fHora(otaKv('act_ultima')):'Aún no se ha revisado'}</div></div></div>
    <label>Dirección del archivo de versiones (version.json)</label><input id="otau" value="${esc(otaKv('act_url')||OTA_URL_DEFECTO)}" placeholder="https://servidor.empresa.com/benderrack/version.json">
@@ -777,7 +777,7 @@ function vAjustes(){
   <h3>Copia en archivo</h3><div class="card"><div class="mut">${infoDatos()}</div><div class="mut">Guarda una copia en un archivo (Drive, Descargas, etc.).</div>
    <button class="btn full" onclick="backup()">💾 Guardar copia en archivo</button>
    <button class="btn full red" onclick="restaurar()">♻️ Restaurar desde archivo</button></div>
-  <div class="mut" style="text-align:center;margin-top:16px">${db.clientes.length} clientes · ${db.pedidos.length} pedidos · ${db.visitas.length} visitas · Benderrack Vendedores v15.0${AND&&AND.version?' · instalada '+esc(AND.version()):''}</div>`;
+  <div class="mut" style="text-align:center;margin-top:16px">${db.clientes.length} clientes · ${db.pedidos.length} pedidos · ${db.visitas.length} visitas · Benderrack Vendedores v15.1${AND&&AND.version?' · instalada '+esc(AND.version()):''}</div>`;
 }
 function csv(rows){return '﻿'+rows.map(r=>r.map(v=>{v=v==null?'':String(v);return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')}
 function exportCSV(t){
@@ -10778,6 +10778,99 @@ if(typeof RECIB_OPC!=='undefined')RECIB_OPC.splice(1,0,['cw','🌐','#0e7490','I
 const _recibAdiv150=recibAdivinar;recibAdivinar=async function(a){if(esPdfA(a)){try{const f=recibFile(a);if(f){const L=await cwLeerPdf(await f.arrayBuffer());if(L&&L.length)return{tipo:'cw',r:null,sol:null}}}catch(e){}}return _recibAdiv150.apply(this,arguments)};
 const _recibPint150=recibPintar;recibPintar=function(){const i=RECIB_OPC.findIndex(o=>o[0]==='cw');let o=null;if(!(RECIB&&RECIB.sug==='cw')&&i>=0)o=RECIB_OPC.splice(i,1)[0];try{return _recibPint150.apply(this,arguments)}finally{if(o)RECIB_OPC.splice(i,0,o)}};
 const _recibIr150=recibIr;recibIr=async function(d){if(d==='cw'){const a=RECIB.l[0],f=recibFile(a);if(!f)return toast('No se pudo leer el archivo');return cwCargarPdfBuf(await f.arrayBuffer(),a.nombre)}return _recibIr150.apply(this,arguments)};
+
+/* ================= v15.1: «Buscan racks» — licitaciones del Estado (datos abiertos de la DGCP) de estanterías/racks/anaqueles y señales de compra (clasificados, empleos de almacén) ================= */
+const BR_PAL=/estanter|anaquel|\bracks?\b|tramer|g[oó]ndola|mezzanine|mezanine|entrepiso|archivo[s]? m[oó]vil|archivador(es)? m[oó]vil|sistema de almacenaje|sistema de almacenamiento|almacenaje|paletizaci|rack(s)? selectiv|shelving|librero[s]? met[aá]lic/i;
+const BR_NO=/servidor|centro de datos|data ?center|telecomunicaci|comunicaciones|\bred(es)? de datos|cableado|gabinete de red|rack de red|equipos? de red|audio|sonido|bicicleta|ropa|vestuario|carga para veh[ií]culo|portaequipaje/i;
+const BR_API='https://datosabiertos.dgcp.gob.do/api-dgcp/v1/procesos';
+const BR_PORTAL=c=>'https://comunidad.comprasdominicana.gob.do/Public/Tendering/ContractNoticeManagement/Index?currentLanguage=es&Country=DO&Theme=DGCP&NoticeReference='+encodeURIComponent(c||'');
+const brDb=()=>{const d=kvJ('br_db')||{};d.it=d.it||{};return d};
+const brSave=d=>{const ks=Object.keys(d.it);if(ks.length>300)ks.sort((a,b)=>(d.it[a].t||0)-(d.it[b].t||0)).slice(0,ks.length-300).forEach(k=>{if(!d.it[k].prosp&&!d.it[k].guardada)delete d.it[k]});kvSet('br_db',JSON.stringify(d))};
+const brFecha=v=>{if(!v)return'';const s=String(v);let m=s.match(/^(\d{4})-(\d\d)-(\d\d)/);if(m)return m[0];m=s.match(/^(\d\d)\/(\d\d)\/(\d{4})/);if(m)return m[3]+'-'+m[2]+'-'+m[1];const d=Date.parse(s);return d?new Date(d).toISOString().slice(0,10):''};
+/* procesos de la DGCP → solo los de racks/estanterías */
+function brDeProcesos(j){let L=[];try{const p=j&&(j.payload!==undefined?j.payload:j.data!==undefined?j.data:j);L=Array.isArray(p)?p:(p&&Array.isArray(p.content)?p.content:(p&&Array.isArray(p.data)?p.data:[]))}catch(e){}
+  return L.filter(x=>{if(!x)return false;const t=[x.titulo,x.descripcion,x.objeto_proceso,x.subobjeto_proceso].join(' ');return BR_PAL.test(t)&&!BR_NO.test(t)}).map(x=>{const c=String(x.codigo_proceso||x.codigo||'').trim();
+    return {k:'lic:'+(c||cwKey(x.titulo||x.descripcion||'')),src:'lic',codigo:c,titulo:String(x.titulo||x.descripcion||'Proceso de compra').trim(),detalle:String(x.descripcion||'').trim(),inst:String(x.unidad_compra||'').trim(),estado:String(x.estado_proceso||'').trim(),
+      pub:brFecha(x.fecha_publicacion),cierre:brFecha(x.fecha_fin_recepcion_ofertas),monto:num(x.monto_estimado)||0,divisa:x.divisa||'DOP',modalidad:x.modalidad||'',
+      url:/comprasdominicana\.gob\.do/.test(String(x.url||''))?String(x.url):BR_PORTAL(c),t:Date.parse(brFecha(x.fecha_publicacion)||hoy())||Date.now()}})}
+const brAbierto=x=>!x.cierre||x.cierre>=hoy();
+async function brBuscar(silencioso){if(!cwPuede()){if(!silencioso)toast('En la versión web abre el portal con su botón');return{nuevos:0,web:true}}
+  const d=brDb();let nuevos=0,ok=0,err='';const fin=hoy(),ini=addD(fin,-30);if(!silencioso)toast('🔎 Buscando licitaciones…');
+  for(let pg=1;pg<=4;pg++){try{const r=await otaGet(BR_API+'?startdate='+ini+'&enddate='+fin+'&page='+pg+'&limit=1000');if(r.s!==200){err='La DGCP respondió '+(r.s||'sin conexión');break}
+      let j=null;try{j=JSON.parse(r.t)}catch(e){err='Respuesta no válida de la DGCP';break}ok++;const T=(()=>{const p=j&&(j.payload!==undefined?j.payload:j.data);return Array.isArray(p)?p.length:(p&&p.content?p.content.length:0)})();
+      brDeProcesos(j).forEach(x=>{if(d.it[x.k]){Object.assign(d.it[x.k],{estado:x.estado,cierre:x.cierre||d.it[x.k].cierre});return}x.nuevo=brAbierto(x);d.it[x.k]=x;if(x.nuevo)nuevos++});if(T<1000)break}catch(e){err='Sin conexión con la DGCP';break}}
+  /* noticias de licitaciones y compras de estanterías */
+  try{const r=await otaGet(cwRss('licitación OR compra estanterías OR anaqueles OR racks OR "sistema de almacenaje" "República Dominicana"'));if(r.s===200)cwParse(r.t,'lic').forEach(x=>{if(!BR_PAL.test(x.titulo)||BR_NO.test(x.titulo)||!x.k)return;const k='not:'+x.k;if(d.it[k])return;d.it[k]=Object.assign(x,{k,src:'not',inst:x.fuente,nuevo:true});nuevos++})}catch(e){}
+  d.ult=Date.now();if(err)d.err=err;else delete d.err;brSave(d);kvSet('br_ult',String(Date.now()));
+  if(!silencioso)toast(ok?(nuevos?'🛒 '+nuevos+' nueva(s)':'Sin licitaciones nuevas de racks'):(err||'No se pudo buscar'));return{nuevos,ok,err}}
+const brLista=()=>Object.values(brDb().it);
+const brNuevas=()=>brLista().filter(x=>x.nuevo&&!x.desc&&!x.prosp&&brAbierto(x)).length;
+let BRF='abiertas';
+function brTarj(x){const dc=x.cierre?diasEntre(hoy(),x.cierre):null,urg=dc!=null&&dc>=0&&dc<=5;
+  return `<div class="card" style="${x.nuevo&&!x.desc?'border-left:4px solid #b45309;':''}${x.desc||!brAbierto(x)?'opacity:.6':''}">
+   <div class="row" style="gap:6px"><span class="badge" style="background:${x.src==='lic'?'#b453091f;color:#b45309':'#0e74901f;color:#0e7490'}">${x.src==='lic'?'🏛 Licitación':'📰 Noticia'}</span>${x.estado?`<span class="mut" style="font-size:11.5px">${esc(x.estado)}</span>`:''}</div>
+   <div class="b" style="margin-top:4px;overflow-wrap:anywhere">${esc(x.titulo)}</div>
+   <div class="mut" style="font-size:12px;margin-top:2px">${x.inst?'🏢 <b>'+esc(x.inst)+'</b>':''}${x.codigo?' · '+esc(x.codigo):''}${x.pub?' · publicada '+fFecha(x.pub):''}</div>
+   ${x.cierre||x.monto?`<div style="font-size:12.5px;margin-top:4px">${x.cierre?`<span style="${urg?'color:var(--bad);font-weight:700':''}">⏰ Ofertas hasta ${fFecha(x.cierre)}${dc!=null&&dc>=0?' ('+(dc===0?'hoy':dc===1?'mañana':'en '+dc+' días')+')':dc<0?' (cerrada)':''}</span>`:''}${x.monto?' · 💰 '+esc(x.divisa==='USD'?'US$':'RD$')+' '+moneyPdf(x.monto):''}</div>`:''}
+   <div style="display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:6px;margin-top:8px"><button class="btn sec" style="padding:8px 4px;font-size:13px" data-bab="${esc(x.k)}">🔗 Ver</button>
+    ${x.prosp?`<button class="btn sec" style="padding:8px 4px;font-size:13px" data-bvp="${esc(x.prosp)}">👤 Prospecto</button>`:`<button class="btn" style="padding:8px 4px;font-size:13px" data-bca="${esc(x.k)}">📥 Seguimiento</button>`}
+    <button class="btn sec" style="padding:8px 4px;font-size:13px" data-b${x.desc?'re':'de'}="${esc(x.k)}">${x.desc?'↺ Recuperar':'✕ No sirve'}</button></div></div>`}
+function abrirBuscanRacks(){const d=brDb(),L=brLista(),web=!cwPuede();
+  const F={abiertas:L.filter(x=>!x.desc&&brAbierto(x)),seguim:L.filter(x=>x.prosp),todas:L.filter(x=>!x.desc),desc:L.filter(x=>x.desc)};
+  const l=(F[BRF]||F.todas).sort((a,b)=>(a.cierre||'9999').localeCompare(b.cierre||'9999')||b.t-a.t);
+  const S=[['🏛','Portal de Compras Públicas','Busca «estantería», «anaquel», «rack» en los procesos abiertos','https://comunidad.comprasdominicana.gob.do/Public/Tendering/ContractNoticeManagement/Index'],
+    ['🛒','Corotos: «busco» estantes o racks','Personas y negocios que buscan comprar','https://www.google.com/search?q='+encodeURIComponent('site:corotos.com.do busco estantes OR racks OR anaqueles OR estantería')],
+    ['👥','Facebook: publicaciones «busco racks»','Grupos y Marketplace (ábrelo con tu cuenta)','https://www.facebook.com/search/posts/?q='+encodeURIComponent('busco racks almacén')],
+    ['💼','Empleos de almacén (LinkedIn)','Empresas que contratan encargados de almacén o centros de distribución: suelen estar abriendo o ampliando','https://www.linkedin.com/jobs/search/?keywords='+encodeURIComponent('encargado de almacén centro de distribución')+'&location='+encodeURIComponent('República Dominicana')],
+    ['🔎','Empleos de almacén (Google)','Las mismas vacantes en otros portales','https://www.google.com/search?q='+encodeURIComponent('empleo "encargado de almacén" OR "jefe de almacén" OR "centro de distribución" República Dominicana')]];
+  abrirSheet('br','Buscan racks',`<div class="card" style="border-left:4px solid #b45309"><div class="row" style="gap:12px"><span class="pi" style="background:#b45309;color:#fff;width:44px;height:44px;font-size:22px">🛒</span><div class="grow"><b>Quién está buscando racks o estanterías</b>
+     <div class="mut" style="font-size:12px">Licitaciones del Estado (datos abiertos de Compras Públicas, últimos 30 días) y noticias de compras de estanterías.${d.ult?' Última búsqueda: '+fHora(d.ult):''}</div></div></div>
+    ${web?'<div class="mut" style="font-size:12.5px;margin-top:8px">En la versión web usa los botones de abajo; en el teléfono la búsqueda es automática.</div>':'<button class="btn full" id="brbus" style="margin-top:10px">🔄 Buscar ahora</button>'}
+    ${d.err&&!web?`<div style="font-size:12px;color:var(--bad);margin-top:6px">⚠️ ${esc(d.err)}. Usa el botón del Portal mientras tanto.</div>`:''}
+    <button class="btn sec full" style="margin-top:8px" onclick="pila.length=0;abrirClientesWeb()">💼 Ver inversiones en RD (Clientes web)</button></div>
+   <div class="card" style="font-size:12px;background:#fff7ed;border:1px solid #fed7aa">⚠️ <b>Generado con IA — no verificado; validar antes de actuar.</b> Confirma cada proceso en el portal oficial. Para ofertar al Estado la empresa debe estar inscrita como proveedora (RPE); precios, plazos y ofertas los aprueba la gerencia antes de enviarse.</div>
+   ${web?'':`<div class="chips" style="display:flex;gap:6px;overflow-x:auto;margin:4px 0 6px">${[['abiertas','Abiertas ('+F.abiertas.length+')'],['seguim','En seguimiento'],['todas','Todas'],['desc','Descartadas']].map(([k,t])=>`<button class="chip ${BRF===k?'on':''}" data-f="${k}" style="${BRF===k?'background:var(--pri);color:#fff':''}">${t}</button>`).join('')}</div>
+   <div id="brl">${l.length?l.slice(0,80).map(brTarj).join(''):`<div class="empty">${L.length?'Nada en esta lista.':'Toca <b>🔄 Buscar ahora</b>.'}</div>`}</div>`}
+   <h3>🔎 Señales de compra (se abren aparte)</h3>${S.map(f=>`<div class="card tap row" data-url="${esc(f[3])}" style="gap:12px"><span style="font-size:22px">${f[0]}</span><div class="grow" style="min-width:0"><b>${f[1]}</b><div class="mut" style="font-size:12px">${f[2]}</div></div>${ico('chev',18)}</div>`).join('')}`,abrirBuscanRacks);
+  const D=()=>brDb(),put=(k,f)=>{const d=D();if(d.it[k]){f(d.it[k]);brSave(d)}abrirBuscanRacks()};
+  const b=$('#brbus');if(b)b.onclick=async()=>{b.disabled=true;b.textContent='⏳ Buscando…';await brBuscar(false);BRF='abiertas';abrirBuscanRacks()};
+  document.querySelectorAll('#sbody [data-f]').forEach(e=>e.onclick=()=>{BRF=e.dataset.f;abrirBuscanRacks()});
+  document.querySelectorAll('#sbody [data-url]').forEach(e=>e.onclick=()=>abrirEnlace(e.dataset.url));
+  document.querySelectorAll('#sbody [data-bab]').forEach(e=>e.onclick=()=>{const d=D(),x=d.it[e.dataset.bab];if(!x)return;x.nuevo=false;brSave(d);abrirEnlace(x.url||x.link)});
+  document.querySelectorAll('#sbody [data-bde]').forEach(e=>e.onclick=()=>put(e.dataset.bde,x=>{x.desc=true;x.nuevo=false}));
+  document.querySelectorAll('#sbody [data-bre]').forEach(e=>e.onclick=()=>put(e.dataset.bre,x=>{x.desc=false}));
+  document.querySelectorAll('#sbody [data-bvp]').forEach(e=>e.onclick=()=>{if(prosp(e.dataset.bvp))verProspecto(e.dataset.bvp);else toast('El prospecto ya no existe')});
+  document.querySelectorAll('#sbody [data-bca]').forEach(e=>e.onclick=()=>brSeguir(e.dataset.bca))}
+/* seguimiento: prospecto (la institución o el comprador) + tarea antes del cierre */
+function brSeguir(k){const d=brDb(),x=d.it[k];if(!x)return;const lic=x.src==='lic';
+  const fTarea=lic&&x.cierre&&x.cierre>hoy()?(diasEntre(hoy(),x.cierre)>4?addD(x.cierre,-4):hoy()):addD(hoy(),2);
+  abrirSheet('brs','Dar seguimiento',`<div class="card"><b style="overflow-wrap:anywhere">${esc(x.titulo)}</b><div class="mut" style="font-size:12px">${esc(x.inst||'')}${x.cierre?' · ofertas hasta '+fFecha(x.cierre):''}</div></div>
+   <div class="card"><label>Prospecto (institución o empresa)</label><input id="brn" value="${esc(x.inst||cwEmpresa(x.titulo)||'')}" placeholder="Nombre">
+    <label>Qué hacer</label><select id="brac">${lic?'<option value="oferta">📝 Preparar la oferta con la gerencia</option>':''}<option value="llamar">📞 Llamar para presentar Benderrack</option><option value="visitar">🤝 Visitar</option></select>
+    <label>Fecha</label><input id="brf" type="date" value="${fTarea}">
+    ${lic?'<div class="mut" style="font-size:11.5px;margin-top:4px">La oferta la revisa y aprueba la gerencia antes de enviarse (precios, plazos y condiciones).</div>':''}</div>
+   <button class="btn full" id="brok">📥 Crear prospecto y tarea</button>`,()=>brSeguir(k));
+  $('#brok').onclick=()=>{const nom=$('#brn').value.trim();if(!nom)return toast('Escribe el nombre');const ac=$('#brac').value,f=$('#brf').value||addD(hoy(),2);
+    const plan=ac==='oferta'?'Preparar oferta para '+nom+(x.codigo?' ('+x.codigo+')':'')+' — revisar con la gerencia':ac==='llamar'?'Llamar a '+nom+' para presentar Benderrack':'Visitar a '+nom+' para ofrecer racks y almacenaje';
+    const nota='🛒 Buscan racks (no verificado — confirmar en la fuente)\n'+x.titulo+(x.codigo?'\nProceso: '+x.codigo:'')+(x.cierre?'\nOfertas hasta: '+fFecha(x.cierre):'')+(x.monto?'\nMonto estimado: '+moneyPdf(x.monto)+' '+(x.divisa||''):'')+'\n'+(x.url||x.link||'');
+    let p=db.prospectos.find(p=>agpQuitaAc(p.nombre)===agpQuitaAc(nom));
+    if(p)p.notas=(p.notas?p.notas+'\n\n':'')+nota;else{p={id:uid(),creado:Date.now(),fecha:hoy(),estado:'por_visitar',visitas:[],fotos:[],origen:'web',nombre:nom,contacto:'',cargo:'',tel:'',correo:'',dir:'',zona:'',tipo:lic?'Licitación':'Busca racks',rnc:'',notas:nota,interes:'caliente',gps:null};db.prospectos.push(p)}
+    p.prox={fecha:f,hora:'09:00',plan};
+    db.notas.push({id:uid(),creado:Date.now(),fecha:hoy(),titulo:plan,texto:x.titulo+'\n'+(x.url||x.link||''),recordar:f,hora:'09:00',clienteId:'',hecha:false,tipo:ac==='llamar'?'llamada':ac==='visitar'?'cita':'tarea',prio:lic,voz:false,revisar:false,prospId:p.id});
+    const d2=brDb();if(d2.it[k]){d2.it[k].prosp=p.id;d2.it[k].nuevo=false;brSave(d2)}save();try{programarAvisos()}catch(e){}
+    toast('📥 Prospecto y tarea del '+fFecha(f));pila.pop();abrirBuscanRacks()}}
+/* acceso: menú principal (con Clientes web), Clientes y desde Clientes web */
+(function(){if(MENU_ITEMS.some(x=>x.k==='brack'))return;const it={k:'brack',g:'v',i:'cart',l:'Buscan racks',c:'#b45309',f:'abrirBuscanRacks()',id:'bbrack',n:()=>_try(()=>brNuevas(),0),sub:()=>'Licitaciones y señales de compra'};
+  const i=MENU_ITEMS.findIndex(x=>x.k==='cweb');MENU_ITEMS.splice(i>=0?i+1:MENU_ITEMS.length,0,it)})();
+const _abrirCW151=abrirClientesWeb;abrirClientesWeb=function(){const r=_abrirCW151.apply(this,arguments);try{const c=document.querySelector('#sbody .card');if(c&&!$('#cwbr')){const b=document.createElement('button');b.className='btn sec full';b.id='cwbr';b.style.marginTop='8px';const n=_try(()=>brNuevas(),0);
+    b.innerHTML='🛒 Buscan racks: licitaciones y señales'+(n?' ('+n+' nuevas)':'');b.onclick=()=>{pila.length=0;abrirBuscanRacks()};c.appendChild(b)}}catch(e){}return r};
+const _menuCli151=abrirMenuClientes;abrirMenuClientes=function(){const r=_menuCli151.apply(this,arguments);try{const g=document.querySelector('#sbody [data-hub="cweb"]');if(g&&!document.querySelector('#sbody [data-hub="brack"]')){const b=document.createElement('button');b.className='card tap row';b.dataset.hub='brack';b.style.cssText='margin:0;border:0;gap:12px;text-align:left;padding:14px';
+  const n=_try(()=>brNuevas(),0);b.innerHTML=`<span class="pi" style="background:#b45309;color:#fff;width:46px;height:46px;position:relative;font-size:22px">🛒${n?`<b class="mpn">${n}</b>`:''}</span><div class="grow" style="min-width:0"><b style="font-size:16px">Buscan racks</b><div class="mut" style="font-size:12.5px">Licitaciones del Estado y señales de compra</div></div>${ico('chev',18)}`;b.onclick=()=>{pila.length=0;abrirBuscanRacks()};g.after(b)}}catch(e){}return r};
+/* una vez al día busca solo y avisa en Inicio */
+setTimeout(()=>{try{if(AND&&AND.httpGet&&!DEMO_ON&&Date.now()-(+kvGet('br_ult')||0)>20*36e5)brBuscar(true).then(r=>{if(r&&r.nuevos&&vista==='inicio'&&!$('#sheet').classList.contains('open'))render()})}catch(e){}},40000);
+const _alertasIni151=alertasInicio;alertasInicio=function(){let h=_alertasIni151.apply(this,arguments);try{const L=brLista().filter(x=>x.nuevo&&!x.desc&&!x.prosp&&brAbierto(x)),n=L.length;if(n){const lic=L.filter(x=>x.src==='lic').length;
+    const a=alerta('cart','#b45309','🛒 '+(lic?lic+' licitación(es) de racks/estanterías':n+' señal(es) de compra de racks'),L.slice(0,2).map(x=>x.inst||x.titulo.slice(0,40)).join(' · '),"pila.length=0;BRF='abiertas';abrirBuscanRacks()");
+    h=h&&h.includes('<div class="alertas">')?h.replace('<div class="alertas">','<div class="alertas">'+a):`<div class="alertas">${a}</div>`+(h||'')}}catch(e){}return h};
 
 /* ===== ajustes de la versión web (PWA) ===== */
 if(AND&&AND.web){
