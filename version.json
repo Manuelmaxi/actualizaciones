@@ -1,9 +1,9 @@
 {
   "vendedores": {
-    "versionCode": 140,
-    "versionName": "14.8",
+    "versionCode": 142,
+    "versionName": "15.0",
     "apk": "Benderrack_Vendedores.apk",
-    "notas": "• Pendientes → Clientes esperando mercancía: anota qué mercancía espera cada cliente y cuándo llega. Los que esperan lo mismo quedan juntos.\n• El día que debe llegar te avisa; al tocar «📦 Llegó» te muestra a quién avisar, con el WhatsApp ya escrito."
+    "notas": "• Clientes web: ahora solo inversiones en República Dominicana (zonas francas, plantas, naves, centros de distribución), con inversión, empleos y lugar.\n• «Preparar PDF y seguimiento»: corriges la empresa, eliges visitar/llamar/escribir y cuándo; sale el informe PDF y con «Cargar a la app» se crean los prospectos y las tareas con aviso en la Agenda .P.\n• El informe PDF se puede volver a cargar en otro teléfono o compartiéndolo a Benderrack."
   },
   "clientes": {
     "versionCode": 8,

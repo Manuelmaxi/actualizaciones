@@ -738,7 +738,7 @@ function vAjustes(){
    <button class="btn full sec" onclick="exportCSV('productos')">📄 Exportar detalle de productos</button>
    <button class="btn full sec" onclick="exportCSV('pagos')">📄 Exportar pagos</button>
    <button class="btn full sec" onclick="exportCSV('clientes')">📄 Exportar clientes con balance</button></div>
-  ${AND&&AND.web?`<h3>Versión web</h3><div class="card"><b>Benderrack Vendedores web · v14.8</b><div class="mut" style="margin-top:4px">Se actualiza sola cuando la abres con internet y funciona sin internet. Tus datos se guardan en este navegador: haz copias de seguridad seguido (Ajustes → Copia de seguridad).</div>
+  ${AND&&AND.web?`<h3>Versión web</h3><div class="card"><b>Benderrack Vendedores web · v15.0</b><div class="mut" style="margin-top:4px">Se actualiza sola cuando la abres con internet y funciona sin internet. Tus datos se guardan en este navegador: haz copias de seguridad seguido (Ajustes → Copia de seguridad).</div>
    <div class="btns" style="margin-top:8px"><button class="btn" onclick="__instalarWeb()">📲 Instalar en este equipo</button><a class="btn sec" href="${esc(urlApkClientes().replace('Benderrack_Clientes.apk','Benderrack_Vendedores.apk')||'#')}" download>⬇ App para Android (APK)</a></div></div>
 `:`  <h3>Actualizaciones</h3><div class="card"><div class="row"><div class="grow"><b>Versión instalada:</b> ${AND&&AND.version?esc(AND.version()):'2.x'}<div class="mut">${otaKv('act_ultima')?'Última revisión: '+fHora(otaKv('act_ultima')):'Aún no se ha revisado'}</div></div></div>
    <label>Dirección del archivo de versiones (version.json)</label><input id="otau" value="${esc(otaKv('act_url')||OTA_URL_DEFECTO)}" placeholder="https://servidor.empresa.com/benderrack/version.json">
@@ -777,7 +777,7 @@ function vAjustes(){
   <h3>Copia en archivo</h3><div class="card"><div class="mut">${infoDatos()}</div><div class="mut">Guarda una copia en un archivo (Drive, Descargas, etc.).</div>
    <button class="btn full" onclick="backup()">💾 Guardar copia en archivo</button>
    <button class="btn full red" onclick="restaurar()">♻️ Restaurar desde archivo</button></div>
-  <div class="mut" style="text-align:center;margin-top:16px">${db.clientes.length} clientes · ${db.pedidos.length} pedidos · ${db.visitas.length} visitas · Benderrack Vendedores v14.8${AND&&AND.version?' · instalada '+esc(AND.version()):''}</div>`;
+  <div class="mut" style="text-align:center;margin-top:16px">${db.clientes.length} clientes · ${db.pedidos.length} pedidos · ${db.visitas.length} visitas · Benderrack Vendedores v15.0${AND&&AND.version?' · instalada '+esc(AND.version()):''}</div>`;
 }
 function csv(rows){return '﻿'+rows.map(r=>r.map(v=>{v=v==null?'':String(v);return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')}
 function exportCSV(t){
@@ -10606,6 +10606,178 @@ const _espRet148=espRetomar;espRetomar=function(id){const r=_espRet148.apply(thi
     if(b1&&x){b1.innerHTML='💵 Se vendió: registrar en Ventas y cobros';b1.onclick=()=>{x.estado='convertido';x.cerrado=Date.now();(x.hist=x.hist||[]).push({f:hoy(),t:'Venta concretada'});save();pila.length=0;cerrarTodo();
       formVenta(null,{clienteId:x.clienteId||'',cliente:x.clienteId?'':x.cliente,desc:[espMerc(x),x.detalle].filter(Boolean).join(' · ').slice(0,120),monto:num(x.total)||''})}}
     if(b2)b2.style.display='none'}}catch(e){}return r};
+
+/* ================= v14.9: Clientes web — busca en noticias empresas que se instalan, amplían o invierten (zonas francas, naves, centros de distribución) y las pasa a prospectos ================= */
+try{ICO.globe='M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z'}catch(e){}
+const CW_Q_DEF_V1=['"zonas francas" aprueba instalación empresas','"zona franca" nueva empresa instalará República Dominicana','"parque industrial" OR "parque logístico" República Dominicana nueva','"centro de distribución" OR "centro logístico" República Dominicana inversión','"nave industrial" OR almacén construirá República Dominicana','inversión millones nueva planta República Dominicana empresa','ampliación operaciones empresa "zona franca" empleos'];
+const CW_Q_DEF=['"zonas francas" aprueba instalación nuevas empresas inversión','inversión "República Dominicana" nueva planta empresa','inversión "República Dominicana" "centro de distribución" OR "centro logístico" OR almacén','inversión "República Dominicana" "nave industrial" OR "parque industrial" OR "parque logístico"','empresa invertirá millones "República Dominicana"','ampliación inversión "zona franca" "República Dominicana" empleos','ProDominicana inversión extranjera empresa anuncia República Dominicana'];
+/* solo inversiones en República Dominicana */
+const CW_INV=/inver(si|t)|instal(ar|ará|ación|a\b)|ampl(iar|iará|iación|ía)|expansi|nueva planta|constru(ir|irá|cción|ye)|zonas? francas?|parques? (industrial|log)|aprueba|nueva (sede|fábrica|nave)/i;
+const CW_RD=/rep[uú]blica dominicana|\bRD\b|dominican|santo domingo|santiago|haina|punta cana|la romana|san pedro de macor|puerto plata|la vega|san cristóbal|san cristobal|bávaro|bavaro|higüey|moca|azua|baní|bani\b|las américas|itabo|caucedo|bonao|monte plata|san francisco de macor|nagua|samaná|barahona|cnzfe|prodominicana|zonas? francas?/i;
+const CW_OTRO=/\b(panamá|costa rica|puerto rico|méxico|guatemala|honduras|el salvador|nicaragua|colombia|venezuela|perú|chile|argentina|brasil|ecuador|haití|jamaica|cuba|estados unidos|ee\.? ?uu\.?|españa|canadá|florida|miami|texas)\b/i;
+const cwEsInv=t=>CW_INV.test(t)&&(CW_RD.test(t)||!CW_OTRO.test(t));
+const CW_TAGS=[['Zona franca',/zonas? francas?|cnzfe/i],['Almacén',/almac[eé]n|bodega/i],['Nave',/\bnaves?\b/i],['Distribución',/centro (de )?distribuci|log[ií]stic/i],['Parque industrial',/parques? (industrial|log)/i],['Ampliación',/ampl[ií]a|expansi/i],['Inversión',/inver(si|t)/i],['Planta',/\bplantas?\b|f[aá]brica|manufactur/i],['Empleos',/empleos/i]];
+const cwCfg=()=>{const c=kvJ('cw_cfg')||{};return{q:Array.isArray(c.q)&&c.q.length&&JSON.stringify(c.q)!==JSON.stringify(CW_Q_DEF_V1)?c.q:CW_Q_DEF.slice(),extra:c.extra||'',dias:c.dias||90}};
+const cwDb=()=>{const d=kvJ('cw_db')||{};d.it=d.it||{};return d};
+const cwSave=d=>{const ks=Object.keys(d.it);if(ks.length>400){ks.sort((a,b)=>(d.it[a].t||0)-(d.it[b].t||0)).slice(0,ks.length-400).forEach(k=>{if(!d.it[k].guardada&&!d.it[k].prosp)delete d.it[k]})}kvSet('cw_db',JSON.stringify(d))};
+const cwRss=q=>'https://news.google.com/rss/search?q='+encodeURIComponent(q+' when:'+cwCfg().dias+'d')+'&hl=es-419&gl=DO&ceid=DO:es-419';
+const cwWeb=q=>'https://news.google.com/search?q='+encodeURIComponent(q)+'&hl=es-419&gl=DO&ceid=DO:es-419';
+const cwPuede=()=>!!(AND&&AND.httpGet)||!!window.__cwPrueba;
+const cwKey=t=>agpQuitaAc(t).replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim().slice(0,90);
+/* nombre de la empresa sacado del titular (puede fallar: se corrige al pasarla a prospecto) */
+function cwEmpresa(t){t=String(t||'');const NO=/^(el|la|los|las|un|una|gobierno|presidente|abinader|rd|república|republica|país|pais|cnzfe|consejo|zonas?|zona|ministro|ministerio|proindustria|prodominicana|banco central|dgii|sector|industria|empresas?|inversi[oó]n|nuevas?)\b/i;
+  let m=t.match(/\b((?:Grupo|Corporaci[oó]n|Industrias|Laboratorios)\s+[A-ZÁÉÍÓÚÑ0-9][\w&.\-']*(?:\s+[A-ZÁÉÍÓÚÑ0-9][\w&.\-']*){0,2})/);if(m)return m[1].trim();
+  m=t.match(/(?:[Ee]mpresa|[Cc]ompañía|[Ff]irma|[Gg]rupo|[Mm]ultinacional|[Cc]orporaci[oó]n|[Ff]armac[eé]utica|[Tt]extilera|[Ff]abricante)\s+(?:(?:estadounidense|española|dominicana|china|coreana|alemana|canadiense|mexicana|colombiana|francesa|japonesa|italiana|suiza|brasile[nñ]a|norteamericana|puertorriqueña|internacional|global)\s+)?([A-ZÁÉÍÓÚÑ0-9][\w&.\-']*(?:\s+(?:de\s+)?[A-ZÁÉÍÓÚÑ0-9][\w&.\-']*){0,3})/);
+  if(m&&!NO.test(m[1]))return m[1].trim();
+  m=t.match(/^([A-ZÁÉÍÓÚÑ0-9][\w&.\-']*(?:\s+[A-ZÁÉÍÓÚÑ0-9&][\w&.\-']*){0,3})\s+(invertir[aá]|instalar[aá]|ampliar[aá]|construir[aá]|abrir[aá]|inaugur[aó]|inaugura|anuncia|invierte|ampl[ií]a|abre|construye|expande|instala|llega)/);
+  if(m&&!NO.test(m[1]))return m[1].trim();return ''}
+function cwPuntos(t){return CW_TAGS.filter(x=>x[1].test(t)).map(x=>x[0])}
+function cwParse(xml,q){const out=[];let doc;try{doc=new DOMParser().parseFromString(xml,'text/xml')}catch(e){return out}
+  doc.querySelectorAll('item').forEach(it=>{const g=s=>{const e=it.querySelector(s);return e?e.textContent.trim():''};const src=g('source');let tt=g('title');if(src&&tt.endsWith(' - '+src))tt=tt.slice(0,-(src.length+3));
+    const d=Date.parse(g('pubDate'))||Date.now();out.push({k:cwKey(tt),titulo:tt,link:g('link'),fuente:src,t:d,q,tags:cwPuntos(tt),empresa:cwEmpresa(tt)})});return out}
+async function cwBuscar(silencioso){const C=cwCfg(),Q=C.q.concat(C.extra?C.extra.split('\n').map(s=>s.trim()).filter(Boolean):[]),d=cwDb();let nuevos=0,ok=0,err=0;
+  if(!cwPuede()){if(!silencioso)toast('En la versión web abre cada búsqueda con su botón');return{nuevos:0,ok:0,err:Q.length,web:true}}
+  if(!silencioso)toast('🔎 Buscando en '+Q.length+' búsquedas…');const lim=Date.now()-C.dias*864e5;
+  for(const q of Q){try{const r=await otaGet(cwRss(q));if(r.s!==200||!/<rss|<item/i.test(r.t||'')){err++;continue}ok++;
+      cwParse(r.t,q).forEach(x=>{if(x.t<lim||!x.k)return;if(d.it[x.k]){d.it[x.k].tags=x.tags;return}if(!x.tags.length||!cwEsInv(x.titulo))return;x.nuevo=true;x.visto=Date.now();d.it[x.k]=x;nuevos++})}catch(e){err++}}
+  d.ult=Date.now();cwSave(d);kvSet('cw_ult',String(Date.now()));if(!silencioso)toast(ok?(nuevos?'🌐 '+nuevos+' noticia(s) nueva(s)':'Sin noticias nuevas'):'No se pudo buscar: revisa el internet');return{nuevos,ok,err}}
+const cwLista=()=>Object.values(cwDb().it).filter(x=>x.prosp||x.guardada||cwEsInv(x.titulo));
+const cwNuevas=()=>cwLista().filter(x=>x.nuevo&&!x.desc&&!x.prosp).length;
+let CWF='nuevas';
+function cwTarj(x){const em=x.empresa,fe=new Date(x.t);
+  return `<div class="card" style="${x.nuevo&&!x.desc?'border-left:4px solid #0e7490':''}${x.desc?';opacity:.55':''}">
+   <div class="b tap" data-ab="${esc(x.k)}" style="overflow-wrap:anywhere">${esc(x.titulo)}</div>
+   <div class="mut" style="font-size:12px;margin-top:2px">${esc(x.fuente||'Noticia')} · ${fFecha(fe.toISOString().slice(0,10))}${em?' · 🏢 <b>'+esc(em)+'</b>':''}${x.prosp?' · <span class="badge b-ent">Prospecto</span>':''}${x.guardada?' · ⭐':''}</div>
+   <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">${x.tags.map(t=>`<span class="chip" style="font-size:11px;padding:3px 8px">${esc(t)}</span>`).join('')}</div>
+   <div style="display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:6px;margin-top:8px"><button class="btn sec" style="padding:8px 4px;font-size:13px" data-ab="${esc(x.k)}">🔗 Leer</button>
+    ${x.prosp?`<button class="btn sec" style="padding:8px 4px;font-size:13px" data-vp="${esc(x.prosp)}">👤 Ver prospecto</button>`:`<button class="btn" style="padding:8px 4px;font-size:13px" data-pr="${esc(x.k)}">➕ Prospecto</button>`}
+    <button class="btn sec" style="padding:8px 4px;font-size:13px" data-${x.desc?'re':'de'}="${esc(x.k)}">${x.desc?'↺ Recuperar':'✕ No sirve'}</button></div>
+   ${x.desc?'':`<div class="mut tap" data-gu="${esc(x.k)}" style="font-size:12px;margin-top:6px">${x.guardada?'⭐ Guardada (quitar)':'☆ Guardar para después'}</div>`}</div>`}
+function abrirClientesWeb(){const d=cwDb(),L=cwLista(),web=!cwPuede(),C=cwCfg();
+  const F={nuevas:L.filter(x=>x.nuevo&&!x.desc&&!x.prosp),todas:L.filter(x=>!x.desc),guardadas:L.filter(x=>x.guardada||x.prosp),desc:L.filter(x=>x.desc)};
+  const l=(F[CWF]||F.todas).sort((a,b)=>b.t-a.t);
+  abrirSheet('cw','Clientes web',`<div class="card" style="border-left:4px solid #0e7490"><div class="row" style="gap:12px"><span class="pi" style="background:#0e7490;color:#fff;width:44px;height:44px">${ico('globe',22)}</span><div class="grow"><b>Inversiones en República Dominicana</b>
+     <div class="mut" style="font-size:12px">Empresas que se instalan o invierten en RD: zonas francas, plantas, naves, centros de distribución y parques industriales.${d.ult?' Última búsqueda: '+fHora(d.ult):''}</div></div></div>
+    ${web?'<div class="mut" style="font-size:12.5px;margin-top:8px">En la versión web el navegador no deja leer las noticias desde la app: usa los botones de abajo para abrir cada búsqueda. En el teléfono se busca sola.</div>':'<button class="btn full" id="cwbus" style="margin-top:10px">🔄 Buscar ahora</button>'}</div>
+   <div class="card" style="font-size:12px;background:#fff7ed;border:1px solid #fed7aa">⚠️ <b>Generado con IA — no verificado; validar antes de actuar.</b> Son noticias públicas que la app encuentra sola; el nombre de la empresa se adivina del titular. Confirma con la fuente antes de contactar.</div>
+   ${web?'':`<div class="chips" style="display:flex;gap:6px;overflow-x:auto;margin:4px 0 6px">${[['nuevas','Nuevas ('+F.nuevas.length+')'],['todas','Todas ('+F.todas.length+')'],['guardadas','⭐ Guardadas / prospectos'],['desc','Descartadas']].map(([k,t])=>`<button class="chip ${CWF===k?'on':''}" data-f="${k}" style="${CWF===k?'background:var(--pri);color:#fff':''}">${t}</button>`).join('')}</div>
+   <div id="cwl">${l.length?l.slice(0,80).map(cwTarj).join(''):`<div class="empty">${L.length?'Nada en esta lista.':'Toca <b>🔄 Buscar ahora</b> para traer las noticias.'}</div>`}</div>`}
+   <h3>🏛 Fuentes oficiales</h3>
+   ${[['🏭','Zonas francas aprobadas (CNZFE)','Empresas y parques que el Consejo aprueba cada mes','https://news.google.com/search?q='+encodeURIComponent('CNZFE aprueba instalación empresas zonas francas')+'&hl=es-419&gl=DO&ceid=DO:es-419'],
+      ['🌎','ProDominicana: inversión extranjera','Proyectos y anuncios de inversión','https://www.google.com/search?q='+encodeURIComponent('ProDominicana inversión nueva empresa instalará')+'&tbm=nws'],
+      ['📰','Periódicos: economía e inversión','Diario Libre, Listín, El Dinero…','https://www.google.com/search?q='+encodeURIComponent('almacén OR "nave industrial" OR "centro de distribución" inversión República Dominicana')+'&tbm=nws']].map(f=>`<div class="card tap row" data-url="${esc(f[3])}" style="gap:12px"><span style="font-size:22px">${f[0]}</span><div class="grow" style="min-width:0"><b>${f[1]}</b><div class="mut" style="font-size:12px">${f[2]}</div></div>${ico('chev',18)}</div>`).join('')}
+   ${web?`<h3>🔎 Mis búsquedas</h3>${C.q.concat(C.extra?C.extra.split('\n').filter(s=>s.trim()):[]).map(q=>`<div class="card tap row" data-url="${esc(cwWeb(q))}" style="gap:10px"><span>📰</span><div class="grow" style="font-size:13px">${esc(q)}</div>${ico('chev',18)}</div>`).join('')}`:''}
+   <details class="card" style="margin-top:12px"><summary class="b">⚙️ Qué buscar</summary><div style="font-size:12.5px;margin-top:6px" class="mut">Una búsqueda por línea. Agrega zonas o sectores (ej. <i>"zona franca" Santiago</i>, <i>farmacéutica nueva planta República Dominicana</i>).</div>
+     <label>Mis búsquedas</label><textarea id="cwq" style="min-height:150px;font-size:13px">${esc(C.q.join('\n'))}</textarea>
+     <label>Zonas o sectores extra</label><textarea id="cwx" style="min-height:70px;font-size:13px" placeholder='"zona franca" Haina&#10;"centro de distribución" Santiago'>${esc(C.extra)}</textarea>
+     <label>Noticias de los últimos</label><select id="cwd">${[30,60,90,180].map(n=>`<option value="${n}" ${C.dias===n?'selected':''}>${n} días</option>`).join('')}</select>
+     <div class="btns" style="margin-top:8px"><button class="btn" id="cwgu">Guardar</button><button class="btn sec" id="cwre">Volver a las de fábrica</button></div></details>`,abrirClientesWeb);
+  const D=()=>cwDb(),put=(k,f)=>{const d=D();if(d.it[k]){f(d.it[k]);cwSave(d)}abrirClientesWeb()};
+  const b=$('#cwbus');if(b)b.onclick=async()=>{b.disabled=true;b.textContent='⏳ Buscando…';await cwBuscar(false);CWF='nuevas';abrirClientesWeb()};
+  document.querySelectorAll('#sbody [data-f]').forEach(e=>e.onclick=()=>{CWF=e.dataset.f;abrirClientesWeb()});
+  document.querySelectorAll('#sbody [data-url]').forEach(e=>e.onclick=()=>abrirEnlace(e.dataset.url));
+  document.querySelectorAll('#sbody [data-ab]').forEach(e=>e.onclick=()=>{const d=D(),x=d.it[e.dataset.ab];if(!x)return;x.nuevo=false;cwSave(d);abrirEnlace(x.link)});
+  document.querySelectorAll('#sbody [data-de]').forEach(e=>e.onclick=()=>put(e.dataset.de,x=>{x.desc=true;x.nuevo=false}));
+  document.querySelectorAll('#sbody [data-re]').forEach(e=>e.onclick=()=>put(e.dataset.re,x=>{x.desc=false}));
+  document.querySelectorAll('#sbody [data-gu]').forEach(e=>e.onclick=()=>put(e.dataset.gu,x=>{x.guardada=!x.guardada;x.nuevo=false}));
+  document.querySelectorAll('#sbody [data-vp]').forEach(e=>e.onclick=()=>{if(typeof prosp==='function'&&prosp(e.dataset.vp))verProspecto(e.dataset.vp);else toast('El prospecto ya no existe')});
+  document.querySelectorAll('#sbody [data-pr]').forEach(e=>e.onclick=()=>cwAProspecto(e.dataset.pr));
+  $('#cwgu').onclick=()=>{const q=$('#cwq').value.split('\n').map(s=>s.trim()).filter(Boolean);kvSet('cw_cfg',JSON.stringify({q,extra:$('#cwx').value.trim(),dias:+$('#cwd').value}));toast('✔ Búsquedas guardadas');abrirClientesWeb()};
+  $('#cwre').onclick=()=>{if(!confirm('¿Volver a las búsquedas de fábrica?'))return;kvSet('cw_cfg',JSON.stringify({q:CW_Q_DEF,extra:'',dias:90}));abrirClientesWeb()}}
+/* pasar la noticia a prospecto */
+function cwAProspecto(k){const d=cwDb(),x=d.it[k];if(!x)return;x.nuevo=false;cwSave(d);
+  formProspecto(null,{nombre:x.empresa||'',tipo:x.tags.includes('Zona franca')?'Zona franca':x.tags[0]||'',notas:'🌐 Clientes web (no verificado — confirmar antes de contactar)\n'+x.titulo+'\n'+(x.fuente||'')+' · '+fFecha(new Date(x.t).toISOString().slice(0,10))+'\n'+x.link,interes:'tibio'},o=>{const d2=cwDb();if(d2.it[k]){d2.it[k].prosp=o.id;cwSave(d2)}toast('👤 Prospecto creado: '+o.nombre);abrirClientesWeb()})}
+/* menú principal y Clientes */
+(function(){if(MENU_ITEMS.some(x=>x.k==='cweb'))return;const it={k:'cweb',g:'v',i:'globe',l:'Clientes web',c:'#0e7490',f:'abrirClientesWeb()',id:'bcweb',n:()=>_try(()=>cwNuevas(),0),sub:()=>'Inversiones en República Dominicana'};
+  const i=MENU_ITEMS.findIndex(x=>x.k==='clientes');MENU_ITEMS.splice(i>=0?i+1:MENU_ITEMS.length,0,it)})();
+const _menuCli149=abrirMenuClientes;abrirMenuClientes=function(){const r=_menuCli149.apply(this,arguments);try{const g=document.querySelector('#sbody [data-hub="lista"]');if(g&&!document.querySelector('#sbody [data-hub="cweb"]')){const b=document.createElement('button');b.className='card tap row';b.dataset.hub='cweb';b.style.cssText='margin:0;border:0;gap:12px;text-align:left;padding:14px';
+  const n=_try(()=>cwNuevas(),0);b.innerHTML=`<span class="pi" style="background:#0e7490;color:#fff;width:46px;height:46px;position:relative">${ico('globe',24)}${n?`<b class="mpn">${n}</b>`:''}</span><div class="grow" style="min-width:0"><b style="font-size:16px">Clientes web</b><div class="mut" style="font-size:12.5px">Inversiones en RD: zonas francas, plantas, naves</div></div>${ico('chev',18)}`;b.onclick=()=>{pila.length=0;abrirClientesWeb()};g.after(b)}}catch(e){}return r};
+/* una vez al día, al abrir la app, busca sola y avisa en Inicio */
+setTimeout(()=>{try{if(AND&&AND.httpGet&&!DEMO_ON&&Date.now()-(+kvGet('cw_ult')||0)>20*36e5)cwBuscar(true).then(r=>{if(r&&r.nuevos&&vista==='inicio'&&!$('#sheet').classList.contains('open'))render()})}catch(e){}},25000);
+const _alertasIni149=alertasInicio;alertasInicio=function(){let h=_alertasIni149.apply(this,arguments);try{const n=cwNuevas();if(n){const a=alerta('globe','#0e7490','🌐 '+n+' noticia(s) nueva(s) en Clientes web','Empresas que se instalan, amplían o invierten · revisa si son prospectos',"pila.length=0;CWF='nuevas';abrirClientesWeb()");
+    h=h&&h.includes('<div class="alertas">')?h.replace('<div class="alertas">','<div class="alertas">'+a):`<div class="alertas">${a}</div>`+(h||'')}}catch(e){}return h};
+
+/* ================= v15.0: Clientes web → informe PDF de oportunidades de inversión y cargarlo en la app (prospectos + visita en la Agenda .P) ================= */
+const CW_LUG=['Santo Domingo Este','Santo Domingo Oeste','Santo Domingo Norte','Santo Domingo','Distrito Nacional','Santiago','Haina','San Cristóbal','Punta Cana','Bávaro','La Romana','San Pedro de Macorís','Puerto Plata','La Vega','Moca','Bonao','Azua','Baní','Higüey','Las Américas','Caucedo','Itabo','Monte Plata','San Francisco de Macorís','Samaná','Barahona','Nagua','Mao','Esperanza','Villa Altagracia','Guerra','Boca Chica','Pedro Brand','Los Alcarrizos','Hato Mayor','El Seibo','Cotuí','Constanza','Jarabacoa','Montecristi','Dajabón','San Juan','Peravia','Duarte'];
+const CW_ACC={visitar:['🤝','Visitar','Visitar a %s para ofrecer racks y almacenaje'],llamar:['📞','Llamar','Llamar a %s para presentar Benderrack y pedir una visita'],escribir:['✉️','Escribir','Escribir a %s (correo/LinkedIn) para presentar Benderrack']};
+function cwDatos(x){const t=String(x.titulo||'');let m=t.match(/(US\$|USD|RD\$|\$|€)\s?([\d.,]+)\s*(mil millones|millones|millón|MM|mm)?/i)||t.match(/([\d.,]+)\s*(millones|mil millones) de (dólares|pesos)/i),monto='';
+  if(m)monto=m[1]&&/[$€]|usd/i.test(m[1])?(m[1].replace(/^\$$/,'US$')+' '+m[2]+(m[3]?' '+m[3].replace(/^mm$/i,'millones'):'')):(m[1]+' '+m[2]+' de '+m[3]);
+  const e=t.match(/([\d.,]+)\s+(nuevos\s+)?empleos/i),lug=CW_LUG.find(l=>agpQuitaAc(t).includes(agpQuitaAc(l)))||'';
+  return{monto:monto.trim(),empleos:e?e[1]:'',lugar:lug,sector:(x.tags||[]).filter(s=>s!=='Inversión'&&s!=='Empleos').join(', ')}}
+/* lo que se prepara: empresa, acción y fecha de cada oportunidad */
+let CWP=null;
+function cwPrepItems(L){return L.map(x=>Object.assign({k:x.k,titulo:x.titulo,link:x.link,fuente:x.fuente,t:x.t,tags:x.tags||[],empresa:x.empresa||'',acc:'visitar',dias:7,sel:true},cwDatos(x),x.datos||{}))}
+function cwPreparar(lista,origen){const L=lista||cwLista().filter(x=>!x.desc&&!x.prosp&&(x.guardada||x.nuevo)).sort((a,b)=>(!!b.guardada-!!a.guardada)||b.t-a.t);
+  if(!L.length)return toast('No hay noticias para preparar: busca primero o guarda (☆) las que te interesan');
+  CWP={L:lista?L:cwPrepItems(L),origen:origen||''};cwPrepPintar()}
+function cwPrepPintar(){const P=CWP,n=P.L.filter(x=>x.sel).length;
+  abrirSheet('cwp','Preparar seguimiento',`<div class="card mut" style="font-size:12.5px">${P.origen?'📄 Del informe <b>'+esc(P.origen)+'</b>. ':''}Marca las oportunidades, corrige el nombre de la empresa y elige qué hacer. Luego: <b>PDF</b> para compartirlo o imprimirlo, y <b>Cargar a la app</b> para crear los prospectos y las visitas en tu Agenda .P.</div>
+   <div class="card" style="font-size:12px;background:#fff7ed;border:1px solid #fed7aa">⚠️ <b>Generado con IA — no verificado; validar antes de actuar.</b></div>
+   ${P.L.map((x,i)=>`<div class="card" style="${x.sel?'':'opacity:.55'}"><label class="row" style="gap:8px;color:var(--tx);margin:0"><input type="checkbox" data-sel="${i}" style="width:auto;margin:0" ${x.sel?'checked':''}><b class="grow" style="font-size:13.5px;overflow-wrap:anywhere">${esc(x.titulo)}</b></label>
+     <div class="mut" style="font-size:11.5px;margin:2px 0 4px">${esc(x.fuente||'')} · ${fFecha(new Date(x.t).toISOString().slice(0,10))}${x.monto?' · 💰 '+esc(x.monto):''}${x.empleos?' · 👷 '+esc(x.empleos)+' empleos':''}${x.lugar?' · 📍 '+esc(x.lugar):''}</div>
+     <input data-em="${i}" value="${esc(x.empresa)}" placeholder="Nombre de la empresa (búscalo en la noticia)" style="margin-bottom:6px">
+     <div class="row" style="gap:6px"><select data-ac="${i}" class="grow">${Object.entries(CW_ACC).map(([k,v])=>`<option value="${k}" ${x.acc===k?'selected':''}>${v[0]} ${v[1]}</option>`).join('')}</select>
+      <select data-di="${i}" style="width:130px">${[[2,'en 2 días'],[7,'en 1 semana'],[14,'en 2 semanas'],[30,'en 1 mes']].map(([d,t])=>`<option value="${d}" ${+x.dias===d?'selected':''}>${t}</option>`).join('')}</select></div></div>`).join('')}
+   <div style="position:sticky;bottom:0;background:var(--bg);padding:8px 0"><div class="btns"><button class="btn sec" id="cwpdf">📄 PDF (${n})</button><button class="btn" id="cwcar">📥 Cargar a la app (${n})</button></div></div>`,cwPrepPintar);
+  const S=$('#sbody');S.querySelectorAll('[data-sel]').forEach(e=>e.onchange=()=>{P.L[+e.dataset.sel].sel=e.checked;cwPrepPintar()});
+  S.querySelectorAll('[data-em]').forEach(e=>e.oninput=()=>{P.L[+e.dataset.em].empresa=e.value});
+  S.querySelectorAll('[data-ac]').forEach(e=>e.onchange=()=>{P.L[+e.dataset.ac].acc=e.value});S.querySelectorAll('[data-di]').forEach(e=>e.onchange=()=>{P.L[+e.dataset.di].dias=+e.value});
+  $('#cwpdf').onclick=()=>cwPdf();$('#cwcar').onclick=()=>cwCargar()}
+const cwSel=()=>CWP.L.filter(x=>x.sel);
+const cwNom=x=>String(x.empresa||'').trim();
+/* informe en PDF (lleva los datos adentro para cargarlo en otro teléfono o en la web) */
+async function cwPdf(){const L=cwSel();if(!L.length)return toast('Marca al menos una');
+  try{if(!window.jspdf)await cargarScript('jspdf.umd.min.js');if(!window.LOGO_PDF)try{await cargarScript('logo_pdf.js')}catch(e){}
+    const B=pdfBase('OPORTUNIDADES DE INVERSIÓN EN RD',[['Informe:','Clientes web'],['Fecha:',fLarga(hoy())],['Oportunidades:',String(L.length)]]);const {doc,T,C,L:LL,R}=B;
+    B.seccion('IMPORTANTE',['Generado con IA — no verificado; validar antes de actuar. Información pública de noticias, encontrada automáticamente; confirma cada dato con la fuente antes de contactar.']);
+    B.tit('RESUMEN Y SEGUIMIENTO',B.y);B.y+=2.6;
+    B.tabla([{t:'#',x:LL+6},{t:'EMPRESA',x:40,w:140,b:1},{t:'INVERSIÓN',x:186,w:80},{t:'LUGAR',x:272,w:90},{t:'SECTOR',x:368,w:100},{t:'SEGUIMIENTO',x:R-6,a:'right'}],
+      L.map((x,i)=>[String(i+1),cwNom(x)||'(por identificar)',x.monto||'—',x.lugar||'—',x.sector||'—',CW_ACC[x.acc][1]+' · '+fFecha(addD(hoy(),+x.dias))]));
+    L.forEach((x,i)=>{B.seccion((i+1)+'. '+(cwNom(x)||'EMPRESA POR IDENTIFICAR').toUpperCase(),[x.titulo,(x.fuente||'Noticia')+' · '+fFecha(new Date(x.t).toISOString().slice(0,10))+(x.empleos?' · '+x.empleos+' empleos':''),'Próximo paso: '+CW_ACC[x.acc][2].replace('%s',cwNom(x)||'la empresa')+' ('+fFecha(addD(hoy(),+x.dias))+')','Fuente: '+x.link])});
+    B.pie('Benderrack · Clientes web · Generado con IA — no verificado');
+    const data=L.map(x=>({k:x.k,titulo:x.titulo,link:x.link,fuente:x.fuente,t:x.t,tags:x.tags,empresa:cwNom(x),monto:x.monto,empleos:x.empleos,lugar:x.lugar,sector:x.sector,acc:x.acc,dias:x.dias}));
+    doc.setProperties({title:'Oportunidades de inversión en RD',subject:'Benderrack Clientes web',keywords:'BRCW1:'+btoa(unescape(encodeURIComponent(JSON.stringify(data)))),creator:'Benderrack Vendedores'});
+    const nombre='Oportunidades de inversion RD '+hoy()+'.pdf';
+    window.__cwpdf={clienteId:'',doc,nombre,asunto:'Oportunidades de inversión en RD – '+fFecha(hoy()),cuerpo:'Informe de oportunidades de inversión (Clientes web, no verificado).',msg:'Informe de oportunidades de inversión en RD.'};
+    abrirSheet('cwpdfs','Informe en PDF',`<div class="card"><b>📄 ${esc(nombre)}</b><div class="mut" style="font-size:12px">${L.length} oportunidad(es) con empresa, inversión, lugar, fuente y próximo paso. Este PDF se puede volver a cargar en la app (Clientes web → «Cargar informe PDF» o compartiéndolo a Benderrack).</div></div>
+     <div class="btns"><button class="btn sec" onclick="enviarPdfDoc(window.__cwpdf,'guardar')">💾 Guardar</button><button class="btn sec" onclick="enviarPdfDoc(window.__cwpdf,'compartir')">↗ Compartir</button></div>
+     <button class="btn full" style="margin-top:8px" onclick="pila.pop();cwCargar()">📥 Cargar a la app ahora</button>`)}
+  catch(e){toast('No se pudo preparar el PDF: '+e.message)}}
+/* cargar: prospecto (o el que ya existe) + próximo paso + tarea en la Agenda .P */
+function cwCargar(){const L=cwSel();if(!L.length)return toast('Marca al menos una');const sin=L.filter(x=>!cwNom(x));
+  if(sin.length&&!confirm(sin.length+' sin nombre de empresa: se guardan como «Por identificar» con el titular. ¿Seguir?'))return;
+  const d=cwDb();let np=0,ex=0;const hechos=[];
+  L.forEach(x=>{const nom=cwNom(x)||'Por identificar: '+x.titulo.slice(0,60),f=addD(hoy(),+x.dias),acc=CW_ACC[x.acc],plan=acc[2].replace('%s',cwNom(x)||'la empresa');
+    let p=db.prospectos.find(p=>cwNom(x)&&agpQuitaAc(p.nombre)===agpQuitaAc(nom));
+    const nota='🌐 Clientes web (no verificado — confirmar antes de contactar)\n'+x.titulo+'\n'+(x.fuente||'')+' · '+fFecha(new Date(x.t).toISOString().slice(0,10))+(x.monto?'\nInversión: '+x.monto:'')+(x.empleos?' · '+x.empleos+' empleos':'')+'\n'+x.link;
+    if(p){ex++;p.notas=(p.notas?p.notas+'\n\n':'')+nota}else{np++;p={id:uid(),creado:Date.now(),fecha:hoy(),estado:'por_visitar',visitas:[],fotos:[],origen:'web',nombre:nom,contacto:'',cargo:'',tel:'',correo:'',dir:'',zona:x.lugar||'',tipo:x.sector||'Inversión',rnc:'',notas:nota,interes:'tibio',gps:null};db.prospectos.push(p)}
+    p.prox={fecha:f,hora:'09:00',plan};
+    db.notas.push({id:uid(),creado:Date.now(),fecha:hoy(),titulo:plan,texto:x.titulo+'\n'+x.link,recordar:f,hora:'09:00',clienteId:'',hecha:false,tipo:x.acc==='llamar'?'llamada':x.acc==='visitar'?'cita':'tarea',prio:false,voz:false,revisar:false,prospId:p.id});
+    if(d.it[x.k]){d.it[x.k].prosp=p.id;d.it[x.k].nuevo=false}hechos.push([p,f,acc])});
+  cwSave(d);save();try{programarAvisos()}catch(e){}
+  abrirSheet('cwok','Cargado en la app',`<div class="card"><b>✔ ${L.length} oportunidad(es) cargada(s)</b><div class="mut" style="font-size:12.5px">${np} prospecto(s) nuevo(s)${ex?', '+ex+' ya existían (se les agregó la noticia)':''}. Cada uno tiene su próximo paso y una tarea en tu Agenda .P con aviso.</div></div>
+   ${hechos.map(([p,f,a])=>`<div class="card tap row" data-vp="${p.id}" style="gap:10px"><span style="font-size:20px">${a[0]}</span><div class="grow" style="min-width:0"><b class="ell" style="display:block">${esc(p.nombre)}</b><div class="mut" style="font-size:12px">${a[1]} · ${fFecha(f)} 9:00</div></div>${ico('chev',18)}</div>`).join('')}
+   <div class="btns"><button class="btn sec" onclick="pila.length=0;cerrarTodo();vista='captacion';render()">Ver en Captación</button><button class="btn" onclick="pila.length=0;AGP.f='pend';abrirAgendaP()">📓 Ver Agenda .P</button></div>`,()=>{});
+  document.querySelectorAll('#sbody [data-vp]').forEach(e=>e.onclick=()=>verProspecto(e.dataset.vp));toast('📥 Cargado: '+L.length)}
+/* leer un informe PDF hecho por la app */
+async function cwLeerPdf(buf){const LJ=await lectorPdf();const doc=await LJ.getDocument({data:new Uint8Array(buf),isEvalSupported:false}).promise;const md=await doc.getMetadata();const kw=String((md&&md.info&&md.info.Keywords)||'');
+  const m=kw.match(/BRCW1:([A-Za-z0-9+/=]+)/);if(!m)return null;try{return JSON.parse(decodeURIComponent(escape(atob(m[1]))))}catch(e){return null}}
+async function cwCargarPdfBuf(buf,nombre){let L=null;try{L=await cwLeerPdf(buf)}catch(e){}
+  if(!L||!L.length)return alert('Este PDF no es un informe de «Clientes web» hecho por la app.\nPara otros PDF de prospectos usa Captación → «Prospectos desde PDF».');
+  CWP={L:L.map(x=>Object.assign({sel:true},x)),origen:nombre||'informe'};pila.length=0;cwPrepPintar()}
+function cwElegirPdf(){const i=document.createElement('input');i.type='file';i.accept='application/pdf,.pdf';i.style.display='none';document.body.appendChild(i);
+  i.onchange=async()=>{const f=i.files[0];i.remove();if(!f)return;cwCargarPdfBuf(await f.arrayBuffer(),f.name)};i.click()}
+/* botones en Clientes web */
+const _abrirCW150=abrirClientesWeb;abrirClientesWeb=function(){const r=_abrirCW150.apply(this,arguments);try{const c=document.querySelector('#sbody .card');if(c&&!$('#cwprep')){const d=document.createElement('div');d.className='btns';d.style.marginTop='8px';
+    d.innerHTML='<button class="btn sec" id="cwprep">📋 Preparar PDF y seguimiento</button><button class="btn sec" id="cwcargpdf">📥 Cargar informe PDF</button>';c.appendChild(d);$('#cwprep').onclick=()=>cwPreparar();$('#cwcargpdf').onclick=cwElegirPdf}}catch(e){}return r};
+/* tarjeta: muestra inversión, empleos y lugar */
+const _cwTarj150=cwTarj;cwTarj=function(x){let h=_cwTarj150.apply(this,arguments);try{const D=cwDatos(x),a=[D.monto?'💰 '+esc(D.monto):'',D.empleos?'👷 '+esc(D.empleos)+' empleos':'',D.lugar?'📍 '+esc(D.lugar):''].filter(Boolean).join(' · ');
+  if(a)h=h.replace(/(<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">)/,`<div style="font-size:12.5px;margin-top:4px">${a}</div>$1`)}catch(e){}return h};
+/* compartido desde otra app: reconoce el informe */
+if(typeof RECIB_OPC!=='undefined')RECIB_OPC.splice(1,0,['cw','🌐','#0e7490','Informe de oportunidades (Clientes web)','Cargar a prospectos y a la Agenda .P']);
+const _recibAdiv150=recibAdivinar;recibAdivinar=async function(a){if(esPdfA(a)){try{const f=recibFile(a);if(f){const L=await cwLeerPdf(await f.arrayBuffer());if(L&&L.length)return{tipo:'cw',r:null,sol:null}}}catch(e){}}return _recibAdiv150.apply(this,arguments)};
+const _recibPint150=recibPintar;recibPintar=function(){const i=RECIB_OPC.findIndex(o=>o[0]==='cw');let o=null;if(!(RECIB&&RECIB.sug==='cw')&&i>=0)o=RECIB_OPC.splice(i,1)[0];try{return _recibPint150.apply(this,arguments)}finally{if(o)RECIB_OPC.splice(i,0,o)}};
+const _recibIr150=recibIr;recibIr=async function(d){if(d==='cw'){const a=RECIB.l[0],f=recibFile(a);if(!f)return toast('No se pudo leer el archivo');return cwCargarPdfBuf(await f.arrayBuffer(),a.nombre)}return _recibIr150.apply(this,arguments)};
 
 /* ===== ajustes de la versión web (PWA) ===== */
 if(AND&&AND.web){
