@@ -1,9 +1,9 @@
 {
   "vendedores": {
-    "versionCode": 146,
-    "versionName": "15.4",
+    "versionCode": 147,
+    "versionName": "15.5",
     "apk": "Benderrack_Vendedores.apk",
-    "notas": "• Proyecto desde cero → Ubica los elementos: abajo ahora escoges el larguero por medida según el sistema (selectivo 2400, 2500, 2700, 3300 mm; rack manual 1220, 1425, 1650, 1785, 1960, 2500 mm). Toca una hilera y su larguero; sin hilera escogida cambia todas. Si no cabe, se acorta sola.\n• Puertas, portón, columnas y demás quedan en el botón «🚪 Elementos».\n• Materiales con un renglón por cada largo de larguero."
+    "notas": "• Recrear plano desde el PDF de AutoCAD: ahora cada hilera de racks queda donde estaba dibujada, con sus módulos y su larguero; detecta las dobles y el pasillo. Los materiales salen del plano original para compararlos con la cotización.\n• Mejor lectura de las capas del plano (paredes, fondo y alto de la escala)."
   },
   "clientes": {
     "versionCode": 8,

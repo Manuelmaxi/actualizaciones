@@ -738,7 +738,7 @@ function vAjustes(){
    <button class="btn full sec" onclick="exportCSV('productos')">📄 Exportar detalle de productos</button>
    <button class="btn full sec" onclick="exportCSV('pagos')">📄 Exportar pagos</button>
    <button class="btn full sec" onclick="exportCSV('clientes')">📄 Exportar clientes con balance</button></div>
-  ${AND&&AND.web?`<h3>Versión web</h3><div class="card"><b>Benderrack Vendedores web · v15.4</b><div class="mut" style="margin-top:4px">Se actualiza sola cuando la abres con internet y funciona sin internet. Tus datos se guardan en este navegador: haz copias de seguridad seguido (Ajustes → Copia de seguridad).</div>
+  ${AND&&AND.web?`<h3>Versión web</h3><div class="card"><b>Benderrack Vendedores web · v15.5</b><div class="mut" style="margin-top:4px">Se actualiza sola cuando la abres con internet y funciona sin internet. Tus datos se guardan en este navegador: haz copias de seguridad seguido (Ajustes → Copia de seguridad).</div>
    <div class="btns" style="margin-top:8px"><button class="btn" onclick="__instalarWeb()">📲 Instalar en este equipo</button><a class="btn sec" href="${esc(urlApkClientes().replace('Benderrack_Clientes.apk','Benderrack_Vendedores.apk')||'#')}" download>⬇ App para Android (APK)</a></div></div>
 `:`  <h3>Actualizaciones</h3><div class="card"><div class="row"><div class="grow"><b>Versión instalada:</b> ${AND&&AND.version?esc(AND.version()):'2.x'}<div class="mut">${otaKv('act_ultima')?'Última revisión: '+fHora(otaKv('act_ultima')):'Aún no se ha revisado'}</div></div></div>
    <label>Dirección del archivo de versiones (version.json)</label><input id="otau" value="${esc(otaKv('act_url')||OTA_URL_DEFECTO)}" placeholder="https://servidor.empresa.com/benderrack/version.json">
@@ -777,7 +777,7 @@ function vAjustes(){
   <h3>Copia en archivo</h3><div class="card"><div class="mut">${infoDatos()}</div><div class="mut">Guarda una copia en un archivo (Drive, Descargas, etc.).</div>
    <button class="btn full" onclick="backup()">💾 Guardar copia en archivo</button>
    <button class="btn full red" onclick="restaurar()">♻️ Restaurar desde archivo</button></div>
-  <div class="mut" style="text-align:center;margin-top:16px">${db.clientes.length} clientes · ${db.pedidos.length} pedidos · ${db.visitas.length} visitas · Benderrack Vendedores v15.4${AND&&AND.version?' · instalada '+esc(AND.version()):''}</div>`;
+  <div class="mut" style="text-align:center;margin-top:16px">${db.clientes.length} clientes · ${db.pedidos.length} pedidos · ${db.visitas.length} visitas · Benderrack Vendedores v15.5${AND&&AND.version?' · instalada '+esc(AND.version()):''}</div>`;
 }
 function csv(rows){return '﻿'+rows.map(r=>r.map(v=>{v=v==null?'':String(v);return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')}
 function exportCSV(t){
@@ -10193,7 +10193,7 @@ const _vtPrev146=vtArchivoPrevia;vtArchivoPrevia=function(){const r=_vtPrev146.a
 /* ---- 1. leer el PDF vectorial: textos y líneas en coordenadas de la hoja ---- */
 async function planoPdfVec(buf){const Lb=await lectorPdf(),doc=await Lb.getDocument({data:new Uint8Array(buf),isEvalSupported:false}).promise,pg=await doc.getPage(1),vp=pg.getViewport({scale:1});
   const tc=await pg.getTextContent(),T=tc.items.filter(i=>i.str&&i.str.trim()).map(i=>{const t=i.transform,rot=Math.round(Math.atan2(t[1],t[0])*180/Math.PI);return{s:i.str.replace(/\s+/g,' ').trim(),x:t[4],y:t[5],rot:((rot%360)+360)%360,w:i.width||0,h:Math.hypot(t[2],t[3])||8}});
-  const capN={};try{const cfg=await doc.getOptionalContentConfig();for(const [id,g] of cfg)capN[id]=g.name}catch(e){}
+  const capN={};try{const cfg=await doc.getOptionalContentConfig();const gs=cfg&&cfg.getGroups?cfg.getGroups():null;if(gs){for(const id in gs)if(gs[id]&&gs[id].name)capN[id]=gs[id].name}else for(const [id,g] of cfg)capN[id]=g.name}catch(e){}
   const ops=await pg.getOperatorList(),O=pdfjsLib.OPS,P=[];let ctm=[1,0,0,1,0,0];const st=[],mc=[];const capa=()=>{for(let j=mc.length-1;j>=0;j--)if(mc[j]!=null)return mc[j];return''};
   const mul=(a,b)=>[a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]];
   const ap=(x,y)=>[ctm[0]*x+ctm[2]*y+ctm[4],ctm[1]*x+ctm[3]*y+ctm[5]];
@@ -10274,6 +10274,7 @@ function planoAnalizar(D){const {W,H,T}=D,R={W,H};const TBx=W*0.855,enTB=t=>t.x>
         if(E.length){const o=[E[0][0],E[0][1]];E.splice(0,1);while(E.length){const e=o[o.length-1],k=E.findIndex(s=>s[0][0]===e[0]&&s[0][1]===e[1]);if(k<0)break;o.push(E[k][1]);E.splice(k,1)}
           const q=o.filter((p,i)=>{if(i===0||i===o.length-1)return true;const a=o[i-1],c=o[i+1];return !((a[0]===p[0]&&p[0]===c[0])||(a[1]===p[1]&&p[1]===c[1]))});ch=q}}}
     if(area(pbb(ch))<0.5*area(G))ch=[[G.x0,G.y0],[G.x1,G.y0],[G.x1,G.y1],[G.x0,G.y1],[G.x0,G.y0]];
+    {const sh=c=>{let A=0;for(let i=0;i<c.length;i++){const n=c[(i+1)%c.length];A+=c[i][0]*n[1]-n[0]*c[i][1]}return Math.abs(A)/2},bb=pbb(ch);if(sh(ch)<0.3*area(bb)){/* pared de doble línea: el área es lo que encierra por fuera */ch=[[bb.x0,bb.y0],[bb.x1,bb.y0],[bb.x1,bb.y1],[bb.x0,bb.y1],[bb.x0,bb.y0]];R.paredDoble=true}}
     R.muro=ch;R.muroBB=pbb(ch);R.tramos=C.length;R.piezas=cad.length}
   /* elevación: la escala lateral (fondo) y su altura */
   const fuera=n=>!R.muroBB||n.x<R.muroBB.x0-4||n.x>R.muroBB.x1+4||n.y<R.muroBB.y0-4||n.y>R.muroBB.y1+4,EV=N.filter(n=>fuera(n)&&!PL.includes(n));
@@ -10284,7 +10285,33 @@ function planoAnalizar(D){const {W,H,T}=D,R={W,H};const TBx=W*0.855,enTB=t=>t.x>
   const libres=N.filter(n=>!PL.includes(n)&&(!R.muroBB||!fuera(n))),hz=libres.filter(n=>!n.h0),vt=libres.filter(n=>n.h0);
   R.ancho=hz.length?Math.max(...hz.map(n=>n.v)):null;R.largo=vt.length?Math.max(...vt.map(n=>n.v)):null;
   if(R.muro&&R.mmPt){const b=R.muroBB;R.anchoM=(b.x1-b.x0)*R.mmPt/1000;R.largoM=(b.y1-b.y0)*R.mmPt/1000;R.pts=R.muro.map(p=>[(p[0]-b.x0)*R.mmPt/1000,(b.y1-p[1])*R.mmPt/1000])}
+  /* hileras tal como están dibujadas: cada módulo es la cota del larguero entre sus dos largueros (capa LARGUEROS) */
+  try{if(R.mmPt&&PL.length){const s=R.mmPt,dep=(R.prof||1100)/s,minL=400/s,LG=D.P.filter(P=>/LARGUER/i.test(P.capa||''));const SG=[];
+      (LG.length?LG:D.P).forEach(P=>{for(let i=1;i<P.length;i++){const a=P[i-1],c=P[i],hz=Math.abs(a[1]-c[1])<0.6,vt=Math.abs(a[0]-c[0])<0.6;if(!hz&&!vt)continue;const L=hz?Math.abs(c[0]-a[0]):Math.abs(c[1]-a[1]);if(L<minL)continue;
+        SG.push(hz?{h:true,k:(a[1]+c[1])/2,s0:Math.min(a[0],c[0]),s1:Math.max(a[0],c[0])}:{h:false,k:(a[0]+c[0])/2,s0:Math.min(a[1],c[1]),s1:Math.max(a[1],c[1])})}});
+      const MOD=[];PL.forEach(n=>{const vert=!!n.h0,ca=vert?n.y+n.w/2:n.x+n.w/2,cd=vert?n.x:n.y+2;
+        const C=SG.filter(g=>g.h===!vert&&g.s0<=ca+1&&g.s1>=ca-1&&Math.abs(g.k-cd)<dep*1.6);if(C.length<2)return;
+        const ks=[];C.map(g=>g.k).sort((a,b)=>a-b).forEach(k=>{if(!ks.length||k-ks[ks.length-1]>2.5)ks.push(k)});let best=null;
+        for(let i=0;i<ks.length;i++)for(let j=i+1;j<ks.length;j++){const d=ks[j]-ks[i];if(ks[i]>cd+1||ks[j]<cd-1)continue;if(Math.abs(d-dep)>dep*0.35)continue;const sc=Math.abs(d-dep);if(!best||sc<best.sc)best={d0:ks[i],d1:ks[j],sc}}
+        if(!best)return;const E=C.filter(g=>Math.abs(g.k-best.d0)<3||Math.abs(g.k-best.d1)<3);MOD.push({vert,d0:best.d0,d1:best.d1,a0:Math.min(...E.map(g=>g.s0)),a1:Math.max(...E.map(g=>g.s1)),v:n.v})});
+      /* módulos seguidos en la misma línea = una hilera (se parte donde cambia el larguero) */
+      const H=[],gapMax=450/s;MOD.sort((a,b)=>(a.vert-b.vert)||(a.d0-b.d0)||(a.a0-b.a0)).forEach(m=>{const h=H.find(h=>h.vert===m.vert&&Math.abs(h.d0-m.d0)<3&&Math.abs(h.d1-m.d1)<3&&m.a0-h.a1<gapMax&&m.a0>h.a0-1&&!h.mods.some(z=>Math.abs(z.a0-m.a0)<2));
+        if(h){h.a1=Math.max(h.a1,m.a1);h.mods.push(m)}else H.push({vert:m.vert,d0:m.d0,d1:m.d1,a0:m.a0,a1:m.a1,mods:[m]})});
+      const out=[];H.forEach(h=>{h.mods.sort((a,b)=>a.a0-b.a0);let cur=null;h.mods.forEach(m=>{if(cur&&cur.v===m.v&&m.a0-cur.a1<gapMax)Object.assign(cur,{a1:m.a1,n:cur.n+1});else{cur={vert:h.vert,d0:h.d0,d1:h.d1,a0:m.a0,a1:m.a1,n:1,v:m.v};out.push(cur)}})});
+      R.hilPt=out;R.hilN=H.length;R.hilMods=out.reduce((a,h)=>a+h.n,0);
+      /* dobles (espalda con espalda) y pasillo */
+      let dob=0,pas=[];H.forEach((a,i)=>H.forEach((c,j)=>{if(j<=i||a.vert!==c.vert)return;const ov=Math.min(a.a1,c.a1)-Math.max(a.a0,c.a0);if(ov<5)return;const g=Math.max(a.d0,c.d0)-Math.min(a.d1,c.d1);if(g<0)return;if(g*s<450)dob++;else if(g*s<6000)pas.push(g*s)}));
+      R.hilDob=dob;if(pas.length)R.pasillo=Math.min(...pas)}}catch(e){console.log('hileras',e)}
   return R}
+/* el plano en la app sin girarlo (las hileras quedan donde estaban) */
+function plrCalco(pts){let P=(pts||[]).map(p=>[+p[0],+p[1]]);if(P.length>=4&&Math.hypot(P[0][0]-P[P.length-1][0],P[0][1]-P[P.length-1][1])<0.15)P.pop();P=P.filter((p,i)=>!i||Math.hypot(p[0]-P[i-1][0],p[1]-P[i-1][1])>=0.05);if(P.length<3)return pdcDesdeAR(pts);
+  const c=pdcARCuadro(P);kvSet('pdc_cuadro',String(c));pdcPlanoLimpio();if(!PDT)return;PDT.cuadro=c;PDT.esc=c/PDC_CUAD;PDT.ar=true;
+  const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),px=PDC_CUAD/c,ox=(1400-(Math.max(...xs)-Math.min(...xs))*px)/2-Math.min(...xs)*px,oy=(1000-(Math.max(...ys)-Math.min(...ys))*px)/2-Math.min(...ys)*px;
+  const Q=P.map(p=>[Math.round((ox+p[0]*px)*10)/10,Math.round((oy+p[1]*px)*10)/10]);pdcCalcoCerrar(Q);PDT.T=[{P:Q,c:true},{P:[],c:false}];pdcCalcoPintar()}
+/* hileras del plano en metros del proyecto (arriba-izquierda del área = 0,0) */
+function plrFilas(R,pts){if(!R.hilPt||!R.hilPt.length||!R.muroBB||!R.mmPt||!pts||!pts.length)return null;const b=R.muroBB,s=R.mmPt/1000,mx=Math.min(...pts.map(p=>p[0])),my=Math.min(...pts.map(p=>p[1])),p=(R.prof||1100)/1000,r2=v=>Math.round(v*100)/100;
+  return R.hilPt.map(h=>{const v=h.v/1000;if(h.vert){const xc=((h.d0+h.d1)/2-b.x0)*s-mx;return{x:r2(Math.max(0,xc-p/2)),y:r2(Math.max(0,(b.y1-h.a1)*s-my-PDC_FW)),n:h.n,vert:true,viga:v}}
+    const yc=(b.y1-(h.d0+h.d1)/2)*s-my;return{x:r2(Math.max(0,(h.a0-b.x0)*s-mx-PDC_FW)),y:r2(Math.max(0,yc-p/2)),n:h.n,vert:false,viga:v}})}
 /* ---- 3. DXF (texto): líneas, polilíneas y textos en milímetros, por capas ---- */
 function planoDxf(txt){const L=String(txt).split(/\r?\n/);const pares=[];for(let i=0;i+1<L.length;i+=2)pares.push([L[i].trim(),L[i+1].replace(/\s+$/,'')]);
   let i=pares.findIndex(p=>p[0]==='2'&&p[1]==='ENTITIES');if(i<0)return null;const P=[],T=[],capas={};let ins=4;
@@ -10324,6 +10351,7 @@ function planoRecrearPrevia(){const {a,R}=PLR,c=R.cliente?clienteDePdf({empresa:
      <div>📏 Escala: ${R.mmPt?'<b>1 cm de la hoja = '+pdcF(R.mmPt*72/2.54/1000)+' m</b> ('+R.escVotos+' cotas coinciden)':'<b style="color:var(--bad)">no encontrada</b>'}</div>
      <div>🧱 Paredes: ${R.pts?'<b>'+(R.pts.length-1)+' tramos</b> · área '+area:'<span style="color:var(--bad)">no las encontré</span> · medidas '+area}</div>
      <div>🗄 Módulos en el plano: <b>${R.modCont||0}</b>${R.mod?' (el título dice '+R.mod+')':''} · largueros ${R.vigas&&R.vigas.length?R.vigas.map(x=>x.c+' × '+m(x.v)).join(', '):'—'}</div>
+     <div>📍 Hileras en su lugar: ${R.hilN?'<b>'+R.hilN+'</b>'+(R.hilDob?' ('+R.hilDob+' pareja(s) dobles)':'')+' · '+R.hilMods+' módulos'+(R.pasillo?' · pasillo '+m(R.pasillo):''):'<span class="mut">no las ubiqué: la app las acomoda sola</span>'}</div>
      <div>🪜 Marco: alto <b>${m(R.alto)}</b> · fondo <b>${m(R.prof)}</b> · niveles <b>${R.niv||'—'}</b>${R.suelo?' + suelo':''}${R.techo?' · altura disponible '+m(R.techo):''}</div></div>
    <button class="btn full" id="plrok">✏️ Abrir en Plano en limpio</button>
    <div class="mut" style="font-size:11.5px;margin:6px 4px">Se crea el proyecto con este cliente y estas medidas de rack; el archivo original queda guardado con el plano. Las cotas que no son de paredes ni de racks no se pasan.</div>`,planoRecrearPrevia);
@@ -10335,7 +10363,8 @@ function planoRecrearAbrir(){const {a,R}=PLR;let cid='';const c=R.cliente?client
   window.__plrPend={sis,clienteId:cid,cliente:c?c.nombre:R.cliente||'',nombre:'Plano '+(R.cliente||a.nombre.replace(/\.[^.]+$/,''))+(R.cot?' · cot. '+R.cot:''),notas:[R.titulo,R.cad?'Plano '+R.cad:'',R.diseno?'Diseñó '+R.diseno:'',R.cot?'Cotización '+R.cot:''].filter(Boolean).join(' · '),archivo:a};
   save();pila.length=0;cerrarTodo();
   let pts=R.pts;if(!pts||pts.length<4){const w=R.anchoM||(R.ancho||10000)/1000,h=R.largoM||(R.largo||8000)/1000;pts=[[0,0],[w,0],[w,h],[0,h],[0,0]];toast('No vi las paredes: va un rectángulo de '+pdcF(w)+' × '+pdcF(h)+' m, ajústalo')}
-  pdcDesdeAR(pts);if(typeof PDT!=='undefined'&&PDT){PDT.nombre=window.__plrPend.nombre;PDT.ar=false;try{pdcCalcoPintar()}catch(e){}}
+  window.__plrPend.filas=R.pts?plrFilas(R,pts):null;if(R.hilDob)window.__plrPend.sis.doble=true;if(R.pasillo>=600)window.__plrPend.sis.pas=Math.round(R.pasillo/10)/100;
+  plrCalco(pts);if(typeof PDT!=='undefined'&&PDT){PDT.nombre=window.__plrPend.nombre;PDT.ar=false;try{pdcCalcoPintar()}catch(e){}}
   toast('📐 Plano recreado: revisa las paredes y toca «✔ Listo»')}
 /* el proyecto que sale de «✔ Listo» recibe el cliente, el sistema y el archivo */
 const _pdcNuevo147=pdcNuevo;pdcNuevo=function(pre){const X=window.__plrPend;if(X){window.__plrPend=null;pre=Object.assign({},pre||{});pre.sis=Object.assign({},PDC_SIS_DEF,pre.sis||{},X.sis);pre.clienteId=X.clienteId;pre.cliente=X.cliente;pre.nombre=X.nombre;pre.notas=X.notas;
@@ -10343,6 +10372,8 @@ const _pdcNuevo147=pdcNuevo;pdcNuevo=function(pre){const X=window.__plrPend;if(X
   return _pdcNuevo147.apply(this,arguments)};
 /* «✔ Listo» del calco crea el proyecto directo: se le pasan cliente, sistema y archivo */
 const _pdcCL147=pdcCalcoListo;pdcCalcoListo=function(){const X=window.__plrPend,n0=pdcs().length,r=_pdcCL147.apply(this,arguments);
+  try{if(X&&X.filas&&X.filas.length&&pdcs().length>n0){const y=pdcs()[pdcs().length-1],base=X.sis.viga||PDC_SIS_DEF.viga;y.manual=true;y.filasM=X.filas.map(f=>{const o={x:f.x,y:f.y,n:f.n,vert:f.vert};if(Math.abs(f.viga-base)>0.001)o.viga=f.viga;return o});
+    /* si por el grueso de la pared se sale un poquito, se mete */const G=pdcPoligono(y),Sy=Object.assign({},PDC_SIS_DEF,y.sis||{},X.sis||{}),pf=pdcN(Sy.prof)||1.07;if(G)y.filasM.forEach(f=>{const lg=f.n*((pdcN(f.viga)||pdcN(Sy.viga)||2.7)+PDC_FW)+PDC_FW,w=f.vert?pf:lg,h=f.vert?lg:pf;if(f.x+w>G.ancho&&f.x+w-G.ancho<0.5)f.x=Math.round(Math.max(0,G.ancho-w-0.01)*100)/100;if(f.y+h>G.largo&&f.y+h-G.largo<0.5)f.y=Math.round(Math.max(0,G.largo-h-0.01)*100)/100});save()}}catch(e){console.log('plr filas',e)}
   if(X&&pdcs().length>n0){window.__plrPend=null;const x=pdcs()[pdcs().length-1];x.sis=Object.assign({},PDC_SIS_DEF,x.sis||{},X.sis);x.clienteId=X.clienteId;x.cliente=X.cliente;x.nombre=X.nombre;x.notas=X.notas;x.archivo=X.archivo&&X.archivo.nombre||x.archivo;
     try{if(X.archivo&&X.archivo.buf&&AND&&AND.guardarDocB64){const u=new Uint8Array(X.archivo.buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));const fid=AND.guardarDocB64(btoa(s));if(fid)x.archivoOrig={fid,nombre:X.archivo.nombre}}}catch(e){}
     save();try{if(pila.length&&pila[pila.length-1].key&&/pdc/.test(pila[pila.length-1].key))cerrarSheet()}catch(e){}pdcEditar(x.id)}return r};
