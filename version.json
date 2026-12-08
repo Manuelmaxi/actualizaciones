@@ -1,9 +1,9 @@
 {
   "vendedores": {
-    "versionCode": 147,
-    "versionName": "15.5",
+    "versionCode": 149,
+    "versionName": "15.7",
     "apk": "Benderrack_Vendedores.apk",
-    "notas": "• Recrear plano desde el PDF de AutoCAD: ahora cada hilera de racks queda donde estaba dibujada, con sus módulos y su larguero; detecta las dobles y el pasillo. Los materiales salen del plano original para compararlos con la cotización.\n• Mejor lectura de las capas del plano (paredes, fondo y alto de la escala)."
+    "notas": "Planos: del levantamiento al plano, ajustar al espacio, plano con formato Bender, comparar con la cotización y planos por cliente con versiones."
   },
   "clientes": {
     "versionCode": 8,

@@ -738,7 +738,7 @@ function vAjustes(){
    <button class="btn full sec" onclick="exportCSV('productos')">📄 Exportar detalle de productos</button>
    <button class="btn full sec" onclick="exportCSV('pagos')">📄 Exportar pagos</button>
    <button class="btn full sec" onclick="exportCSV('clientes')">📄 Exportar clientes con balance</button></div>
-  ${AND&&AND.web?`<h3>Versión web</h3><div class="card"><b>Benderrack Vendedores web · v15.5</b><div class="mut" style="margin-top:4px">Se actualiza sola cuando la abres con internet y funciona sin internet. Tus datos se guardan en este navegador: haz copias de seguridad seguido (Ajustes → Copia de seguridad).</div>
+  ${AND&&AND.web?`<h3>Versión web</h3><div class="card"><b>Benderrack Vendedores web · v15.7</b><div class="mut" style="margin-top:4px">Se actualiza sola cuando la abres con internet y funciona sin internet. Tus datos se guardan en este navegador: haz copias de seguridad seguido (Ajustes → Copia de seguridad).</div>
    <div class="btns" style="margin-top:8px"><button class="btn" onclick="__instalarWeb()">📲 Instalar en este equipo</button><a class="btn sec" href="${esc(urlApkClientes().replace('Benderrack_Clientes.apk','Benderrack_Vendedores.apk')||'#')}" download>⬇ App para Android (APK)</a></div></div>
 `:`  <h3>Actualizaciones</h3><div class="card"><div class="row"><div class="grow"><b>Versión instalada:</b> ${AND&&AND.version?esc(AND.version()):'2.x'}<div class="mut">${otaKv('act_ultima')?'Última revisión: '+fHora(otaKv('act_ultima')):'Aún no se ha revisado'}</div></div></div>
    <label>Dirección del archivo de versiones (version.json)</label><input id="otau" value="${esc(otaKv('act_url')||OTA_URL_DEFECTO)}" placeholder="https://servidor.empresa.com/benderrack/version.json">
@@ -777,7 +777,7 @@ function vAjustes(){
   <h3>Copia en archivo</h3><div class="card"><div class="mut">${infoDatos()}</div><div class="mut">Guarda una copia en un archivo (Drive, Descargas, etc.).</div>
    <button class="btn full" onclick="backup()">💾 Guardar copia en archivo</button>
    <button class="btn full red" onclick="restaurar()">♻️ Restaurar desde archivo</button></div>
-  <div class="mut" style="text-align:center;margin-top:16px">${db.clientes.length} clientes · ${db.pedidos.length} pedidos · ${db.visitas.length} visitas · Benderrack Vendedores v15.5${AND&&AND.version?' · instalada '+esc(AND.version()):''}</div>`;
+  <div class="mut" style="text-align:center;margin-top:16px">${db.clientes.length} clientes · ${db.pedidos.length} pedidos · ${db.visitas.length} visitas · Benderrack Vendedores v15.7${AND&&AND.version?' · instalada '+esc(AND.version()):''}</div>`;
 }
 function csv(rows){return '﻿'+rows.map(r=>r.map(v=>{v=v==null?'':String(v);return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')}
 function exportCSV(t){
@@ -10215,8 +10215,10 @@ function planoAnalizar(D){const {W,H,T}=D,R={W,H};const TBx=W*0.855,enTB=t=>t.x>
   if(lc&&ld)R.cliente=TB.filter(t=>t.y<lc.y-2&&t.y>ld.y+2&&!/^(CLIENTE)$/i.test(t.s)).sort((a,b)=>b.y-a.y).map(t=>t.s).join(' ').trim();
   const nombreBajo=l=>{if(!l)return'';const c=TB.filter(t=>t.y<l.y-2&&t.y>l.y-12&&!/^-+$|^CEL|^X+/i.test(t.s)).sort((a,b)=>b.y-a.y)[0];return c?c.s:''};
   R.diseno=nombreBajo(ld);R.vendedor=nombreBajo(lv);R.cad=der(lab(/^CAD\.?$/i));R.cot=der(lab(/^COTIZACI[OÓ]N\s*NO\.?$/i));
-  const ls=TB.find(t=>/\b(RACK\s+\w+|ENTREPISO|MEZZANINE|CANTILEVER|DRIVE|PUSH|DIN[AÁ]MICO|SHUTTLE|ESTANTER\w*)/i.test(t.s)&&!/BENDER/i.test(t.s));R.sistema=ls?ls.s:'';
-  const tt=T.find(t=>/\d+\s*M[OÓ]DULOS?\s+DE\s+\d+\s+NIVEL/i.test(t.s));if(tt){const m=tt.s.match(/(\d+)\s*M[OÓ]DULOS?\s+DE\s+(\d+)\s+NIVEL/i);R.mod=+m[1];R.niv=+m[2];R.suelo=/SUELO|PISO/i.test(tt.s);R.titulo=tt.s}
+  const ls=TB.find(t=>/\b(RACK\s+\w+|ENTREPISO|MEZZANINE|CANTILEVER|DRIVE|PUSH|DIN[AÁ]MICO|SHUTTLE|ESTANTER\w*)/i.test(t.s)&&!/BENDER/i.test(t.s));R.sistema=ls?ls.s:'';if(ls){const J=TB.filter(t=>Math.abs((t.x+t.w/2)-(ls.x+ls.w/2))<45&&Math.abs(t.y-ls.y)<32&&/SISTEMA|SELECTIV|CANTILEVER|RACK|MANUAL|DRIVE|PUSH|ENTREPISO|MEZZ|DIN[AÁ]MIC|SHUTTLE|ESTANTER|^\+$|\+$/i.test(t.s)).sort((a,b)=>b.y-a.y);if(J.length>1)R.sistema=J.map(t=>t.s).join(' ').replace(/\s+/g,' ').trim()}
+  const TTL=T.filter(t=>!enTB(t)&&/\d+\s*M[OÓ]DULOS?/i.test(t.s)).map(t=>{const L=T.filter(o=>o!==t&&!enTB(o)&&Math.abs(o.y-t.y)<2.5&&o.x>t.x&&o.x<t.x+t.w+160).sort((a,b)=>a.x-b.x),txt=[t.s].concat(L.map(o=>o.s)).join(' ').replace(/\s+/g,' ').trim(),m=txt.match(/(\d+)\s*M[OÓ]DULOS?.*?\(?(\d+)\)?\s*NIVEL/i);return m?{s:txt,x:t.x,y:t.y,mod:+m[1],niv:+m[2],suelo:/SUELO|PISO/i.test(txt),base:/BASE/i.test(txt)}:null}).filter(Boolean).sort((a,b)=>a.x-b.x);
+  R.sistemas=TTL;
+  const tt=T.find(t=>/\d+\s*M[OÓ]DULOS?\s+DE\s+\d+\s+NIVEL/i.test(t.s));if(!tt&&TTL.length){const t0=TTL[0];R.mod=t0.mod;R.niv=t0.niv;R.suelo=t0.suelo;R.titulo=t0.s}if(tt){const m=tt.s.match(/(\d+)\s*M[OÓ]DULOS?\s+DE\s+(\d+)\s+NIVEL/i);R.mod=+m[1];R.niv=+m[2];R.suelo=/SUELO|PISO/i.test(tt.s);R.titulo=tt.s}
   /* números (cotas) */
   const N=T.filter(t=>!enTB(t)&&/^\d{2,5}$/.test(t.s)).map(t=>Object.assign({},t,{v:+t.s,h0:t.rot===90||t.rot===270}));
   /* escala: cada cota junto a su línea de cota (paralela, al lado del texto) */
@@ -10278,9 +10280,11 @@ function planoAnalizar(D){const {W,H,T}=D,R={W,H};const TBx=W*0.855,enTB=t=>t.x>
     R.muro=ch;R.muroBB=pbb(ch);R.tramos=C.length;R.piezas=cad.length}
   /* elevación: la escala lateral (fondo) y su altura */
   const fuera=n=>!R.muroBB||n.x<R.muroBB.x0-4||n.x>R.muroBB.x1+4||n.y<R.muroBB.y0-4||n.y>R.muroBB.y1+4,EV=N.filter(n=>fuera(n)&&!PL.includes(n));
-  const prof=EV.filter(n=>!n.h0&&n.v>=400&&n.v<=1500&&n.v!==R.viga).sort((a,b)=>a.y-b.y)[0];
-  if(prof){R.prof=prof.v;const V=EV.filter(n=>n.h0&&n.v>=1500&&n.v<=15000).sort((a,b)=>Math.abs(a.x-prof.x)-Math.abs(b.x-prof.x));if(V[0])R.alto=V[0].v;const techo=EV.filter(n=>n.h0&&n.v>(R.alto||0)).sort((a,b)=>b.v-a.v)[0];if(techo)R.techo=techo.v}
-  else{const V=EV.filter(n=>n.h0&&n.v>=1500&&n.v<=15000).sort((a,b)=>a.v-b.v);if(V[0])R.alto=V[0].v}
+  /* con varios detalles (un sistema cada uno) se mira solo el del sistema de las hileras */
+  let EVr=EV;if(TTL.length>1){const im=Math.max(0,TTL.findIndex(t=>t.mod===R.modCont)),lo=im>0?(TTL[im-1].x+TTL[im].x)/2:-1e9,hi=im<TTL.length-1?(TTL[im].x+TTL[im+1].x)/2:1e9;EVr=EV.filter(n=>n.x>=lo&&n.x<hi);const t0=TTL[im];R.mod=t0.mod;R.niv=t0.niv;R.suelo=t0.suelo;R.titulo=t0.s;R.tituloIdx=im}
+  const prof=EVr.filter(n=>!n.h0&&n.v>=400&&n.v<=1500&&!(R.vigas||[]).some(z=>z.v===n.v)).sort((a,b)=>a.y-b.y)[0];
+  if(prof){R.prof=prof.v;const V0=EVr.filter(n=>n.h0&&n.v>=1500&&n.v<=15000),cer=EV.filter(n=>n.h0&&n.v>=1500&&n.v<=15000&&Math.abs(n.x-prof.x)<45).sort((a,b)=>b.v-a.v),V=cer.length?cer:V0.sort((a,b)=>Math.abs(a.x-prof.x)-Math.abs(b.x-prof.x));if(V[0])R.alto=V[0].v;const techo=EVr.filter(n=>n.h0&&n.v>(R.alto||0)&&n.v<=15000).sort((a,b)=>b.v-a.v)[0];if(techo)R.techo=techo.v}
+  else{const V=EVr.filter(n=>n.h0&&n.v>=1500&&n.v<=15000).sort((a,b)=>a.v-b.v);if(V[0])R.alto=V[0].v}
   /* medidas del área (por si no se ven las paredes) */
   const libres=N.filter(n=>!PL.includes(n)&&(!R.muroBB||!fuera(n))),hz=libres.filter(n=>!n.h0),vt=libres.filter(n=>n.h0);
   R.ancho=hz.length?Math.max(...hz.map(n=>n.v)):null;R.largo=vt.length?Math.max(...vt.map(n=>n.v)):null;
@@ -10302,6 +10306,20 @@ function planoAnalizar(D){const {W,H,T}=D,R={W,H};const TBx=W*0.855,enTB=t=>t.x>
       /* dobles (espalda con espalda) y pasillo */
       let dob=0,pas=[];H.forEach((a,i)=>H.forEach((c,j)=>{if(j<=i||a.vert!==c.vert)return;const ov=Math.min(a.a1,c.a1)-Math.max(a.a0,c.a0);if(ov<5)return;const g=Math.max(a.d0,c.d0)-Math.min(a.d1,c.d1);if(g<0)return;if(g*s<450)dob++;else if(g*s<6000)pas.push(g*s)}));
       R.hilDob=dob;if(pas.length)R.pasillo=Math.min(...pas)}}catch(e){console.log('hileras',e)}
+  /* cantilever: columnas (cuadritos) en fila con el mismo paso y brazos a uno o dos lados */
+  try{if(R.mmPt&&R.muroBB){const s=R.mmPt,mb=R.muroBB,cen=[];D.P.forEach(P=>{if(P.length<4||/LARGUER|ESCALA|TITUL|TARJETA/i.test(P.capa||''))return;const a=P[0],z=P[P.length-1];if(Math.hypot(a[0]-z[0],a[1]-z[1])>0.6)return;const b=pbb(P),w=b.x1-b.x0,h=b.y1-b.y0;
+        if(w<0.5||h<0.5||w>5||h>5)return;const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2;if(cx<mb.x0+3||cx>mb.x1-3||cy<mb.y0+3||cy>mb.y1-3)return;if(!cen.some(c=>Math.abs(c[0]-cx)<0.8&&Math.abs(c[1]-cy)<0.8))cen.push([cx,cy])});
+      const filas=[];[0,1].forEach(ax=>{const usados=new Set();cen.slice().sort((a,b)=>a[1-ax]-b[1-ax]).forEach(c=>{if(usados.has(c))return;const L=cen.filter(o=>!usados.has(o)&&Math.abs(o[1-ax]-c[1-ax])<1.5).sort((a,b)=>a[ax]-b[ax]);if(L.length<4)return;
+        const d=[];for(let i=1;i<L.length;i++)d.push(L[i][ax]-L[i-1][ax]);const md=d.slice().sort((a,b)=>a-b)[Math.floor(d.length/2)];if(md*s<700||md*s>2600)return;let run=[L[0]];const runs=[];
+        for(let i=1;i<L.length;i++){if(Math.abs(L[i][ax]-L[i-1][ax]-md)<md*0.18)run.push(L[i]);else{if(run.length>=4)runs.push(run);run=[L[i]]}}if(run.length>=4)runs.push(run);
+        runs.forEach(rn=>{rn.forEach(o=>usados.add(o));const k=rn.reduce((a,o)=>a+o[1-ax],0)/rn.length;
+          /* brazos: líneas perpendiculares que salen de las columnas */let up=[],dn=[];rn.forEach(o=>{let mx=0,mn=0;D.P.forEach(P=>{for(let i=1;i<P.length;i++){const p=P[i-1],q=P[i];const lim=3200/s;if(ax===0){if(Math.abs(p[0]-q[0])>0.6||Math.abs(p[0]-o[0])>2.5||Math.abs(p[1]-q[1])>lim||Math.min(Math.abs(p[1]-k),Math.abs(q[1]-k))>4)continue;mx=Math.max(mx,p[1]-k,q[1]-k);mn=Math.min(mn,p[1]-k,q[1]-k)}else{if(Math.abs(p[1]-q[1])>0.6||Math.abs(p[1]-o[1])>2.5||Math.abs(p[0]-q[0])>lim||Math.min(Math.abs(p[0]-k),Math.abs(q[0]-k))>4)continue;mx=Math.max(mx,p[0]-k,q[0]-k);mn=Math.min(mn,p[0]-k,q[0]-k)}}});up.push(mx);dn.push(-mn)});
+          const med=A=>A.slice().sort((a,b)=>a-b)[Math.floor(A.length/2)],u=med(up)*s,dd=med(dn)*s;if(Math.max(u,dd)<400)return;
+          filas.push({vert:ax===1,k,a0:rn[0][ax],a1:rn[rn.length-1][ax],cols:rn.length,paso:Math.round(md*s/50)*50,brazoA:u>=400?Math.round((u-100)/50)*50:0,brazoB:dd>=400?Math.round((dd-100)/50)*50:0})})})});
+      if(filas.length){R.cantPt=filas;R.cantMods=filas.reduce((a,f)=>a+f.cols-1,0);const tc=TTL.find((t,i)=>i!==R.tituloIdx&&t.mod===R.cantMods)||TTL.find((t,i)=>i!==R.tituloIdx&&/BASE/i.test(t.s))||null;
+        R.cant={mod:R.cantMods,niv:tc?tc.niv:null,base:tc?tc.base:false,titulo:tc?tc.s:'',paso:filas[0].paso,brazo:Math.max(...filas.map(f=>Math.max(f.brazoA,f.brazoB))),dobles:filas.filter(f=>f.brazoA&&f.brazoB).length,filas:filas.length};
+        if(tc){const ix=TTL.indexOf(tc),lo=ix>0?(TTL[ix-1].x+TTL[ix].x)/2:-1e9,hi=ix<TTL.length-1?(TTL[ix].x+TTL[ix+1].x)/2:1e9;const fu=n=>!R.muroBB||n.x<R.muroBB.x0-4||n.x>R.muroBB.x1+4||n.y<R.muroBB.y0-4||n.y>R.muroBB.y1+4;
+          const V=N.filter(n=>fu(n)&&n.h0&&n.x>=lo&&n.x<hi&&n.v>=1500&&n.v<=15000).sort((a,b)=>a.v-b.v);if(V[0])R.cant.alto=V[0].v}}}}catch(e){console.log('cantilever',e)}
   return R}
 /* el plano en la app sin girarlo (las hileras quedan donde estaban) */
 function plrCalco(pts){let P=(pts||[]).map(p=>[+p[0],+p[1]]);if(P.length>=4&&Math.hypot(P[0][0]-P[P.length-1][0],P[0][1]-P[P.length-1][1])<0.15)P.pop();P=P.filter((p,i)=>!i||Math.hypot(p[0]-P[i-1][0],p[1]-P[i-1][1])>=0.05);if(P.length<3)return pdcDesdeAR(pts);
@@ -10312,6 +10330,23 @@ function plrCalco(pts){let P=(pts||[]).map(p=>[+p[0],+p[1]]);if(P.length>=4&&Mat
 function plrFilas(R,pts){if(!R.hilPt||!R.hilPt.length||!R.muroBB||!R.mmPt||!pts||!pts.length)return null;const b=R.muroBB,s=R.mmPt/1000,mx=Math.min(...pts.map(p=>p[0])),my=Math.min(...pts.map(p=>p[1])),p=(R.prof||1100)/1000,r2=v=>Math.round(v*100)/100;
   return R.hilPt.map(h=>{const v=h.v/1000;if(h.vert){const xc=((h.d0+h.d1)/2-b.x0)*s-mx;return{x:r2(Math.max(0,xc-p/2)),y:r2(Math.max(0,(b.y1-h.a1)*s-my-PDC_FW)),n:h.n,vert:true,viga:v}}
     const yc=(b.y1-(h.d0+h.d1)/2)*s-my;return{x:r2(Math.max(0,(h.a0-b.x0)*s-mx-PDC_FW)),y:r2(Math.max(0,yc-p/2)),n:h.n,vert:false,viga:v}})}
+/* cantilever en metros del proyecto: una hilera por cada lado con brazos */
+function plrCant(R,pts){if(!R.cantPt||!R.muroBB||!R.mmPt)return null;const b=R.muroBB,s=R.mmPt/1000,mx=Math.min(...pts.map(p=>p[0])),my=Math.min(...pts.map(p=>p[1])),r2=v=>Math.round(v*100)/100,out=[];
+  R.cantPt.forEach(f=>{const n=f.cols-1,vg=r2(f.paso/1000-PDC_FW),pr=Math.max(f.brazoA,f.brazoB)/1000;
+    if(!f.vert){const x=r2(Math.max(0,(f.a0-b.x0)*s-mx-PDC_FW/2)),kc=(b.y1-f.k)*s-my;if(f.brazoA)out.push({x,y:r2(Math.max(0,kc-pr)),n,vert:false,viga:vg});if(f.brazoB)out.push({x,y:r2(Math.max(0,kc)),n,vert:false,viga:vg})}
+    else{const y=r2(Math.max(0,(b.y1-f.a1)*s-my-PDC_FW/2)),kc=(f.k-b.x0)*s-mx;if(f.brazoB)out.push({x:r2(Math.max(0,kc-pr)),y,n,vert:true,viga:vg});if(f.brazoA)out.push({x:r2(Math.max(0,kc)),y,n,vert:true,viga:vg})}});return out}
+/* segundo proyecto con el cantilever (mismas paredes); cada proyecto marca la zona del otro sistema */
+function plrCrearCant(id,C){const y=pdcG(id);if(!y||!C||!C.filas)return;const I=C.info||{},pr=(I.brazo||1200)/1000,vg=C.filas[0].viga;
+  const z=JSON.parse(JSON.stringify(y));z.id=uid();z.creado=Date.now();z.editado=Date.now();z.nombre=String(y.nombre||'Proyecto').replace(/\s*·\s*Selectivo$/,'')+' · Cantilever';z.manual=true;
+  z.sis=Object.assign({},PDC_SIS_DEF,{tipo:'Rack cantilever',viga:vg,prof:pr,alto:I.alto?I.alto/1000:(y.sis||{}).alto,niv:I.niv||3,piso:!!I.base,doble:false,pas:(y.sis||{}).pas||PDC_SIS_DEF.pas});
+  z.filasM=C.filas.map(f=>({x:f.x,y:f.y,n:f.n,vert:f.vert}));z.notas=[y.notas,I.titulo].filter(Boolean).join(' · ');
+  const zona=(F,t)=>F.map(f=>({tipo:'zona',t,x:String(f.x),y:String(f.y),w:String(Math.round(f.w*100)/100),h:String(Math.round(f.h*100)/100)}));
+  try{const Az=pdcAcomodar(z),Ay=pdcAcomodar(y);y.obst=(y.obst||[]).concat(zona(Az.filas,'Cantilever'));z.obst=(z.obst||[]).filter(o=>o.t!=='Cantilever').concat(zona(Ay.filas,'Rack selectivo'))}catch(e){}
+  if(!/·\s*Selectivo$/.test(y.nombre||''))y.nombre=(y.nombre||'Proyecto')+' · Selectivo';pdcs().push(z);save();toast('📐 También se creó el proyecto del cantilever ('+I.mod+' módulos): está en Proyectos desde cero');try{if(PDC_CUR===id)pdcEditar(id)}catch(e){}}
+/* cantilever de dos caras = dos hileras espalda con espalda que comparten columnas y arriostres */
+const _pdcMatCant=pdcMateriales;pdcMateriales=function(x,A){const M=_pdcMatCant.apply(this,arguments);try{if(!A||A.tot.tipo!=='cantilever')return M;const F=A.filas,R2=pdcReglas();let col=0,arr=0;const us=new Set();
+    F.forEach((a,i)=>F.forEach((b,j)=>{if(j<=i||us.has(i)||us.has(j)||a.vert!==b.vert||a.n!==b.n)return;const al=a.vert?Math.abs(a.y-b.y):Math.abs(a.x-b.x),g=a.vert?Math.abs(b.x-(a.x+a.w)):Math.abs(b.y-(a.y+a.h)),g2=a.vert?Math.abs(a.x-(b.x+b.w)):Math.abs(a.y-(b.y+b.h));if(al<0.06&&Math.min(g,g2)<0.06){us.add(i);us.add(j);col+=a.n+1;arr+=a.n}}));
+    if(!col)return M;return M.map(m=>{const c=m.k==='columna'||m.k==='base'?m.cant-col:m.k==='arriostre'?m.cant-arr:m.k==='anclaje'?m.cant-col*(R2.anclajeColumna||0):m.cant;return Object.assign({},m,{cant:Math.max(0,Math.round(c))})})}catch(e){return M}};
 /* ---- 3. DXF (texto): líneas, polilíneas y textos en milímetros, por capas ---- */
 function planoDxf(txt){const L=String(txt).split(/\r?\n/);const pares=[];for(let i=0;i+1<L.length;i+=2)pares.push([L[i].trim(),L[i+1].replace(/\s+$/,'')]);
   let i=pares.findIndex(p=>p[0]==='2'&&p[1]==='ENTITIES');if(i<0)return null;const P=[],T=[],capas={};let ins=4;
@@ -10351,6 +10386,7 @@ function planoRecrearPrevia(){const {a,R}=PLR,c=R.cliente?clienteDePdf({empresa:
      <div>📏 Escala: ${R.mmPt?'<b>1 cm de la hoja = '+pdcF(R.mmPt*72/2.54/1000)+' m</b> ('+R.escVotos+' cotas coinciden)':'<b style="color:var(--bad)">no encontrada</b>'}</div>
      <div>🧱 Paredes: ${R.pts?'<b>'+(R.pts.length-1)+' tramos</b> · área '+area:'<span style="color:var(--bad)">no las encontré</span> · medidas '+area}</div>
      <div>🗄 Módulos en el plano: <b>${R.modCont||0}</b>${R.mod?' (el título dice '+R.mod+')':''} · largueros ${R.vigas&&R.vigas.length?R.vigas.map(x=>x.c+' × '+m(x.v)).join(', '):'—'}</div>
+     ${R.cant?`<div>🏗 Cantilever: <b>${R.cant.mod} módulos</b> en ${R.cant.filas} hilera(s)${R.cant.dobles?' de dos caras':''} · paso ${m(R.cant.paso)} · brazo ${m(R.cant.brazo)}${R.cant.niv?' · '+R.cant.niv+' niveles'+(R.cant.base?' + base':''):''}${R.cant.alto?' · columna '+m(R.cant.alto):''} <span class="mut">(sale en un segundo proyecto)</span></div>`:''}
      <div>📍 Hileras en su lugar: ${R.hilN?'<b>'+R.hilN+'</b>'+(R.hilDob?' ('+R.hilDob+' pareja(s) dobles)':'')+' · '+R.hilMods+' módulos'+(R.pasillo?' · pasillo '+m(R.pasillo):''):'<span class="mut">no las ubiqué: la app las acomoda sola</span>'}</div>
      <div>🪜 Marco: alto <b>${m(R.alto)}</b> · fondo <b>${m(R.prof)}</b> · niveles <b>${R.niv||'—'}</b>${R.suelo?' + suelo':''}${R.techo?' · altura disponible '+m(R.techo):''}</div></div>
    <button class="btn full" id="plrok">✏️ Abrir en Plano en limpio</button>
@@ -10359,11 +10395,11 @@ function planoRecrearPrevia(){const {a,R}=PLR,c=R.cliente?clienteDePdf({empresa:
 function planoRecrearAbrir(){const {a,R}=PLR;let cid='';const c=R.cliente?clienteDePdf({empresa:R.cliente}):null;
   if(c)cid=c.id;else if(R.cliente){const nc={id:uid(),creado:hoy(),nombre:R.cliente.replace(/\s+/g,' '),tel:'',contacto:'',correo:'',rnc:'',dir:'',notas:'Creado desde el plano '+(R.cad||a.nombre)};db.clientes.push(nc);cid=nc.id}
   const sis={tipo:/manual/i.test(R.sistema)?'Rack manual':/selectivo/i.test(R.sistema)?'Rack selectivo':(R.sistema?R.sistema.replace(/^rack/i,'Rack'):PDC_SIS_DEF.tipo)};
-  if(R.viga)sis.viga=R.viga/1000;if(R.prof)sis.prof=R.prof/1000;if(R.alto)sis.alto=R.alto/1000;if(R.niv)sis.niv=R.niv+(R.suelo?1:0);if(R.techo)sis.techo=String(R.techo/1000);sis.orient=R.orient||'h';
+  if(R.viga)sis.viga=R.viga/1000;if(R.prof)sis.prof=R.prof/1000;if(R.alto)sis.alto=R.alto/1000;if(R.niv){sis.niv=R.niv;sis.piso=!!R.suelo}if(R.techo)sis.techo=String(R.techo/1000);sis.orient=R.orient||'h';
   window.__plrPend={sis,clienteId:cid,cliente:c?c.nombre:R.cliente||'',nombre:'Plano '+(R.cliente||a.nombre.replace(/\.[^.]+$/,''))+(R.cot?' · cot. '+R.cot:''),notas:[R.titulo,R.cad?'Plano '+R.cad:'',R.diseno?'Diseñó '+R.diseno:'',R.cot?'Cotización '+R.cot:''].filter(Boolean).join(' · '),archivo:a};
   save();pila.length=0;cerrarTodo();
   let pts=R.pts;if(!pts||pts.length<4){const w=R.anchoM||(R.ancho||10000)/1000,h=R.largoM||(R.largo||8000)/1000;pts=[[0,0],[w,0],[w,h],[0,h],[0,0]];toast('No vi las paredes: va un rectángulo de '+pdcF(w)+' × '+pdcF(h)+' m, ajústalo')}
-  window.__plrPend.filas=R.pts?plrFilas(R,pts):null;if(R.hilDob)window.__plrPend.sis.doble=true;if(R.pasillo>=600)window.__plrPend.sis.pas=Math.round(R.pasillo/10)/100;
+  window.__plrPend.filas=R.pts?plrFilas(R,pts):null;window.__plrPend.cant=R.pts&&R.cant?{info:R.cant,filas:plrCant(R,pts)}:null;if(R.hilDob)window.__plrPend.sis.doble=true;if(R.pasillo>=600)window.__plrPend.sis.pas=Math.round(R.pasillo/10)/100;
   plrCalco(pts);if(typeof PDT!=='undefined'&&PDT){PDT.nombre=window.__plrPend.nombre;PDT.ar=false;try{pdcCalcoPintar()}catch(e){}}
   toast('📐 Plano recreado: revisa las paredes y toca «✔ Listo»')}
 /* el proyecto que sale de «✔ Listo» recibe el cliente, el sistema y el archivo */
@@ -10373,7 +10409,8 @@ const _pdcNuevo147=pdcNuevo;pdcNuevo=function(pre){const X=window.__plrPend;if(X
 /* «✔ Listo» del calco crea el proyecto directo: se le pasan cliente, sistema y archivo */
 const _pdcCL147=pdcCalcoListo;pdcCalcoListo=function(){const X=window.__plrPend,n0=pdcs().length,r=_pdcCL147.apply(this,arguments);
   try{if(X&&X.filas&&X.filas.length&&pdcs().length>n0){const y=pdcs()[pdcs().length-1],base=X.sis.viga||PDC_SIS_DEF.viga;y.manual=true;y.filasM=X.filas.map(f=>{const o={x:f.x,y:f.y,n:f.n,vert:f.vert};if(Math.abs(f.viga-base)>0.001)o.viga=f.viga;return o});
-    /* si por el grueso de la pared se sale un poquito, se mete */const G=pdcPoligono(y),Sy=Object.assign({},PDC_SIS_DEF,y.sis||{},X.sis||{}),pf=pdcN(Sy.prof)||1.07;if(G)y.filasM.forEach(f=>{const lg=f.n*((pdcN(f.viga)||pdcN(Sy.viga)||2.7)+PDC_FW)+PDC_FW,w=f.vert?pf:lg,h=f.vert?lg:pf;if(f.x+w>G.ancho&&f.x+w-G.ancho<0.5)f.x=Math.round(Math.max(0,G.ancho-w-0.01)*100)/100;if(f.y+h>G.largo&&f.y+h-G.largo<0.5)f.y=Math.round(Math.max(0,G.largo-h-0.01)*100)/100});save()}}catch(e){console.log('plr filas',e)}
+    /* si por el grueso de la pared se sale un poquito, se mete */const G=pdcPoligono(y),Sy=Object.assign({},PDC_SIS_DEF,y.sis||{},X.sis||{}),pf=pdcN(Sy.prof)||1.07;if(G)y.filasM.forEach(f=>{const lg=f.n*((pdcN(f.viga)||pdcN(Sy.viga)||2.7)+PDC_FW)+PDC_FW,w=f.vert?pf:lg,h=f.vert?lg:pf;if(f.x+w>G.ancho&&f.x+w-G.ancho<0.5)f.x=Math.round(Math.max(0,G.ancho-w-0.01)*100)/100;if(f.y+h>G.largo&&f.y+h-G.largo<0.5)f.y=Math.round(Math.max(0,G.largo-h-0.01)*100)/100});save()}
+    if(X&&X.cant&&X.cant.filas&&X.cant.filas.length&&pdcs().length>n0){const idp=pdcs()[pdcs().length-1].id;setTimeout(()=>plrCrearCant(idp,X.cant),0)}}catch(e){console.log('plr filas',e)}
   if(X&&pdcs().length>n0){window.__plrPend=null;const x=pdcs()[pdcs().length-1];x.sis=Object.assign({},PDC_SIS_DEF,x.sis||{},X.sis);x.clienteId=X.clienteId;x.cliente=X.cliente;x.nombre=X.nombre;x.notas=X.notas;x.archivo=X.archivo&&X.archivo.nombre||x.archivo;
     try{if(X.archivo&&X.archivo.buf&&AND&&AND.guardarDocB64){const u=new Uint8Array(X.archivo.buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));const fid=AND.guardarDocB64(btoa(s));if(fid)x.archivoOrig={fid,nombre:X.archivo.nombre}}}catch(e){}
     save();try{if(pila.length&&pila[pila.length-1].key&&/pdc/.test(pila[pila.length-1].key))cerrarSheet()}catch(e){}pdcEditar(x.id)}return r};
@@ -11017,6 +11054,133 @@ const _pdcAgrFil154=pdcAgregarFilas;pdcAgregarFilas=function(id){const sel=$('#p
 const _pdcMat154=pdcMateriales;pdcMateriales=function(x,A){const M=_pdcMat154.apply(this,arguments);try{if(!A||!A.filas||!A.filas.some(f=>pdcN(f.viga)>0&&Math.abs(pdcN(f.viga)-pdcN(A.S.viga))>0.001))return M;
     const S=A.S,niv=Math.max(1,Math.round(pdcN(S.niv)||4)),g={};A.filas.forEach(f=>{const v=Math.round((pdcN(f.viga)||pdcN(S.viga))*1000)/1000;g[v]=(g[v]||0)+f.n*niv});
     const out=[];M.forEach(m=>{if(m.k==='viga'||m.k==='entrepano'){const re=new RegExp(pdcF(S.viga).replace('.','\\.')+' m');Object.keys(g).sort((a,b)=>a-b).forEach(v=>out.push(Object.assign({},m,{desc:m.desc.replace(re,pdcF(+v)+' m').replace(pdcF(S.viga)+' ×',pdcF(+v)+' ×'),cant:g[v]})))}else out.push(m)});return out}catch(e){return M}};
+
+/* ================= v15.7: Planos — ajustar al espacio, del levantamiento al proyecto, plano con formato Bender, comparar con la cotización y planos por cliente (con versiones) ================= */
+/* ---------- 5. «Ajustar al espacio»: el larguero y los módulos que mejor llenan el espacio de la hilera ---------- */
+function pdcUEspacio(x,f,A){const G=PDU.G,mg=Math.max(0,pdcN((x.sis||{}).margen)||0),S=Object.assign({},PDC_SIS_DEF,x.sis||{}),p=pdcN(S.prof)||1.07,v=f.vert,s0=v?f.y:f.x,b0=v?f.x:f.y,b1=b0+p;
+  let lim=(v?G.largo:G.ancho)-mg;const tope=(a0,a1,c0,c1)=>{if(c1<=b0+0.02||c0>=b1-0.02)return;if(a1<=s0+0.02)return;lim=Math.min(lim,Math.max(s0,a0)-0.05)};
+  (x.obst||[]).forEach(o=>{const ox=pdcN(o.x),oy=pdcN(o.y),ow=pdcN(o.w),oh=pdcN(o.h);if(!(ow>0&&oh>0))return;v?tope(oy,oy+oh,ox,ox+ow):tope(ox,ox+ow,oy,oy+oh)});
+  (A.filas||[]).forEach((g,i)=>{if(i===PDU.sel.i)return;v?tope(g.y,g.y+g.h,g.x,g.x+g.w):tope(g.x,g.x+g.w,g.y,g.y+g.h)});
+  try{pdcMurosM(x,G).forEach(L=>{for(let i=0;i<L.length-1;i++){const a=L[i],b=L[i+1],r={x:Math.min(a[0],b[0])-0.1,y:Math.min(a[1],b[1])-0.1,w:Math.abs(a[0]-b[0])+0.2,h:Math.abs(a[1]-b[1])+0.2};v?tope(r.y,r.y+r.h,r.x,r.x+r.w):tope(r.x,r.x+r.w,r.y,r.y+r.h)}})}catch(e){}
+  return Math.max(0,lim-s0)}
+function pdcUOpciones(av,L){const FW=PDC_FW,op=[];L.forEach(v=>{const n=Math.floor((av-FW+1e-6)/(v+FW));if(n<1)return;const fill=n*(v+FW)+FW;op.push({p:[[n,v]],fill});
+    const rem=av-fill;L.forEach(v2=>{if(v2>=v||v2+FW>rem+1e-6)return;op.push({p:[[n,v],[1,v2]],fill:fill+v2+FW})})});
+  op.sort((a,b)=>(b.fill-a.fill)||(a.p.length-b.p.length)||(b.p[0][1]-a.p[0][1]));const vis=[],out=[];op.forEach(o=>{const k=o.p.map(z=>z.join('x')).join('+');if(!vis.includes(k)&&out.length<4){vis.push(k);out.push(o)}});return out}
+function pdcUAjustar(){if(!PDU)return;const x=pdcG(PDU.id);if(!PDU.sel||PDU.sel.k!=='f')return toast('Toca primero la hilera que quieres ajustar');pdcUFijar(x);const A=pdcAcomodar(x);PDU.A=A;const f=x.filasM[PDU.sel.i];if(!f)return;
+  const av=pdcUEspacio(x,f,A),S=Object.assign({},PDC_SIS_DEF,x.sis||{}),O=pdcUOpciones(av,pdcVigasDe(S.tipo)),box=$('#pdui');if(!O.length)return toast('No cabe ni un módulo en ese espacio ('+pdcF(av)+' m)');
+  const txt=o=>o.p.map(([n,v])=>n+' × '+pdcMm(v)).join(' + ');
+  box.innerHTML=`<div style="margin-bottom:4px">📏 Espacio libre de H${PDU.sel.i+1}: <b>${pdcF(av)} m</b>. Escoge:</div><div style="display:flex;gap:6px;overflow-x:auto">${O.map((o,i)=>`<button data-aj="${i}" style="flex:none;border:1px solid ${i?'#ffffff33':'#1e8e3e'};background:${i?'#ffffff14':'#1e8e3e'};color:#fff;border-radius:10px;padding:6px 10px;font-size:12.5px;text-align:left"><b>${txt(o)}</b><br><span style="opacity:.85">${pdcF(o.fill)} m · sobra ${pdcF(av-o.fill)} m</span></button>`).join('')}</div>`;
+  box.querySelectorAll('[data-aj]').forEach(b=>b.onclick=()=>{const o=O[+b.dataset.aj],i=PDU.sel.i,f=x.filasM[i],base=pdcN(S.viga)||PDC_SIS_DEF.viga;const[n1,v1]=o.p[0];f.n=n1;if(Math.abs(v1-base)>0.001)f.viga=v1;else delete f.viga;
+    if(o.p[1]){const[n2,v2]=o.p[1],l1=n1*(v1+PDC_FW);const g={x:f.vert?f.x:Math.round((f.x+l1)*100)/100,y:f.vert?Math.round((f.y+l1)*100)/100:f.y,n:n2,vert:f.vert};if(Math.abs(v2-base)>0.001)g.viga=v2;x.filasM.splice(i+1,0,g)}
+    x.editado=Date.now();save();toast('✔ H'+(i+1)+': '+txt(o)+' = '+pdcF(o.fill)+' m');pdcUPintar(true)})}
+const _pdcUbicar155=pdcUbicar;pdcUbicar=function(){const r=_pdcUbicar155.apply(this,arguments);try{const q=$('#pduqui');if(q&&!$('#pduaj')){const b=document.createElement('button');b.className='btn sm sec';b.id='pduaj';b.style.cssText='background:#1e8e3e;color:#fff;border:0';b.innerHTML='📏 Ajustar al espacio';b.onclick=()=>pdcUAjustar();q.after(b)}}catch(e){}return r};
+/* ---------- 11. del levantamiento al proyecto (área, sistema y medidas sin dibujar) ---------- */
+const LEV_A_TIPO={selectivo:'Rack selectivo',manual:'Rack manual',cantilever:'Rack cantilever',drivein:'Rack drive-in',entrepiso:'Rack selectivo'};
+function levConMedidas(){return(db.planos||[]).filter(p=>p.lev&&pdcN(levDat(p).largo)>0&&pdcN(levDat(p).ancho)>0).sort((a,b)=>(b.editado||b.creado||0)-(a.editado||a.creado||0))}
+function pdcDesdeLev(pid){const p=plano(pid);if(!p)return;const D=levDat(p),L=pdcN(D.largo),W=pdcN(D.ancho);if(!(L>0&&W>0))return toast('El levantamiento no tiene largo y ancho del área');
+  const S=Object.assign({},PDC_SIS_DEF,{tipo:LEV_A_TIPO[D.sis]||PDC_SIS_DEF.tipo}),M=pdcMedidas(),near=(lst,lim,mx)=>{const l=lst.map(Number).filter(v=>v>0).sort((a,b)=>a-b);const ok=l.filter(v=>mx?v<=lim:v>=lim);return ok.length?(mx?ok[ok.length-1]:ok[0]):null};
+  const al=pdcN(D.alto);if(al>0){const a=near(M.alto,al-0.3,true);if(a)S.alto=a}
+  const nv=pdcN(D.niveles);if(nv>0)S.niv=Math.round(nv);const pa=pdcN(D.pasillo);if(pa>0)S.pas=pa;
+  if(D.sis==='selectivo'||D.sis==='drivein'){const pl=pdcN(D.palL),pw=pdcN(D.palA);if(pl>0){const f=near(M.prof,pl-0.15,false);if(f)S.prof=f}if(pw>0){const v=near(pdcVigasDe(S.tipo),2*pw+0.25,false);if(v)S.viga=v}if(pdcN(D.peso)>0)S.cap=String(pdcN(D.peso))}
+  if(D.sis==='cantilever'){const ml=pdcN(D.matL);if(ml>0)S.viga=Math.max(0.9,Math.round(ml/3*100)/100);S.doble=/dos/i.test(D.caras||'')}
+  const notas=[D.columnas?'Columnas: '+D.columnas:'',D.puertas?'Puertas: '+D.puertas:'',D.producto?'Almacena: '+D.producto:'',D.posiciones?'Necesita: '+D.posiciones:''].filter(Boolean).join(' · ');
+  pdcNuevo({nombre:'Proyecto '+(p.cliente||p.titulo||fFecha(hoy())),clienteId:p.clienteId||'',cliente:p.cliente||'',levId:pid,notas,walls:[{dir:'E',sk:L,m:String(L)},{dir:'S',sk:W,m:String(W)},{dir:'W',sk:L,m:String(L)},{dir:'N',sk:W,m:String(W)}],sis:S});
+  toast('📐 Área de '+pdcF(L)+' × '+pdcF(W)+' m del levantamiento'+(al>0?' · escala '+pdcF(S.alto)+' m (altura libre '+pdcF(al)+' m)':'')+'. Agrega columnas y puertas si hace falta')}
+function abrirLevAPdc(){const L=levConMedidas();abrirSheet('levpdc','Proyecto desde un levantamiento',L.length?`<div class="card mut" style="font-size:12.5px">Escoge el levantamiento: se arma el área con su largo y ancho, y el sistema con la altura libre, el pallet, los niveles y el pasillo.</div>${L.map(p=>{const D=levDat(p);return `<div class="card tap row" data-l="${p.id}" style="gap:10px"><span style="font-size:22px">📋</span><div class="grow" style="min-width:0"><b class="ell" style="display:block">${esc(p.cliente||p.titulo||'Levantamiento')}</b><div class="mut" style="font-size:12px">${esc(levSisN(D.sis)||'')} · ${pdcF(pdcN(D.largo))} × ${pdcF(pdcN(D.ancho))} m${pdcN(D.alto)?' · alto '+pdcF(pdcN(D.alto))+' m':''} · ${fFecha(p.fecha)}</div></div>${ico('chev',18)}</div>`}).join('')}`
+   :'<div class="empty">No hay levantamientos con largo y ancho del área.<br>Hazlo en Planos → Levantamiento.</div>');document.querySelectorAll('#sbody [data-l]').forEach(e=>e.onclick=()=>{pila.length=0;pdcDesdeLev(e.dataset.l)})}
+/* ---------- 9. plano con el formato de Bender (cajetín como los de AutoCAD) ---------- */
+function pdcTituloBender(x,A){const S=A.S,T=A.tot,t=T.tipo,niv=Math.max(1,Math.round(pdcN(S.niv)||1));return T.modulos+' MÓDULOS DE '+niv+' NIVELES DE CARGA'+(S.piso&&t!=='cantilever'?' + SUELO':t==='cantilever'&&S.piso?' + BASE':'')}
+function pdcPlanoBenderForm(id){const x=pdcG(id);if(!x)return;const E=db.empresa||{},P=typeof proyectistas==='function'?proyectistas().filter(q=>!q.grupo):[];
+  abrirSheet('pdcbf','Plano con formato Bender',`<div class="card"><label style="margin-top:0">Diseñó</label><input id="pbd" list="pbdl" value="${esc(x.diseno||kvGet('pdc_diseno')||'')}" placeholder="Nombre de quien diseñó"><datalist id="pbdl">${P.map(q=>`<option value="${esc(q.n)}">`).join('')}</datalist>
+    <label>Nº de plano (CAD)</label><input id="pbc" value="${esc(x.cad||'')}" placeholder="Ej. S-206-26"><label>Cotización Nº</label><input id="pbq" value="${esc(x.cotNo||'')}" placeholder="Ej. 1257-26"></div>
+   <div class="card" style="font-size:12px;background:#fff7ed;border:1px solid #fed7aa">⚠️ Sale como <b>BORRADOR — No verificado; validar antes de actuar</b>. Las capacidades y el diseño los valida Kingmore/Automha y la gerencia antes de enviarlo al cliente.</div>
+   <button class="btn full" id="pbok">📄 Hacer el plano</button>`,()=>pdcPlanoBenderForm(id));
+  $('#pbok').onclick=async()=>{x.diseno=$('#pbd').value.trim();x.cad=$('#pbc').value.trim();x.cotNo=$('#pbq').value.trim();if(x.diseno)kvSet('pdc_diseno',x.diseno);save();toast('⏳ Preparando el plano…');
+    try{const o=await pdcPlanoBender(id);window.__pbp=o;abrirSheet('pdcbs','Plano formato Bender',`<div class="card"><b>📄 ${esc(o.nombre)}</b><div class="mut" style="font-size:12px">Planta, elevación del sistema y cajetín de Bender (borrador).</div></div>
+      <div class="btns"><button class="btn sec" onclick="enviarPdfDoc(window.__pbp,'guardar')">💾 Guardar</button><button class="btn sec" onclick="enviarPdfDoc(window.__pbp,'compartir')">↗ Compartir</button></div>`)}catch(e){toast('No se pudo hacer el plano: '+e.message)}}}
+async function pdcPlanoBender(id){const x=pdcG(id),A=pdcAcomodar(x),S=A.S,T=A.tot,E=db.empresa||{},c=cli(x.clienteId)||{nombre:x.cliente||''};
+  if(!window.jspdf)await cargarScript('jspdf.umd.min.js');if(!window.LOGO_PDF)try{await cargarScript('logo_pdf.js')}catch(e){}
+  const doc=new window.jspdf.jsPDF({unit:'pt',format:'letter',orientation:'landscape'}),W=792,H=612,NAV=[0,19,58],GR=[110,110,110];
+  const T_=(s,x0,y0,o={})=>{doc.setFont('helvetica',o.b?'bold':'normal');doc.setFontSize(o.s||7);doc.setTextColor(...(o.c||[0,0,0]));doc.text(String(s==null?'':s),x0,y0,{align:o.a||'center',maxWidth:o.w})};
+  doc.setDrawColor(0);doc.setLineWidth(1.2);doc.rect(18,18,W-36,H-36);doc.rect(24,24,W-48,H-48);const cx0=680,cw=W-24-cx0;doc.setLineWidth(0.8);doc.line(cx0,24,cx0,H-24);
+  /* cajetín */let y=24;const caja=(h,fn)=>{doc.rect(cx0+4,y+4,cw-8,h-6);fn(y+4,h-6);y+=h};
+  caja(78,(yy,h)=>{try{doc.addImage(window.LOGO_PDF,'JPEG',cx0+14,yy+6,cw-28,(cw-28)/window.LOGO_PDF_R)}catch(e){T_('BENDERRACK',cx0+cw/2,yy+24,{b:1,s:12})}T_([E.dir,E.ciudad,E.tel?'Tel. '+E.tel:''].filter(Boolean).join(' · '),cx0+cw/2,yy+h-18,{s:5,w:cw-14,c:GR})});
+  caja(96,(yy,h)=>{doc.setFont('helvetica','bold');doc.setFontSize(9.5);const ln=doc.splitTextToSize(String(S.tipo||'').toUpperCase(),cw-18);ln.forEach((l,i)=>T_(l,cx0+cw/2,yy+h/2-(ln.length-1)*6+i*12,{b:1,s:9.5}))});
+  caja(110,(yy,h)=>{T_('CLIENTE',cx0+cw/2,yy+10,{s:6,c:GR});doc.setFont('helvetica','bold');doc.setFontSize(9.5);const ln=doc.splitTextToSize(String(c.nombre||'').toUpperCase(),cw-18);ln.slice(0,3).forEach((l,i)=>T_(l,cx0+cw/2,yy+h/2+i*11,{b:1,s:9.5}))});
+  caja(40,(yy)=>{T_('DISEÑO',cx0+cw/2,yy+9,{s:6,c:GR});T_(x.diseno||'—',cx0+cw/2,yy+19,{s:7});const q=(typeof proyectistas==='function'?proyectistas():[]).find(q=>q.n===x.diseno);if(q&&q.tel)T_('CEL. '+q.tel,cx0+cw/2,yy+28,{s:6})});
+  caja(40,(yy)=>{T_('VENDEDOR',cx0+cw/2,yy+9,{s:6,c:GR});T_(E.facN||'—',cx0+cw/2,yy+19,{s:7});if(E.facT)T_('CEL. '+E.facT,cx0+cw/2,yy+28,{s:6})});
+  caja(40,(yy)=>{T_('OFICINA',cx0+cw/2,yy+9,{s:6,c:GR});if(E.tel)T_('TEL. '+E.tel,cx0+cw/2,yy+19,{s:6.5})});
+  caja(22,(yy)=>{T_('CAD.  '+(x.cad||''),cx0+8,yy+11,{s:6.5,a:'left'})});caja(22,(yy)=>{T_('COTIZACIÓN NO.  '+(x.cotNo||''),cx0+8,yy+11,{s:5.8,a:'left'})});
+  caja(46,(yy,h)=>{T_('BORRADOR',cx0+cw/2,yy+13,{b:1,s:8,c:[192,0,0]});T_('No verificado; validar antes de actuar. Diseño y capacidades sujetos a validación estructural.',cx0+cw/2,yy+22,{s:5,w:cw-14,c:[192,0,0]})});
+  const cajY=y;caja(H-24-y,(yy,h)=>{T_('ESCALA GRÁFICA',cx0+cw/2,yy+h-8,{s:6,c:GR})});
+  /* planta */const im=await pdcPng(pdcSvg(x,A,{px:2400}),2400);const ax=34,ay=34,aw=cx0-ax-12,ah=330;let w=aw,h=w*im.r;if(h>ah){h=ah;w=h/im.r}doc.addImage(im.url,'PNG',ax+(aw-w)/2,ay,w,h);
+  {const G=A.G,WW=G.ancho*100,HH=G.largo*100,fs=Math.max(24,Math.min(150,Math.max(WW,HH)/48)),mm=Math.round(fs*4.2),ptm=w/(G.ancho+2*mm/100),bl=[1,2,5,10,20].find(v=>v*ptm>=25)||20,L=bl*ptm,bx=cx0+cw/2-L/2,by=H-24-22;doc.setDrawColor(0);doc.setLineWidth(2);doc.line(bx,by,bx+L,by);doc.setLineWidth(0.5);doc.line(bx,by-3,bx,by+3);doc.line(bx+L,by-3,bx+L,by+3);T_(bl+' m',cx0+cw/2,by-5,{s:6})}
+  /* elevación frontal (2 módulos) y lateral de la escala */const ey0=H-80,eh=150,al=pdcN(S.alto)||3,niv=Math.max(1,Math.round(pdcN(S.niv)||1)),vg=pdcN(S.viga)||2.7,pr=pdcN(S.prof)||1.07,k=eh/al,fx=60;
+  doc.setLineWidth(1);doc.setDrawColor(30,40,90);const mods=Math.min(2,Math.max(1,T.modulos||1));for(let i=0;i<=mods;i++){const xx=fx+i*vg*k;doc.setLineWidth(2.2);doc.line(xx,ey0,xx,ey0-eh)}
+  doc.setDrawColor(232,137,47);doc.setLineWidth(2);const paso=(al-0.15)/(niv+(S.piso?0:0.5));for(let j=1;j<=niv;j++){const yy=ey0-(S.piso?j*paso:(j-0.5)*paso)*k;doc.line(fx,yy,fx+mods*vg*k,yy)}
+  doc.setDrawColor(0);doc.setLineWidth(0.4);doc.line(fx-15,ey0,fx+mods*vg*k+15,ey0);for(let i=0;i<mods;i++)T_(pdcMm(vg),fx+(i+0.5)*vg*k,ey0+10,{s:7});T_(pdcMm(al),fx-10,ey0-eh/2,{s:7});
+  const sx=fx+mods*vg*k+50;doc.setDrawColor(30,40,90);doc.setLineWidth(2);doc.line(sx,ey0,sx,ey0-eh);doc.line(sx+pr*k,ey0,sx+pr*k,ey0-eh);doc.setLineWidth(0.6);const nd=Math.max(2,Math.round(al/1.2));for(let i=0;i<nd;i++){const y1=ey0-i*eh/nd,y2=ey0-(i+1)*eh/nd;doc.line(i%2?sx:sx+pr*k,y1,i%2?sx+pr*k:sx,y2)}
+  doc.setDrawColor(0);doc.setLineWidth(0.4);doc.line(sx-8,ey0,sx+pr*k+8,ey0);T_(pdcMm(pr),sx+pr*k/2,ey0+10,{s:7});
+  T_(pdcTituloBender(x,A),(cx0+ax)/2+60,H-40,{b:1,s:17});T_('DETALLE',sx+120,ey0-eh+20,{b:1,s:9});T_(T.posLbl+': '+T.pos+'  ·  '+T.filas+' hilera(s)',sx+120,ey0-eh+34,{s:7.5});
+  try{doc.setProperties({title:pdcTituloBender(x,A),subject:'Benderrack · plano formato Bender (borrador)'})}catch(e){}
+  const nombre=(x.cad?x.cad+' ':'')+'('+String(c.nombre||x.nombre||'Proyecto').replace(/[\\/:*?"<>|]/g,'')+')-Plano.pdf';
+  return{clienteId:x.clienteId||'',doc,nombre,asunto:'Plano '+(c.nombre||''),cuerpo:'Le comparto el plano de distribución (borrador).',msg:'Le comparto el plano de distribución.'}}
+/* ---------- 3. comparar los materiales del plano con la cotización del arquitecto ---------- */
+const CMP_K=[['anclaje',/anclaj|ancla|perno|taco/i],['seguro',/seguro|pasador|clip/i],['protector',/protector|defensa/i],['separador',/separador|espaciador|uni[oó]n/i],['arriostre',/arriostr/i],['entrepano',/bandeja|entrepa|malla|deck|panel/i],['riel',/riel/i],['brazo',/brazo/i],['columna',/columna/i],['base',/\bbase/i],['marco',/escala|marco|bastidor|upright|frame/i],['viga',/larguero|viga|beam/i]];
+function cmpLargo(d){const t=String(d||'').replace(',','.');let m=t.match(/(\d{3,4})\s*(mm)?\b/);if(m&&+m[1]>=600&&+m[1]<=5000)return Math.round(+m[1]/10)/100;m=t.match(/(\d+(?:\.\d+)?)\s*m\b/i);if(m&&+m[1]>=0.6&&+m[1]<=12)return Math.round(+m[1]*100)/100;m=t.match(/(\d+(?:\.\d+)?)\s*(?:"|''|pulg)/i);if(m&&+m[1]>=24&&+m[1]<=200)return Math.round(+m[1]*0.0254*100)/100;return null}
+function cmpClasif(d){const k=CMP_K.find(z=>z[1].test(d));if(!k)return null;if(k[0]==='viga'&&/amarre/i.test(d))return{k:'arco',L:cmpLargo(d)};return{k:k[0],L:k[0]==='viga'||k[0]==='brazo'||k[0]==='entrepano'?cmpLargo(d):null}}
+function pdcComparar(x,items){const A=pdcAcomodar(x),M=pdcMateriales(x,A),P={},Q={},key=(c)=>c.k+(c.L?'@'+c.L.toFixed(2):''),lbl={};
+  M.forEach(m=>{const c=cmpClasif(m.desc)||{k:m.k,L:null};if(m.k==='viga'||m.k==='brazo'||m.k==='entrepano')c.L=cmpLargo(m.desc);c.k=m.k;const k=key(c);P[k]=(P[k]||0)+m.cant;lbl[k]=lbl[k]||m.desc});
+  const otros=[];(items||[]).forEach(it=>{const c=cmpClasif(it.desc||'');const n=pdcN(it.cant)||0;if(!c||!n){if(n)otros.push(it);return}let k=key(c);if(!(k in P)&&c.L==null){const cand=Object.keys(P).filter(z=>z.split('@')[0]===c.k);if(cand.length===1)k=cand[0]}Q[k]=(Q[k]||0)+n;lbl[k]=lbl[k]||it.desc});
+  const rows=[...new Set(Object.keys(P).concat(Object.keys(Q)))].map(k=>{const p=P[k]||0,q=Q[k]||0;let est=p===q?'ok':(p&&q&&Math.abs(q-2*p)<0.5)?'pzas':(p&&q&&Math.abs(p-2*q)<0.5)?'pares':'dif';return{k,lbl:lbl[k],p,q,est}});
+  rows.sort((a,b)=>(a.est==='ok')-(b.est==='ok'));return{rows,otros}}
+function pdcCompararForm(id){const x=pdcG(id);if(!x)return;const Ls=(typeof solcots==='function'?solcots():[]).filter(s=>s.pdf&&(s.clienteId&&s.clienteId===x.clienteId));
+  abrirSheet('pdccmp','Comparar con la cotización',`<div class="card mut" style="font-size:12.5px">Compara los materiales de este plano con la cotización del arquitecto: te marca lo que falta o sobra.</div>
+   ${Ls.map(s=>`<div class="card tap row" data-s="${s.id}" style="gap:10px"><span style="font-size:20px">🧾</span><div class="grow" style="min-width:0"><b class="ell" style="display:block">${esc(s.pdf.nombre)}</b><div class="mut" style="font-size:12px">${esc(scCli(s))}${s.nro?' · '+esc(s.nro):''} · ${fFecha(s.llego||s.fecha)}</div></div>${ico('chev',18)}</div>`).join('')}
+   <button class="btn full" id="pcmpf">📎 Elegir el PDF de la cotización</button>`,()=>pdcCompararForm(id));
+  const leer=async(b64,nombre)=>{try{toast('⏳ Leyendo la cotización…');const s=atob(b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);const L=await lineasPdf(u.buffer);const r=leerCotBender(L,nombre);
+      if(!r||!r.items||!r.items.length)return alert('No encontré los renglones de la cotización en ese PDF.');pdcCompararVer(id,r,nombre)}catch(e){toast('No se pudo leer: '+e.message)}};
+  document.querySelectorAll('#sbody [data-s]').forEach(e=>e.onclick=()=>{const s=solc(e.dataset.s),b=sclB64(s.pdf)||(window.__scPdf||{})[s.id];if(!b)return toast('No encuentro el archivo en el teléfono');leer(b,s.pdf.nombre)});
+  $('#pcmpf').onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='application/pdf,.pdf';i.style.display='none';document.body.appendChild(i);i.onchange=async()=>{const f=i.files[0];i.remove();if(f)leer(await sclLeerFile(f),f.name)};i.click()}}
+function pdcCompararVer(id,r,nombre){const x=pdcG(id),C=pdcComparar(x,r.items),E={ok:['✓','#1e8e3e','Igual'],pzas:['≈','#1e8e3e','Igual (la cotización cuenta piezas)'],pares:['≈','#1e8e3e','Igual (la cotización cuenta pares)'],dif:['⚠','#c0392b','Diferente']};
+  const malos=C.rows.filter(z=>z.est==='dif').length;x.comparacion={fecha:hoy(),archivo:nombre,malos};save();
+  abrirSheet('pdccmpv','Plano vs cotización',`<div class="card" style="border-left:4px solid ${malos?'#c0392b':'#1e8e3e'}"><b>${malos?'⚠ '+malos+' diferencia(s)':'✔ Los materiales coinciden'}</b><div class="mut" style="font-size:12px">${esc(nombre)}${r.numero?' · Cotización '+esc(String(r.numero)):''}</div></div>
+   <div class="card" style="padding:6px 10px"><div class="row mut" style="font-size:11.5px;gap:6px;padding:4px 0"><span class="grow">Material</span><span style="width:52px;text-align:right">Plano</span><span style="width:62px;text-align:right">Cotización</span><span style="width:22px"></span></div>
+    ${C.rows.map(z=>`<div class="row" style="gap:6px;padding:6px 0;border-top:1px solid var(--line);font-size:13px"><span class="grow" style="min-width:0;overflow-wrap:anywhere">${esc(z.lbl||z.k)}</span><b style="width:52px;text-align:right">${z.p||'—'}</b><b style="width:62px;text-align:right;color:${E[z.est][1]}">${z.q||'—'}</b><span style="width:22px;text-align:center;color:${E[z.est][1]}" title="${E[z.est][2]}">${E[z.est][0]}</span></div>`).join('')}</div>
+   ${C.otros.length?`<div class="card"><b style="font-size:13px">Otros renglones de la cotización</b><div class="mut" style="font-size:12px;margin-top:4px">${C.otros.map(it=>esc(it.cant+' × '+it.desc)).join('<br>')}</div></div>`:''}
+   <div class="mut" style="font-size:11.5px;margin:4px">≈ = misma cantidad contada en piezas o en pares. Revisa las ⚠ con el arquitecto antes de enviar la cotización.</div>`,()=>pdcCompararVer(id,r,nombre))}
+/* botones en el resultado del proyecto */
+const _pdcRes155=pdcResultado;pdcResultado=function(id){const r=_pdcRes155.apply(this,arguments);try{const sb=$('#sbody'),x=pdcG(id);if(sb&&x&&!$('#pdcbend')){const d=document.createElement('div');d.className='btns';d.style.marginTop='8px';
+    d.innerHTML=`<button class="btn sec" id="pdcbend">📄 Plano formato Bender</button><button class="btn sec" id="pdccmpb">🧾 Comparar con la cotización${x.comparacion?(x.comparacion.malos?' ⚠':' ✓'):''}</button><button class="btn sec" id="pdcverb">＋ Nueva versión</button>`;
+    const svg=$('#pdcsvg');(svg||sb.firstElementChild).after(d);$('#pdcbend').onclick=()=>pdcPlanoBenderForm(id);$('#pdccmpb').onclick=()=>pdcCompararForm(id);$('#pdcverb').onclick=()=>pdcNuevaVersion(id)}}catch(e){console.log('res155',e)}return r};
+/* ---------- 12. planos por cliente, con versiones ---------- */
+const pdcFam=x=>x.familia||x.id;
+function pdcVersiones(x){return pdcs().filter(y=>pdcFam(y)===pdcFam(x)).sort((a,b)=>(a.ver||1)-(b.ver||1)||(a.creado||0)-(b.creado||0))}
+function pdcNuevaVersion(id){const x=pdcG(id);if(!x)return;const V=pdcVersiones(x),n=Math.max(...V.map(y=>y.ver||1))+1;if(!x.familia)x.familia=x.id;if(!x.ver)x.ver=1;
+  const z=JSON.parse(JSON.stringify(x));z.id=uid();z.creado=Date.now();z.editado=Date.now();z.ver=n;z.familia=pdcFam(x);delete z.aprobacion;delete z.comparacion;z.nombre=String(x.nombre||'Proyecto').replace(/\s*·\s*v\d+$/,'')+' · v'+n;pdcs().push(z);save();toast('✔ Versión '+n+' creada: haz los cambios aquí, la anterior queda igual');pila.length=0;pdcEditar(z.id)}
+function planosDe(cid){const c=cli(cid)||{},nom=agpQuitaAc(c.nombre||''),es=o=>o.clienteId===cid||(!o.clienteId&&nom&&agpQuitaAc(o.cliente||'')===nom);
+  const PL=(db.planos||[]).filter(es),lev=PL.filter(p=>p.lev),pla=PL.filter(p=>!p.lev),pro=pdcs().filter(es),sc=(typeof solcots==='function'?solcots():[]).filter(s=>s.clienteId===cid&&s.pdf);return{lev,pla,pro,sc,n:lev.length+pla.length+pro.length+sc.length}}
+let PLCQ='';
+function abrirPlanosCliente(cid){if(cid)return verPlanosCliente(cid);const L=db.clientes.map(c=>({c,d:planosDe(c.id)})).filter(z=>z.d.n).sort((a,b)=>b.d.n-a.d.n);
+  abrirSheet('plcli','Planos por cliente',`<input id="plcq" type="search" placeholder="🔍 Buscar cliente" value="${esc(PLCQ)}" style="margin-bottom:8px"><div id="plcl"></div>`,()=>abrirPlanosCliente());
+  const pinta=()=>{const q=agpQuitaAc(PLCQ).trim(),l=(q?db.clientes.filter(c=>agpQuitaAc(c.nombre).includes(q)).map(c=>({c,d:planosDe(c.id)})):L).slice(0,60);
+    $('#plcl').innerHTML=l.length?l.map(({c,d})=>`<div class="card tap row" data-c="${c.id}" style="gap:10px">${avatar(c.nombre,40)}<div class="grow" style="min-width:0"><b class="ell" style="display:block">${esc(c.nombre)}</b><div class="mut" style="font-size:12px">${[d.lev.length?d.lev.length+' levantamiento(s)':'',d.pla.length?d.pla.length+' plano(s)':'',d.pro.length?d.pro.length+' proyecto(s)':'',d.sc.length?d.sc.length+' cotización(es) del arquitecto':''].filter(Boolean).join(' · ')||'Sin planos todavía'}</div></div>${ico('chev',18)}</div>`).join(''):'<div class="empty">Ningún cliente tiene planos todavía.</div>';
+    document.querySelectorAll('#plcl [data-c]').forEach(e=>e.onclick=()=>verPlanosCliente(e.dataset.c))};
+  pinta();$('#plcq').oninput=e=>{PLCQ=e.target.value;pinta()}}
+function verPlanosCliente(cid){const c=cli(cid);if(!c)return;const d=planosDe(cid),fam={};d.pro.forEach(x=>{(fam[pdcFam(x)]=fam[pdcFam(x)]||[]).push(x)});
+  const card=(ic,t,s,on)=>`<div class="card tap row" onclick="${on}" style="gap:10px"><span style="font-size:20px">${ic}</span><div class="grow" style="min-width:0"><b class="ell" style="display:block">${esc(t)}</b><div class="mut" style="font-size:12px">${s}</div></div>${ico('chev',18)}</div>`;
+  abrirSheet('plcv','Planos de '+c.nombre,`<div class="btns"><button class="btn sec" onclick="pila.length=0;formLevantamiento('${cid}')">＋ Levantamiento</button><button class="btn sec" onclick="pila.length=0;pdcNuevo({clienteId:'${cid}',cliente:${esc(JSON.stringify(c.nombre))},nombre:'Proyecto '+${esc(JSON.stringify(c.nombre))}})">＋ Proyecto</button></div>
+   <h3>📋 Levantamientos (${d.lev.length})</h3>${d.lev.map(p=>{const D=levDat(p);return card('📋',p.titulo||'Levantamiento',esc([levSisN(D.sis),pdcN(D.largo)&&pdcN(D.ancho)?pdcF(pdcN(D.largo))+' × '+pdcF(pdcN(D.ancho))+' m':'',fFecha(p.fecha)].filter(Boolean).join(' · '))+(pdcN(D.largo)&&pdcN(D.ancho)?` · <a href="#" onclick="event.stopPropagation();pila.length=0;pdcDesdeLev('${p.id}');return false">📐 hacer el proyecto</a>`:''),`abrirPlano('${p.id}')`)}).join('')||'<div class="mut" style="font-size:12.5px;margin:0 4px 8px">Sin levantamientos.</div>'}
+   <h3>📐 Proyectos (${d.pro.length})</h3>${Object.values(fam).map(V=>{V.sort((a,b)=>(a.ver||1)-(b.ver||1));return `<div class="card" style="padding:8px 10px">${V.map((x,i)=>`<div class="row tap" onclick="pila.length=0;pdcResultado('${x.id}')" style="gap:10px;padding:6px 0;${i?'border-top:1px solid var(--line)':''}"><span class="badge ${i===V.length-1?'b-ent':'b-pend'}">v${x.ver||1}</span><div class="grow" style="min-width:0"><b class="ell" style="display:block;font-size:13.5px">${esc(x.nombre||'Proyecto')}</b><div class="mut" style="font-size:11.5px">${esc(x.sis&&x.sis.tipo||'')}${x.res?' · '+x.res.modulos+' módulos':''} · ${fFecha((d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))(new Date(x.editado||x.creado)))}${x.aprobacion?' · ✍️ aprobado':''}${x.comparacion?(x.comparacion.malos?' · ⚠ difiere de la cotización':' · ✓ igual a la cotización'):''}</div></div>${ico('chev',16)}</div>`).join('')}</div>`}).join('')||'<div class="mut" style="font-size:12.5px;margin:0 4px 8px">Sin proyectos.</div>'}
+   <h3>✏️ Planos y archivos (${d.pla.length})</h3>${d.pla.map(p=>card(p.tipo==='archivo'?'📎':'✏️',p.titulo||'Plano',esc(fFecha(p.fecha)+(p.tipo==='archivo'?' · '+(p.adjuntos||[]).length+' archivo(s)':'')),`abrirPlano('${p.id}')`)).join('')||'<div class="mut" style="font-size:12.5px;margin:0 4px 8px">Sin planos.</div>'}
+   <h3>🧾 Cotizaciones del arquitecto (${d.sc.length})</h3>${d.sc.map(s=>card('🧾',s.pdf.nombre,esc((s.nro?'Nº '+s.nro+' · ':'')+fFecha(s.llego||s.fecha)+' · '+(scE(s.estado||'pendiente')[1]||'')),`plcAbrirPdf('${s.id}')`)).join('')||'<div class="mut" style="font-size:12.5px;margin:0 4px 8px">Sin cotizaciones con archivo.</div>'}`,()=>verPlanosCliente(cid))}
+function plcAbrirPdf(sid){const s=solc(sid);if(!s||!s.pdf)return;if(s.pdf.fid&&AND&&AND.abrirArchivoPlano)return AND.abrirArchivoPlano(s.pdf.fid,s.pdf.nombre,s.pdf.mime||'application/pdf','ver','');const b=(window.__scPdf||{})[sid];if(b){const a=document.createElement('a');a.href='data:application/pdf;base64,'+b;a.download=s.pdf.nombre;a.click()}else toast('El archivo está en el teléfono')}
+/* accesos: menú Planos y ficha del cliente */
+const _abrirMenuPlanos155=abrirMenuPlanos;abrirMenuPlanos=function(){const r=_abrirMenuPlanos155.apply(this,arguments);try{const g=document.querySelector('#sbody [data-hub="pdc"]');if(g&&!document.querySelector('#sbody [data-hub="levpdc"]')){
+    const mk=(k,ic,col,t,s,fn)=>{const b=document.createElement('button');b.className='card tap row';b.dataset.hub=k;b.style.cssText='margin:0;border:0;gap:12px;text-align:left;padding:14px';b.innerHTML=`<span class="pi" style="background:${col};color:#fff;width:46px;height:46px;font-size:22px">${ic}</span><div class="grow" style="min-width:0"><b style="font-size:16px">${t}</b><div class="mut" style="font-size:12.5px">${s}</div></div>${ico('chev',18)}`;b.onclick=fn;return b};
+    const n=levConMedidas().length;g.after(mk('levpdc','📋','#0f766e','Proyecto desde un levantamiento',n?n+' levantamiento(s) con medidas: el área sin dibujar':'Arma el área con las medidas del levantamiento',()=>{pila.length=0;abrirLevAPdc()}));
+    const m=document.querySelector('#sbody [data-hub="mis"]');(m||g).after(mk('plcli','👤','#7b4bb7','Planos por cliente','Levantamientos, proyectos, versiones y cotizaciones de cada cliente',()=>{pila.length=0;abrirPlanosCliente()}))}}catch(e){}return r};
+const _verCli155=verCliente;verCliente=function(id){const r=_verCli155.apply(this,arguments);try{const d=planosDe(id);if(d.n&&!$('#clplanos')){const sb=$('#sbody')||$('#main');const b=document.createElement('button');b.id='clplanos';b.className='btn sec full';b.style.margin='8px 0';b.innerHTML='📐 Planos del cliente ('+d.n+')';b.onclick=()=>verPlanosCliente(id);const h=sb&&sb.querySelector('.perfil');if(h)h.after(b);else if(sb)sb.prepend(b)}}catch(e){}return r};
 
 /* ===== ajustes de la versión web (PWA) ===== */
 if(AND&&AND.web){
