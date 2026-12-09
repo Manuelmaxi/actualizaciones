@@ -738,7 +738,7 @@ function vAjustes(){
    <button class="btn full sec" onclick="exportCSV('productos')">📄 Exportar detalle de productos</button>
    <button class="btn full sec" onclick="exportCSV('pagos')">📄 Exportar pagos</button>
    <button class="btn full sec" onclick="exportCSV('clientes')">📄 Exportar clientes con balance</button></div>
-  ${AND&&AND.web?`<h3>Versión web</h3><div class="card"><b>Benderrack Vendedores web · v15.7</b><div class="mut" style="margin-top:4px">Se actualiza sola cuando la abres con internet y funciona sin internet. Tus datos se guardan en este navegador: haz copias de seguridad seguido (Ajustes → Copia de seguridad).</div>
+  ${AND&&AND.web?`<h3>Versión web</h3><div class="card"><b>Benderrack Vendedores web · v15.8</b><div class="mut" style="margin-top:4px">Se actualiza sola cuando la abres con internet y funciona sin internet. Tus datos se guardan en este navegador: haz copias de seguridad seguido (Ajustes → Copia de seguridad).</div>
    <div class="btns" style="margin-top:8px"><button class="btn" onclick="__instalarWeb()">📲 Instalar en este equipo</button><a class="btn sec" href="${esc(urlApkClientes().replace('Benderrack_Clientes.apk','Benderrack_Vendedores.apk')||'#')}" download>⬇ App para Android (APK)</a></div></div>
 `:`  <h3>Actualizaciones</h3><div class="card"><div class="row"><div class="grow"><b>Versión instalada:</b> ${AND&&AND.version?esc(AND.version()):'2.x'}<div class="mut">${otaKv('act_ultima')?'Última revisión: '+fHora(otaKv('act_ultima')):'Aún no se ha revisado'}</div></div></div>
    <label>Dirección del archivo de versiones (version.json)</label><input id="otau" value="${esc(otaKv('act_url')||OTA_URL_DEFECTO)}" placeholder="https://servidor.empresa.com/benderrack/version.json">
@@ -777,7 +777,7 @@ function vAjustes(){
   <h3>Copia en archivo</h3><div class="card"><div class="mut">${infoDatos()}</div><div class="mut">Guarda una copia en un archivo (Drive, Descargas, etc.).</div>
    <button class="btn full" onclick="backup()">💾 Guardar copia en archivo</button>
    <button class="btn full red" onclick="restaurar()">♻️ Restaurar desde archivo</button></div>
-  <div class="mut" style="text-align:center;margin-top:16px">${db.clientes.length} clientes · ${db.pedidos.length} pedidos · ${db.visitas.length} visitas · Benderrack Vendedores v15.7${AND&&AND.version?' · instalada '+esc(AND.version()):''}</div>`;
+  <div class="mut" style="text-align:center;margin-top:16px">${db.clientes.length} clientes · ${db.pedidos.length} pedidos · ${db.visitas.length} visitas · Benderrack Vendedores v15.8${AND&&AND.version?' · instalada '+esc(AND.version()):''}</div>`;
 }
 function csv(rows){return '﻿'+rows.map(r=>r.map(v=>{v=v==null?'':String(v);return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')}
 function exportCSV(t){
@@ -4425,7 +4425,7 @@ async function pintarMapa(F){try{await cargarLeaflet()}catch(e){const m=$('#mapa
   MAPA=L.map(el,{zoomControl:true,attributionControl:true,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false}).setView([18.7357,-70.1627],8);
   fondoMapa(MAPA,el,0);
   const B=[];F.forEach(x=>{const mk=L.circleMarker([x.g.lat,x.g.lng],{radius:x.t==='c'?8:7,color:'#fff',weight:2,fillColor:x.col,fillOpacity:.95}).addTo(MAPA);B.push([x.g.lat,x.g.lng]);
-    mk.bindPopup(`<b>${esc(x.n)}</b><br><span style="color:#6b7785">${x.t==='c'?'Cliente':'Prospecto'} · ${esc(x.sub)}</span><br><a href="#" onclick="${x.t==='c'?`verCliente('${x.id}')`:`verProspecto('${x.id}')`};return false">Ver ficha</a> · <a href="#" onclick="abrirEnlace('https://www.google.com/maps/dir/?api=1&destination=${x.g.lat},${x.g.lng}&travelmode=driving');return false">Google Maps</a> · <a href="#" onclick="abrirEnlace('https://waze.com/ul?ll=${x.g.lat},${x.g.lng}&navigate=yes');return false">Waze</a><br><a href="#" style="font-weight:700" onclick="${x.t==='c'?`navegarCliente('${x.id}')`:`navegarProspecto('${x.id}')`};return false">🧭 Navegar en la app</a>`)});
+    mk.bindPopup(`<b>${esc(x.n)}</b><br><span style="color:#6b7785">${x.t==='c'?'Cliente':'Prospecto'} · ${esc(x.sub)}</span><br><a href="#" onclick="${x.t==='c'?`verCliente('${x.id}')`:`verProspecto('${x.id}')`};return false">Ver ficha</a> · <a href="#" onclick="UB=null;cambiarUbic('${x.t==='c'?'c':'p'}','${x.id}');return false">Mover</a> · <a href="#" onclick="abrirEnlace('https://www.google.com/maps/dir/?api=1&destination=${x.g.lat},${x.g.lng}&travelmode=driving');return false">Google Maps</a> · <a href="#" onclick="abrirEnlace('https://waze.com/ul?ll=${x.g.lat},${x.g.lng}&navigate=yes');return false">Waze</a><br><a href="#" style="font-weight:700" onclick="${x.t==='c'?`navegarCliente('${x.id}')`:`navegarProspecto('${x.id}')`};return false">🧭 Navegar en la app</a>`)});
   if(mapaPos){L.circleMarker([mapaPos.lat,mapaPos.lng],{radius:9,color:'#fff',weight:3,fillColor:'#1877c9',fillOpacity:1}).addTo(MAPA).bindPopup('Estás aquí');B.push([mapaPos.lat,mapaPos.lng])}
   if(B.length===1)MAPA.setView(B[0],14);else if(B.length)MAPA.fitBounds(B,{padding:[28,28],maxZoom:15});setTimeout(()=>{try{MAPA.invalidateSize()}catch(e){}},200);window.__marcadores=F.length}
 async function mapaCercaDeMi(){toast('Buscando tu ubicación…');try{mapaPos=await obtenerGPS()}catch(e){return toast(e.message)}vMapa()}
@@ -11181,6 +11181,68 @@ const _abrirMenuPlanos155=abrirMenuPlanos;abrirMenuPlanos=function(){const r=_ab
     const n=levConMedidas().length;g.after(mk('levpdc','📋','#0f766e','Proyecto desde un levantamiento',n?n+' levantamiento(s) con medidas: el área sin dibujar':'Arma el área con las medidas del levantamiento',()=>{pila.length=0;abrirLevAPdc()}));
     const m=document.querySelector('#sbody [data-hub="mis"]');(m||g).after(mk('plcli','👤','#7b4bb7','Planos por cliente','Levantamientos, proyectos, versiones y cotizaciones de cada cliente',()=>{pila.length=0;abrirPlanosCliente()}))}}catch(e){}return r};
 const _verCli155=verCliente;verCliente=function(id){const r=_verCli155.apply(this,arguments);try{const d=planosDe(id);if(d.n&&!$('#clplanos')){const sb=$('#sbody')||$('#main');const b=document.createElement('button');b.id='clplanos';b.className='btn sec full';b.style.margin='8px 0';b.innerHTML='📐 Planos del cliente ('+d.n+')';b.onclick=()=>verPlanosCliente(id);const h=sb&&sb.querySelector('.perfil');if(h)h.after(b);else if(sb)sb.prepend(b)}}catch(e){}return r};
+
+/* ================= v15.8: cambiar la ubicación (clientes y prospectos) ================= */
+let UB=null;
+function ubObj(t,id){return t==='p'?prosp(id):cli(id)}
+function ubPos(t,o){return t==='p'?posPro(o):posCli(o)}
+function ubCoords(s){s=String(s||'').trim();if(!s)return null;let m;const P=[/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/,/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/,/[?&](?:q|ll|query|destination|center|daddr|sll)=(?:loc:)?(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/i,/geo:(-?\d+\.\d+),(-?\d+\.\d+)/i,/(-?\d{1,2}\.\d{3,})\s*[,; ]\s*(-?\d{1,3}\.\d{3,})/];
+  for(const r of P){m=s.match(r);if(m){const lat=+m[1],lng=+m[2];if(Math.abs(lat)<=90&&Math.abs(lng)<=180&&(lat||lng))return{lat:Math.round(lat*1e6)/1e6,lng:Math.round(lng*1e6)/1e6}}}return null}
+function ubDocs(t,o){if(t!=='c')return{pl:[],pr:[],ps:(o.clienteId&&cli(o.clienteId))?[cli(o.clienteId)]:[]};const v=norm(o.dir||''),igual=u=>!u||norm(u)===v;
+  return{pl:(db.planos||[]).filter(p=>p.clienteId===o.id&&igual(p.ubic)),pr:(db.proyectos||[]).filter(p=>p.clienteId===o.id&&igual(p.ubic)),ps:(db.prospectos||[]).filter(p=>p.clienteId===o.id)}}
+function ubVisitaLejos(c){const p=posCli(c);if(!p)return null;const v=db.visitas.filter(v=>v.clienteId===c.id&&v.estado==='realizada'&&v.gps&&v.gps.lat!=null&&(!c.ubicFecha||v.fecha>c.ubicFecha)).sort((a,b)=>b.fecha.localeCompare(a.fecha))[0];
+  if(!v)return null;const d=distM(p,v.gps);return d!=null&&d>500&&!(c.ubicNoMover||[]).includes(v.id)?{v,d}:null}
+function cambiarUbic(t,id){const o=ubObj(t,id);if(!o)return;
+  if(!UB||UB.t!==t||UB.id!==id){const p=ubPos(t,o);UB={t,id,dir:o.dir||'',gps:p?{lat:p.lat,lng:p.lng}:null,cambioGps:false,act:true}}
+  const p0=ubPos(t,o),D=ubDocs(t,o),nD=D.pl.length+D.pr.length+D.ps.length,H=(o.ubicHist||[]).slice().reverse(),g=UB.gps,dist=g&&p0&&UB.cambioGps?distM(p0,g):null;
+  abrirSheet('ubic','Cambiar ubicación',`<div class="card"><b>${esc(o.nombre||'')}</b><div class="mut" style="font-size:12.5px;margin-top:4px">Ahora: ${esc(o.dir||'sin dirección')}${p0?`<br>📍 GPS ${p0.lat}, ${p0.lng}${o.ubicFecha?' · guardado el '+fFecha(o.ubicFecha):''}`:'<br>Sin GPS guardado'}</div></div>
+   <label>Nueva dirección</label><textarea id="ubd" rows="2" placeholder="Calle, número, sector, ciudad">${esc(UB.dir)}</textarea>
+   <label>Punto en el mapa (GPS)</label>
+   <div class="card" id="ubg" style="padding:10px 12px;border-left:4px solid ${UB.cambioGps?'#1e8e3e':'var(--line)'}">${g?`📍 <b>${g.lat}, ${g.lng}</b>${UB.cambioGps?' · nuevo':''}${dist!=null?`<div class="mut" style="font-size:12px">A ${fDist(dist)} de la ubicación anterior</div>`:''}${g.acc?`<div class="mut" style="font-size:12px">Precisión ±${g.acc} m</div>`:''}`:'<span class="mut">Sin punto GPS: se usará la dirección para Maps y Waze.</span>'}</div>
+   <div class="btns"><button class="btn" id="ubaq">📍 Estoy aquí</button><button class="btn sec" id="ubmp">🗺 Elegir en el mapa</button></div>
+   <div class="row" style="gap:6px;margin-top:8px"><input id="ubl" class="grow" placeholder="Pega enlace de Maps/Waze o coordenadas"><button class="btn sec sm" id="ublb">Usar</button></div>
+   <div class="btns" style="margin-top:6px"><button class="btn sec sm" id="ubgm">🔎 Buscar la dirección en Google Maps</button>${g?'<button class="btn sec sm" id="ubqg">✖ Quitar el GPS</button>':''}</div>
+   <div class="mut" style="font-size:11.5px;margin:4px 2px">En Google Maps: deja el dedo sobre el sitio → Compartir → Copiar enlace, y pégalo arriba.</div>
+   ${nD?`<label class="row" style="color:var(--tx);gap:8px;margin-top:10px"><input type="checkbox" id="uba" style="width:auto" ${UB.act?'checked':''}> Cambiarla también en ${[D.pl.length?D.pl.length+' plano(s)/levantamiento(s)':'',D.pr.length?D.pr.length+' proyecto(s)':'',D.ps.length?(t==='c'?D.ps.length+' prospecto(s)':'su ficha de cliente'):''].filter(Boolean).join(', ')}</label>`:''}
+   <div class="mut" style="font-size:11.5px;margin:6px 2px">Las visitas, la ruta del día, el mapa de clientes, Waze y Google Maps usan la nueva ubicación al instante. La anterior queda en el historial.</div>
+   <button class="btn full" id="ubok" style="margin-top:8px">💾 Guardar nueva ubicación</button>
+   ${H.length?`<h3>Ubicaciones anteriores</h3><div class="card">${H.map((h,i)=>`<div class="row" style="gap:8px;padding:6px 0;${i?'border-top:1px solid var(--line)':''}"><div class="grow" style="min-width:0;font-size:13px">${esc(h.dir||'(sin dirección)')}${h.lat!=null?`<div class="mut" style="font-size:11.5px">📍 ${h.lat}, ${h.lng}</div>`:''}<div class="mut" style="font-size:11.5px">Hasta ${fFecha(h.hasta)}</div></div><button class="btn sec sm" data-uh="${H.length-1-i}">Volver a esta</button></div>`).join('')}</div>`:''}`,()=>cambiarUbic(t,id));
+  const keep=()=>{UB.dir=$('#ubd').value;if($('#uba'))UB.act=$('#uba').checked};
+  const ponG=(gg,msg)=>{keep();UB.gps={lat:+gg.lat,lng:+gg.lng,acc:gg.acc};UB.cambioGps=true;if(msg)toast(msg);cambiarUbic(t,id)};
+  $('#ubaq').onclick=async()=>{toast('Buscando tu ubicación…');try{ponG(await obtenerGPS(),'Punto tomado de donde estás')}catch(e){toast(e.message)}};
+  $('#ubmp').onclick=()=>{keep();ubMapa(t,id)};
+  $('#ubgm').onclick=()=>{const d=$('#ubd').value.trim()||o.nombre;abrirEnlace('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(d+', República Dominicana'))};
+  $('#ublb').onclick=async()=>{const s=$('#ubl').value.trim();if(!s)return toast('Pega el enlace o las coordenadas');let c=ubCoords(s);
+    if(!c&&/^https?:\/\//i.test(s)){toast('⏳ Abriendo el enlace…');try{const r=await otaGet(s);c=ubCoords(r&&r.t)}catch(e){}}
+    if(!c)return alert('No encontré las coordenadas en ese enlace.\n\nEn Google Maps deja el dedo sobre el sitio hasta que salga el pin, copia los números que aparecen (ej. 18.4861, -69.9312) y pégalos aquí.');ponG(c,'Punto tomado del enlace')};
+  if($('#ubqg'))$('#ubqg').onclick=()=>{keep();UB.gps=null;UB.cambioGps=true;cambiarUbic(t,id)};
+  document.querySelectorAll('#sbody [data-uh]').forEach(b=>b.onclick=()=>{const h=(o.ubicHist||[])[+b.dataset.uh];if(!h)return;keep();UB.dir=h.dir||'';UB.gps=h.lat!=null?{lat:h.lat,lng:h.lng}:null;UB.cambioGps=true;cambiarUbic(t,id)});
+  $('#ubok').onclick=()=>{keep();ubGuardar(t,id)}}
+function ubGuardar(t,id){const o=ubObj(t,id);if(!o||!UB)return;const p0=ubPos(t,o),dir=UB.dir.trim(),g=UB.cambioGps?UB.gps:p0;
+  const cambio=dir!==(o.dir||'')||UB.cambioGps&&JSON.stringify(g&&[g.lat,g.lng])!==JSON.stringify(p0&&[p0.lat,p0.lng]);if(!cambio){UB=null;cerrarSheet();return toast('Sin cambios')}
+  const D=ubDocs(t,o);o.ubicHist=(o.ubicHist||[]).concat([{dir:o.dir||'',lat:p0?p0.lat:null,lng:p0?p0.lng:null,desde:o.ubicFecha||'',hasta:hoy()}]).slice(-10);
+  const aplicar=(x,tt)=>{x.dir=dir;if(tt==='p'){x.gps=g?{lat:g.lat,lng:g.lng,acc:g.acc}:null}else{if(g){x.lat=g.lat;x.lng=g.lng}else{delete x.lat;delete x.lng}}x.ubicFecha=hoy()};
+  aplicar(o,t);let n=0;
+  if(UB.act){D.pl.forEach(p=>{p.ubic=dir;if(g)p.gps=g.lat+','+g.lng;n++});D.pr.forEach(p=>{p.ubic=dir;n++});D.ps.forEach(x=>{aplicar(x,t==='c'?'p':'c');n++})}
+  UB=null;save();cerrarSheet();toast('📍 Ubicación actualizada'+(n?' · también en '+n+' registro(s)':''));refrescarTop()}
+async function ubMapa(t,id){const o=ubObj(t,id);abrirSheet('ubmapa','Elegir en el mapa',`<div class="mut" style="font-size:12.5px;margin-bottom:6px">Toca el mapa o arrastra el pin hasta la nueva ubicación.</div><div id="ubm" style="height:58vh;border-radius:12px;overflow:hidden;background:#e8edf3"></div>
+   <div class="mut" id="ubmt" style="font-size:12px;margin:6px 2px"></div><div class="btns"><button class="btn sec" id="ubmy">📍 Ir a donde estoy</button><button class="btn" id="ubmok">✔ Usar este punto</button></div>`,()=>ubMapa(t,id));
+  try{await cargarLeaflet()}catch(e){$('#ubm').innerHTML='<div class="mut" style="padding:20px;text-align:center">No se pudo cargar el mapa. Revisa tu internet o pega un enlace de Google Maps.</div>';return}
+  const el=$('#ubm');if(!el)return;const c0=UB&&UB.gps||ubPos(t,o),M=L.map(el,{zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false}).setView(c0?[c0.lat,c0.lng]:[18.4861,-69.9312],c0?16:11);fondoMapa(M,el,0);
+  const mk=L.marker(c0?[c0.lat,c0.lng]:M.getCenter(),{draggable:true}).addTo(M);let sel=c0?{lat:c0.lat,lng:c0.lng}:null;
+  const pon=ll=>{sel={lat:Math.round(ll.lat*1e6)/1e6,lng:Math.round(ll.lng*1e6)/1e6};mk.setLatLng(ll);$('#ubmt').textContent='Punto: '+sel.lat+', '+sel.lng+(c0?' · a '+fDist(distM(c0,sel))+' del anterior':'')};
+  M.on('click',e=>pon(e.latlng));mk.on('dragend',()=>pon(mk.getLatLng()));window.__ubMapa={M,pon};setTimeout(()=>{try{M.invalidateSize()}catch(e){}},250);
+  $('#ubmy').onclick=async()=>{try{const g=await obtenerGPS();M.setView([g.lat,g.lng],17);pon({lat:g.lat,lng:g.lng})}catch(e){toast(e.message)}};
+  $('#ubmok').onclick=()=>{if(!sel)return toast('Toca el mapa para marcar el sitio');UB.gps=sel;UB.cambioGps=true;cerrarSheet();refrescarTop()}}
+function ubUsarVisita(cid,vid){const c=cli(cid),v=db.visitas.find(x=>x.id===vid);if(!c||!v||!v.gps)return;UB={t:'c',id:cid,dir:c.dir||'',gps:{lat:v.gps.lat,lng:v.gps.lng},cambioGps:true,act:true};cambiarUbic('c',cid)}
+function ubNoMover(cid,vid){const c=cli(cid);c.ubicNoMover=(c.ubicNoMover||[]).concat(vid);save();refrescarTop()}
+bloqueUbicCli=function(c){const p=posCli(c),lj=ubVisitaLejos(c);
+  return `${lj?`<div class="alerta" style="margin-top:8px"><span class="ai" style="background:#e8892f1f;color:#e8892f">${ico('map',20)}</span><div class="grow"><b>¿Se mudó?</b><div class="mut" style="font-size:12.5px">La visita del ${fFecha(lj.v.fecha)} se registró a ${fDist(lj.d)} de su ubicación guardada.</div>
+    <div class="btns" style="margin-top:6px"><button class="btn sm" onclick="ubUsarVisita('${c.id}','${lj.v.id}')">Usar esa ubicación</button><button class="btn sec sm" onclick="ubNoMover('${c.id}','${lj.v.id}')">No se mudó</button></div></div></div>`:''}
+   <div class="btns" style="margin-top:8px">${p||c.dir?`<button class="btn" onclick="navegarCliente('${c.id}')">🧭 Navegar</button><button class="btn sec" onclick="abrirMaps(cli('${c.id}'))">🗺 Cómo llegar</button><button class="btn sec" onclick="abrirWaze(cli('${c.id}'))">Waze</button>`:''}${p?'':`<button class="btn sec" onclick="guardarUbicCli('${c.id}')">📍 Guardar ubicación aquí</button>`}<button class="btn sec" id="ubcb" onclick="UB=null;cambiarUbic('c','${c.id}')">${p?'📍 Cambiar ubicación':'✏️ Cambiar ubicación'}</button></div>
+   ${p?`<div class="mut" style="font-size:12px;margin-top:4px">📍 Ubicación GPS guardada${c.ubicFecha?' el '+fFecha(c.ubicFecha):''}${(c.ubicHist||[]).length?' · '+c.ubicHist.length+' anterior(es)':''}</div>`:''}`};
+{const _fc=fichaCliente;fichaCliente=function(c){return _fc(c).replace(/(<div class="mut" style="font-size:12px">Dirección<\/div>[\s\S]*?<div class="row" style="gap:6px;flex:none">)/,`$1${bAcc('pen',`UB=null;cambiarUbic('c','${c.id}')`,'Cambiar ubicación')}`)}}
+{const _vp=verProspecto;verProspecto=function(id,tras){const r=_vp.apply(this,arguments);const p=prosp(id);if(p&&!$('#ubpb')){const b=[...document.querySelectorAll('#sbody button')].find(b=>/Editar datos/.test(b.textContent));if(b)b.insertAdjacentHTML('afterend',` <button class="btn sec sm" id="ubpb" style="margin-top:6px" onclick="UB=null;cambiarUbic('p','${id}')">📍 Cambiar ubicación</button>`)}return r}}
 
 /* ===== ajustes de la versión web (PWA) ===== */
 if(AND&&AND.web){

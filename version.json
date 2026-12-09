@@ -1,9 +1,9 @@
 {
   "vendedores": {
-    "versionCode": 149,
-    "versionName": "15.7",
+    "versionCode": 150,
+    "versionName": "15.8",
     "apk": "Benderrack_Vendedores.apk",
-    "notas": "Planos: del levantamiento al plano, ajustar al espacio, plano con formato Bender, comparar con la cotización y planos por cliente con versiones."
+    "notas": "Cambiar ubicación: cuando un cliente o prospecto se muda, nueva dirección y GPS (estoy aquí, mapa o enlace de Google Maps), historial y aviso «¿Se mudó?»."
   },
   "clientes": {
     "versionCode": 8,
