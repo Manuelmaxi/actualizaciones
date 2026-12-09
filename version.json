@@ -1,9 +1,9 @@
 {
   "vendedores": {
-    "versionCode": 151,
-    "versionName": "15.9",
+    "versionCode": 152,
+    "versionName": "16.0",
     "apk": "Benderrack_Vendedores.apk",
-    "notas": "Día a día: Mi día, modo manejo, aviso al salir de un cliente, widget en la pantalla del teléfono, seguimiento de cotizaciones a los 3, 7 y 15 días y respaldo diario."
+    "notas": "Más práctica: barra Hoy · Clientes · Cotizar · Planos · Más, Hoy con lo pendiente, comando de voz, aprobación de la gerencia, Oportunidades, Planos «¿qué tienes?» y uso de la app."
   },
   "clientes": {
     "versionCode": 8,

@@ -738,7 +738,7 @@ function vAjustes(){
    <button class="btn full sec" onclick="exportCSV('productos')">📄 Exportar detalle de productos</button>
    <button class="btn full sec" onclick="exportCSV('pagos')">📄 Exportar pagos</button>
    <button class="btn full sec" onclick="exportCSV('clientes')">📄 Exportar clientes con balance</button></div>
-  ${AND&&AND.web?`<h3>Versión web</h3><div class="card"><b>Benderrack Vendedores web · v15.9</b><div class="mut" style="margin-top:4px">Se actualiza sola cuando la abres con internet y funciona sin internet. Tus datos se guardan en este navegador: haz copias de seguridad seguido (Ajustes → Copia de seguridad).</div>
+  ${AND&&AND.web?`<h3>Versión web</h3><div class="card"><b>Benderrack Vendedores web · v16.0</b><div class="mut" style="margin-top:4px">Se actualiza sola cuando la abres con internet y funciona sin internet. Tus datos se guardan en este navegador: haz copias de seguridad seguido (Ajustes → Copia de seguridad).</div>
    <div class="btns" style="margin-top:8px"><button class="btn" onclick="__instalarWeb()">📲 Instalar en este equipo</button><a class="btn sec" href="${esc(urlApkClientes().replace('Benderrack_Clientes.apk','Benderrack_Vendedores.apk')||'#')}" download>⬇ App para Android (APK)</a></div></div>
 `:`  <h3>Actualizaciones</h3><div class="card"><div class="row"><div class="grow"><b>Versión instalada:</b> ${AND&&AND.version?esc(AND.version()):'2.x'}<div class="mut">${otaKv('act_ultima')?'Última revisión: '+fHora(otaKv('act_ultima')):'Aún no se ha revisado'}</div></div></div>
    <label>Dirección del archivo de versiones (version.json)</label><input id="otau" value="${esc(otaKv('act_url')||OTA_URL_DEFECTO)}" placeholder="https://servidor.empresa.com/benderrack/version.json">
@@ -777,7 +777,7 @@ function vAjustes(){
   <h3>Copia en archivo</h3><div class="card"><div class="mut">${infoDatos()}</div><div class="mut">Guarda una copia en un archivo (Drive, Descargas, etc.).</div>
    <button class="btn full" onclick="backup()">💾 Guardar copia en archivo</button>
    <button class="btn full red" onclick="restaurar()">♻️ Restaurar desde archivo</button></div>
-  <div class="mut" style="text-align:center;margin-top:16px">${db.clientes.length} clientes · ${db.pedidos.length} pedidos · ${db.visitas.length} visitas · Benderrack Vendedores v15.9${AND&&AND.version?' · instalada '+esc(AND.version()):''}</div>`;
+  <div class="mut" style="text-align:center;margin-top:16px">${db.clientes.length} clientes · ${db.pedidos.length} pedidos · ${db.visitas.length} visitas · Benderrack Vendedores v16.0${AND&&AND.version?' · instalada '+esc(AND.version()):''}</div>`;
 }
 function csv(rows){return '﻿'+rows.map(r=>r.map(v=>{v=v==null?'':String(v);return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')}
 function exportCSV(t){
@@ -11111,7 +11111,7 @@ async function pdcPlanoBender(id){const x=pdcG(id),A=pdcAcomodar(x),S=A.S,T=A.to
   caja(40,(yy)=>{T_('VENDEDOR',cx0+cw/2,yy+9,{s:6,c:GR});T_(E.facN||'—',cx0+cw/2,yy+19,{s:7});if(E.facT)T_('CEL. '+E.facT,cx0+cw/2,yy+28,{s:6})});
   caja(40,(yy)=>{T_('OFICINA',cx0+cw/2,yy+9,{s:6,c:GR});if(E.tel)T_('TEL. '+E.tel,cx0+cw/2,yy+19,{s:6.5})});
   caja(22,(yy)=>{T_('CAD.  '+(x.cad||''),cx0+8,yy+11,{s:6.5,a:'left'})});caja(22,(yy)=>{T_('COTIZACIÓN NO.  '+(x.cotNo||''),cx0+8,yy+11,{s:5.8,a:'left'})});
-  caja(46,(yy,h)=>{T_('BORRADOR',cx0+cw/2,yy+13,{b:1,s:8,c:[192,0,0]});T_('No verificado; validar antes de actuar. Diseño y capacidades sujetos a validación estructural.',cx0+cw/2,yy+22,{s:5,w:cw-14,c:[192,0,0]})});
+  caja(46,(yy,h)=>{const ap=window.__pbAprob;if(ap){T_('APROBADO',cx0+cw/2,yy+13,{b:1,s:8,c:[30,142,62]});T_('Por '+ap.por+' ('+ap.rol+') · '+fFecha(ap.fecha)+'. Validación estructural recibida.',cx0+cw/2,yy+22,{s:5,w:cw-14,c:[30,142,62]})}else{T_('BORRADOR',cx0+cw/2,yy+13,{b:1,s:8,c:[192,0,0]});T_('No verificado; validar antes de actuar. Diseño y capacidades sujetos a validación estructural.',cx0+cw/2,yy+22,{s:5,w:cw-14,c:[192,0,0]})}});
   const cajY=y;caja(H-24-y,(yy,h)=>{T_('ESCALA GRÁFICA',cx0+cw/2,yy+h-8,{s:6,c:GR})});
   /* planta */const im=await pdcPng(pdcSvg(x,A,{px:2400}),2400);const ax=34,ay=34,aw=cx0-ax-12,ah=330;let w=aw,h=w*im.r;if(h>ah){h=ah;w=h/im.r}doc.addImage(im.url,'PNG',ax+(aw-w)/2,ay,w,h);
   {const G=A.G,WW=G.ancho*100,HH=G.largo*100,fs=Math.max(24,Math.min(150,Math.max(WW,HH)/48)),mm=Math.round(fs*4.2),ptm=w/(G.ancho+2*mm/100),bl=[1,2,5,10,20].find(v=>v*ptm>=25)||20,L=bl*ptm,bx=cx0+cw/2-L/2,by=H-24-22;doc.setDrawColor(0);doc.setLineWidth(2);doc.line(bx,by,bx+L,by);doc.setLineWidth(0.5);doc.line(bx,by-3,bx,by+3);doc.line(bx+L,by-3,bx+L,by+3);T_(bl+' m',cx0+cw/2,by-5,{s:6})}
@@ -11353,6 +11353,186 @@ function respSubir(n){const c=sopCfg();if(!(AND&&AND.subirArchivoB64)||!c.tipo||
    :`<div class="mut" style="font-size:12px;margin-top:6px">Si configuras el servidor de la compañía (Ajustes → Fotos de soporte), cada copia se sube sola allí. Si no, «Mi día» te recuerda cada semana enviarla a OneDrive.</div>`;
   return h.replace(/<\/div>\s*$/,extra+'</div>')}}
 {const _bav=bloqueAvisos;bloqueAvisos=function(){return _bav.apply(this,arguments)+bloqueSalida()}}
+
+/* ================= v16.0: más práctica — barra de 5, Hoy = Mi día, Más, uso de la app, voz para todo, aprobación, Oportunidades, Planos «¿Qué tienes?» ================= */
+/* ---- contador de uso (solo en este teléfono) ---- */
+function usoDb(){return kvJ('uso')||{}}
+function usoMarca(k){if(!k)return;try{const U=usoDb(),H=hoy();if(!kvGet('uso_desde'))kvSet('uso_desde',H);const o=U[k]||{n:0};o.n++;o.u=H;U[k]=o;kvSet('uso',JSON.stringify(U))}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mk],[data-hub],#nav button,[data-uso]');if(!b)return;
+  const k=b.dataset.uso||(b.dataset.mk?'mk:'+b.dataset.mk:b.dataset.hub?'hub:'+b.dataset.hub:b.dataset.v?'v:'+b.dataset.v:b.dataset.nv?'nv:'+b.dataset.nv:'');usoMarca(k)},true);
+const usoN=k=>(usoDb()[k]||{}).n||0;
+/* ---- catálogo de funciones (para Inicio, Más y Uso) ---- */
+const MAS_VISTAS=[['correos','mail','#24559b','Correos'],['captacion','target','#c2417a','Captación'],['reportes','chart','#16233f','Reportes'],['catalogo','cart','#b45309','Catálogo'],['ajustes','gear','#44546a','Ajustes']];
+const MAS_EXTRA=()=>[{k:'oport',l:'Oportunidades',html:null},{k:'uso',l:'Uso de la app'},{k:'probar',l:'Probar funciones'}];
+function catalogo(){const d=document.createElement('div');d.innerHTML=_try(()=>accionesInicio(),'');const M={};
+  d.querySelectorAll('[data-mk]').forEach(b=>{const k=b.dataset.mk;if(k==='cweb'||k==='brack')return;M['mk:'+k]={k:'mk:'+k,l:(b.querySelector('.mpl')||b.querySelector('div b')||b).textContent.trim(),html:b.outerHTML}});
+  const bt=(dk,ic,col,t,on)=>`<button data-mk="${dk}" onclick="${on}" class="mpb"><span class="mpi" style="background:${col};color:#fff">${ic.length>2?ico(ic,22):'<span style="font-size:22px">'+ic+'</span>'}</span><span class="mpl">${esc(t)}</span></button>`;
+  const nb=_try(()=>brNuevas(),0);M['mk:oport']={k:'mk:oport',l:'Oportunidades',html:bt('oport','🌐','#0e7490','Oportunidades',"pila.length=0;abrirOportunidades()").replace('</span><span class="mpl">',(nb?`<b class="mpn">${nb}</b>`:'')+'</span><span class="mpl">')};
+  MAS_VISTAS.forEach(([v,ic,col,t])=>{M['mk:v-'+v]={k:'mk:v-'+v,l:t,html:bt('v-'+v,ic,col,t,`cerrarTodo();vista='${v}';busq='';render()`)}});
+  M['mk:uso']={k:'mk:uso',l:'Uso de la app',html:bt('uso','📊','#7b4bb7','Uso de la app','pila.length=0;abrirUso()')};
+  M['mk:probar']={k:'mk:probar',l:'Probar funciones',html:bt('probar','🧪','#0f766e','Probar funciones','pila.length=0;abrirProbar()')};
+  return M}
+const masOcultos=()=>kvJ('mas_ocultos')||[];
+const COT_KEYS=['mk:arq','mk:cot','mk:ped','mk:pend','mk:cobros','mk:proy','mk:pres','mk:calc'];
+const FAV_DEF=['mk:visitas','mk:agendap','mk:pend','mk:arq','mk:cot','mk:planos','mk:clientes','mk:oport','mk:calc'];
+function favoritos(){const M=catalogo(),oc=masOcultos(),L=Object.values(M).filter(x=>!oc.includes(x.k)&&!['mk:uso','mk:probar','mk:v-ajustes'].includes(x.k));
+  L.sort((a,b)=>usoN(b.k)-usoN(a.k)||(FAV_DEF.indexOf(a.k)<0?99:FAV_DEF.indexOf(a.k))-(FAV_DEF.indexOf(b.k)<0?99:FAV_DEF.indexOf(b.k)));return L.slice(0,8)}
+const grid=L=>`<div class="mp mp-compacto mp-${menuCfg().color}"><div class="mpr">${L.map(x=>x.html).join('')}</div></div>`;
+/* ---- barra de abajo: Hoy · Clientes · Cotizar · Planos · Más ---- */
+const navSimple=()=>kvGet('nav_simple')!=='0';
+(function(){const st=document.createElement('style');st.textContent=`html.nav5 #nav button[data-v]:not([data-v="inicio"]):not([data-v="clientes"]){display:none!important}html:not(.nav5) #nav button[data-nv]{display:none!important}#nav button[data-nv].on{color:var(--pri,#283a84)}
+  .vozb{position:absolute;right:62px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:#ffffff22;color:#fff;font-size:19px;display:flex;align-items:center;justify-content:center}`;document.head.appendChild(st);
+  const nav=$('#nav');if(!nav)return;try{if(!I18N['Cotizar'])I18N['Cotizar']=['Quote','Котировать'];if(!I18N['Planos'])I18N['Planos']=['Plans','Планы']}catch(e){}
+  [['cotizar','doc','Cotizar','abrirCotizar()'],['planos','layers','Planos','pila.length=0;abrirMenuPlanos()'],['mas','grid','Más','abrirMas()']].forEach(([k,ic,t,f])=>{const b=document.createElement('button');b.dataset.nv=k;b.innerHTML=`<span>${ico(ic,22)}</span>${t}`;b.onclick=()=>{try{cerrarTodo()}catch(e){}(new Function(f))()};nav.appendChild(b)});
+  const hd=document.querySelector('body>header');if(hd&&!$('#vozb')){const v=document.createElement('button');v.id='vozb';v.className='nbell';v.title='Dile a la app qué hacer';v.textContent='🎤';v.dataset.uso='voz';v.onclick=()=>vozComando(v);const nb=$('#nbell');if(nb)hd.insertBefore(v,nb);else hd.appendChild(v)}
+  document.documentElement.classList.toggle('nav5',navSimple())})();
+function abrirCotizar(){const M=catalogo(),oc=masOcultos(),L=COT_KEYS.map(k=>M[k]).filter(x=>x&&!oc.includes(x.k));
+  abrirSheet('cotizar','Cotizar y vender',`${grid(L)}<div class="mut" style="font-size:12px;margin:8px 4px">Las cotizaciones, precios y plazos se aprueban con la gerencia antes de enviarlos al cliente.</div>`,abrirCotizar)}
+function abrirMas(){const M=catalogo(),oc=masOcultos(),usados=new Set(COT_KEYS),G=[['En la calle',['mk:visitas','mk:agendap','mk:itt','mk:foto','mk:wa']],['Clientes y ventas',['mk:clientes','mk:oport','mk:v-captacion','mk:v-correos']],['Herramientas',['mk:planos','mk:qr','mk:calc','mk:v-catalogo','mk:v-reportes']],['La app',['mk:uso','mk:probar','mk:v-ajustes']]];
+  G.forEach(g=>g[1].forEach(k=>usados.add(k)));const resto=Object.keys(M).filter(k=>!usados.has(k)&&!oc.includes(k));if(resto.length)G[2][1]=G[2][1].concat(resto);
+  abrirSheet('mas','Más',G.map(([t,ks])=>{const L=ks.map(k=>M[k]).filter(x=>x&&!oc.includes(x.k));return L.length?`<h3>${t}</h3><div class="card" style="padding:6px">${grid(L)}</div>`:''}).join('')+(oc.length?`<div class="mut" style="font-size:12px;margin:8px 4px">${oc.length} función(es) oculta(s). <a href="#" onclick="abrirUso();return false">Ver en «Uso de la app»</a></div>`:''),abrirMas)}
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{document.documentElement.classList.toggle('nav5',navSimple());{const ini=document.querySelector('#nav [data-v="inicio"]');if(ini&&ini.lastChild&&ini.lastChild.nodeType===3){const t=navSimple()?'Hoy':'Inicio';ini.lastChild.textContent=typeof trTexto==='function'?trTexto(t):t}}document.querySelectorAll('#nav [data-nv]').forEach(b=>b.classList.remove('on'));
+  if(vista==='inicio'&&navSimple()){const m=$('#main');if(m){m.querySelectorAll('.mailini,#midiab').forEach(e=>e.remove());const mp=m.querySelector('.mp');const d=document.createElement('div');d.id='hoyb';d.innerHTML=hoyHtml();
+    if(mp){mp.replaceWith(d)}else{const h=m.querySelector('.hero');if(h)h.after(d);else m.prepend(d)};m.querySelectorAll('h3.hi').forEach(h=>{if(/recordatorios|visitas|pr[oó]ximas entregas|notas/i.test(h.textContent)){const g=h.nextElementSibling;if(g&&/grid|card/.test(g.className))g.remove();h.remove()}});m.querySelectorAll('.alertas>*').forEach(a=>{if(/Ruta de hoy/.test(a.textContent))a.remove()});m.querySelectorAll('.grid').forEach(g=>{if(!g.textContent.trim())g.remove()})}}}catch(e){console.log('nav5',e)}return r}}
+/* ---- Hoy: Mi día dentro de Inicio + lo que más usas ---- */
+function hoyHtml(){const D=miDiaDatos(),H=hoy(),sc=scHoy(),fila=(on,ic,t,s,btn)=>`<div class="row" style="gap:10px;padding:8px 0;border-top:1px solid var(--line)"><span style="font-size:19px">${ic}</span><div class="grow tap" style="min-width:0" onclick="${on}"><b class="ell" style="display:block;font-size:14px">${t}</b>${s?`<div class="mut ell" style="font-size:12px">${s}</div>`:''}</div>${btn||''}</div>`;
+  const items=[].concat(D.vis.map(v=>{const c=cli(v.clienteId)||{};return fila(`verVisita('${v.id}')`,'📍',(v.hora?v.hora+' · ':'')+esc(c.nombre||'Cliente'),esc([v.motivo,c.dir].filter(Boolean).join(' · ')),posCli(c)?`<button class="btn sec sm" onclick="navegarCliente('${c.id}')">🧭</button>`:'')}),
+    sc.map(x=>{const c=cli(x.clienteId)||{};return fila(`scForm('${x.id}')`,'🔔','Seguir: '+esc(scCli(x)),scEtapa(x),c.tel?`<button class="btn sm" style="background:#25d366" onclick="scSegCliente('${x.id}')">WhatsApp</button>`:'')}),
+    D.seg.map(q=>{const c=cli(q.clienteId)||{};return fila(`verCotizacion('${q.id}')`,'🔔','Seguir: '+esc(c.nombre||'')+' · '+esc(numCot(q)),'',c.tel?`<button class="btn sm" style="background:#25d366" onclick="recordarCot('${q.id}')">WhatsApp</button>`:'')}),
+    D.tar.map(n=>fila(`formNota('${n.id}')`,n.prio?'❗':'📝',esc(n.titulo||String(n.texto||'').split('\n')[0]),n.recordar<H?'<span style="color:var(--bad)">Atrasada</span>':'Hoy'+(n.hora?' · '+n.hora:''),'')),
+    D.ent.map(p=>fila(`verPedido('${p.id}')`,'📦','Entrega: '+esc((cli(p.clienteId)||{}).nombre||''),fFecha(p.fechaEntrega),'')),
+    D.esp.map(g=>fila('abrirEspera()','📲','Llegó: '+esc(g.m),g.A.length+' cliente(s) por avisar','')));
+  const n=items.length,max=7;
+  return `<div class="card" id="hoycard" style="border-left:4px solid #e8892f"><div class="row" style="gap:8px"><b class="grow" style="font-size:16px">☀️ Hoy${n?' · '+n+' pendiente(s)':''}</b><button class="btn sec sm" data-uso="manejo" onclick="abrirManejo()">🚗 Manejo</button>${D.vis.length?`<button class="btn sm" data-uso="ruta" onclick="navegarRutaDia()">▶ Ruta</button>`:''}</div>
+    ${n?items.slice(0,max).join('')+(n>max?`<button class="btn sec full sm" style="margin-top:6px" onclick="pila.length=0;abrirMiDia()">Ver todo (${n})</button>`:''):'<div class="mut" style="padding:6px 0">Nada pendiente para hoy 👍 Toca 🎤 arriba para decirle a la app qué hacer.</div>'}
+    ${D.resp>=7?`<div class="row tap" style="gap:10px;padding:8px 0;border-top:1px solid var(--line)" onclick="respFuera()"><span style="font-size:19px">💾</span><div class="grow"><b style="font-size:14px">Saca una copia fuera del teléfono</b><div class="mut" style="font-size:12px">Toca para enviarla a OneDrive o al correo</div></div></div>`:''}</div>
+   <div class="card" style="padding:8px 6px"><div class="row" style="padding:0 6px"><b class="grow" style="font-size:13px;color:var(--mut)">LO QUE MÁS USAS</b><a href="#" style="font-size:13px" onclick="abrirMas();return false">Todo ›</a></div>${grid(favoritos())}</div>`}
+/* cotizaciones del arquitecto ya enviadas al cliente: seguimiento 3 · 7 · 15 */
+const scBase=x=>x.enviadoCli||x.fecha||hoy();
+function scEtapa(x){const n=(x.segs||[]).length;return(n<3?['1er','2do','3er'][n]+' seguimiento':'Último seguimiento hecho')+' · enviada '+fFecha(scBase(x))}
+function scProx(x){const n=(x.segs||[]).length;if(!segAuto())return addD(hoy(),3);if(n>=3)return'';let f=addD(scBase(x),SEG_ESC[n]);if(f<=hoy())f=addD(hoy(),2);return f}
+function scHoy(){return _try(()=>solcots().filter(x=>SC_CLI.includes(x.estado)&&x.proxSeg&&x.proxSeg<=hoy()),[])}
+scSegCliente=function(id){const x=solc(id);if(!x)return;const c=cli(x.clienteId)||{},n=(x.segs||[]).length,nom=c.contacto?' '+scPrimer(c.contacto):'',de=x.desc?' de '+x.desc.slice(0,70):'';
+  const msg=n===0||!segAuto()?`Buenas${nom}, le escribo para saber si pudo revisar la cotización${de} que le enviamos el ${fFecha(scBase(x))}. ¿Tiene alguna pregunta o le hacemos algún ajuste? Quedo atento.`
+   :n===1?`Buenas${nom}, ¿pudo revisar la cotización${de}? Si necesita algún ajuste en medidas, cantidades o sistema, con gusto la adaptamos.`
+   :`Buenas${nom}, le escribo una última vez por la cotización${de}. ¿Seguimos adelante con el proyecto o lo dejamos para más adelante? Quedo atento.`;
+  (x.segs=x.segs||[]).push(Date.now());x.proxSeg=scProx(x);x.editado=Date.now();save();programarAvisos();abrirWa(c.tel||'',msg);setTimeout(()=>{const t=pila[pila.length-1];if(t&&t.key==='solc')pintarSolCot();if(vista==='inicio'&&!pila.length)render()},500)};
+{const _se=scEstado;scEstado=function(id,v){const x=solc(id),antes=x&&x.estado;const r=_se.apply(this,arguments);try{if(x&&v==='enviada'&&antes!=='enviada'&&segAuto()){x.proxSeg=addD(scBase(x),SEG_ESC[0]);save()}}catch(e){}return r}}
+{const _md=miDiaDatos;miDiaDatos=function(){const D=_md.apply(this,arguments);try{const s=scHoy();D.sc=s;D.n+=s.length}catch(e){}return D}}
+{const _amd=abrirMiDia;abrirMiDia=function(){const r=_amd.apply(this,arguments);try{const s=scHoy();if(s.length&&!$('#mdsc')){const d=document.createElement('div');d.id='mdsc';d.innerHTML=`<h3>🔔 Seguimiento de cotizaciones enviadas</h3><div class="card" style="padding:4px 12px">${s.map(x=>{const c=cli(x.clienteId)||{};return `<div class="row" style="gap:10px;padding:9px 0;border-top:1px solid var(--line)"><span style="font-size:20px">🧾</span><div class="grow tap" style="min-width:0" onclick="scForm('${x.id}')"><b class="ell" style="display:block;font-size:14px">${esc(scCli(x))}</b><div class="mut ell" style="font-size:12px">${esc(scEtapa(x))}</div></div>${c.tel?`<button class="btn sm" style="background:#25d366" onclick="scSegCliente('${x.id}')">WhatsApp</button>`:''}</div>`}).join('')}<div class="mut" style="font-size:11.5px;padding:6px 0">El mensaje sale listo en WhatsApp: revísalo antes de enviarlo.</div></div>`;const b=$('#sbody .btns');if(b)b.after(d)}}catch(e){}return r}}
+/* ---- Oportunidades = Clientes web + Buscan racks ---- */
+function abrirOportunidades(){const nb=_try(()=>brNuevas(),0),nc=_try(()=>cwNuevas(),0);menuHub('oport','Oportunidades',[
+  {k:'cweb',i:'chart',c:'#0e7490',t:'Inversiones en RD',s:'Zonas francas y empresas que invierten o se amplían',n:nc,f:'pila.length=0;abrirClientesWeb()'},
+  {k:'brack',i:'rack',c:'#b45309',t:'Buscan racks',s:'Licitaciones de estanterías y señales de compra',n:nb,f:'pila.length=0;abrirBuscanRacks()'}])}
+{const _mh=menuHub;menuHub=function(key,titulo,ops){try{if(key==='cli'){ops=ops.filter(o=>o&&o.k!=='cweb'&&o.k!=='brack');ops.push({k:'oport',i:'chart',c:'#0e7490',t:'Oportunidades',s:'Inversiones en RD y licitaciones de racks',f:'pila.length=0;abrirOportunidades()'})}
+  if(key==='vis')ops=ops.filter(o=>o&&o.k!=='agenda');const oc=masOcultos();ops=ops.filter(o=>o&&!oc.includes('hub:'+o.k))}catch(e){}return _mh.call(this,key,titulo,ops)}}
+{const _ami=abrirMenuClientes;abrirMenuClientes=function(){const r=_ami.apply(this,arguments);try{document.querySelectorAll('#sbody [data-hub="cweb"],#sbody [data-hub="brack"]').forEach(b=>b.remove())}catch(e){}return r}}
+(function(){const i=MENU_ITEMS.findIndex(x=>x.k==='cweb');const b=MENU_ITEMS.findIndex(x=>x.k==='brack');if(b>=0)MENU_ITEMS.splice(b,1);const j=MENU_ITEMS.findIndex(x=>x.k==='cweb');
+  const it={k:'oport',g:'v',i:'chart',l:'Oportunidades',c:'#0e7490',f:'abrirOportunidades()',id:'boport',n:()=>_try(()=>brNuevas(),0),sub:()=>'Inversiones en RD y licitaciones'};if(j>=0)MENU_ITEMS.splice(j,1,it);else MENU_ITEMS.push(it)})();
+/* ---- Agenda .P: también la semana ---- */
+{const _ap=abrirAgendaP;abrirAgendaP=function(){const r=_ap.apply(this,arguments);try{if(!$('#agpsem')){const b=document.createElement('button');b.id='agpsem';b.className='btn sec full';b.style.marginBottom='8px';b.textContent='📅 Ver la semana (visitas, notas y planos)';b.onclick=()=>{cerrarTodo();vista='visitas';subAgenda='visitas';render()};const sb=$('#sbody');if(sb)sb.insertBefore(b,sb.children[1]||null)}}catch(e){}return r}}
+/* ---- Planos: «¿Qué tienes?» ---- */
+abrirMenuPlanos=function(){const nl=_try(()=>(db.planos||[]).length,0);menuHub('planos','Planos: ¿qué tienes?',[
+  {k:'qmedir',i:'regla',c:'#d97706',t:'Voy a medir',s:'Levantamiento a mano o medir con el teléfono',f:"planosQ('medir')"},
+  {k:'qplano',i:'layers',c:'#44546a',t:'Tengo un plano o PDF',s:'La app lee las medidas y los racks dibujados',f:"pila.length=0;abrirRecrearPlano()"},
+  {k:'qcero',i:'pdc',c:'#24559b',t:'Empiezo de cero',s:'Proyecto desde cero, desde un levantamiento o croquis a mano',f:"planosQ('cero')"},
+  {k:'plcli',i:'carpeta',c:'#7b4bb7',t:'Planos por cliente',s:'Levantamientos, proyectos y versiones de cada cliente',f:'pila.length=0;abrirPlanosCliente()'},
+  {k:'mis',i:'carpeta',c:'#16233f',t:'Mis planos',s:nl+' plano(s) y levantamiento(s)',f:"cerrarTodo();vista='visitas';subAgenda='planos';render()"}])};
+function planosQ(q){if(q==='medir')menuHub('planos-medir','Voy a medir',[
+  {k:'lev',i:'pen',c:'#0f766e',t:'Levantamiento',s:_try(()=>levApp()?'Plantilla a mano · '+levApp().nom:'Plantilla de la empresa a mano','Plantilla a mano'),f:'pila.length=0;formLevantamiento()'},
+  {k:'medir',i:'regla',c:'#d97706',t:'Medir con el teléfono',s:'Con una foto o la altura',f:'pila.length=0;abrirMedir()'}]);
+  else menuHub('planos-cero','Empiezo de cero',[
+  {k:'pdc',i:'pdc',c:'#24559b',t:'Proyecto desde cero',s:'Dibujas el área y la app acomoda los racks',f:'pila.length=0;abrirPdc()'},
+  {k:'levpdc',i:'checklist',c:'#0f766e',t:'Desde un levantamiento',s:'Arma el área con las medidas que tomaste',f:'pila.length=0;abrirLevAPdc()'},
+  {k:'plano',i:'layers',c:'#44546a',t:'Croquis a mano',s:'Plano libre con encabezado',f:'pila.length=0;nuevoPlano()'}])}
+/* ---- Uso de la app ---- */
+function abrirUso(){const M=catalogo(),U=usoDb(),des=kvGet('uso_desde'),oc=masOcultos(),dias=des?diasEntre(des,hoy()):0,L=Object.values(M).filter(x=>!['mk:uso','mk:probar','mk:v-ajustes'].includes(x.k)).map(x=>Object.assign({n:usoN(x.k),u:(U[x.k]||{}).u},x)).sort((a,b)=>b.n-a.n);
+  const fila=x=>`<div class="row" style="gap:8px;padding:7px 0;border-top:1px solid var(--line)"><div class="grow" style="min-width:0"><b style="font-size:14px">${esc(x.l)}</b><div class="mut" style="font-size:12px">${x.n?x.n+' vez/veces · última '+fFecha(x.u):'Sin usar'}</div></div><button class="btn sec sm" data-oc="${x.k}">${oc.includes(x.k)?'Mostrar':'Ocultar'}</button></div>`;
+  const usados=L.filter(x=>x.n),nunca=L.filter(x=>!x.n);
+  abrirSheet('uso','Uso de la app',`<div class="card mut" style="font-size:12.5px">La app cuenta, solo en este teléfono, cuántas veces abres cada función${des?' desde el '+fFecha(des)+' ('+dias+' día(s))':''}. ${dias<30?'Úsala unas semanas para que la lista sea confiable.':'Lo que nunca usaste lo puedes ocultar: no se borra nada y lo vuelves a mostrar cuando quieras.'}</div>
+   ${usados.length?`<h3>Lo que usas</h3><div class="card" style="padding:4px 12px">${usados.map(fila).join('')}</div>`:''}
+   ${nunca.length?`<h3>Sin usar (${nunca.length})</h3><div class="card" style="padding:4px 12px">${nunca.map(fila).join('')}</div>`:''}
+   <label class="row" style="color:var(--tx);gap:8px;margin:12px 4px"><input type="checkbox" style="width:auto" id="usonav" ${navSimple()?'checked':''}> Barra de abajo simple (Hoy · Clientes · Cotizar · Planos · Más)</label>`,abrirUso);
+  document.querySelectorAll('#sbody [data-oc]').forEach(b=>b.onclick=()=>{const k=b.dataset.oc;let o=masOcultos();o=o.includes(k)?o.filter(z=>z!==k):o.concat(k);kvSet('mas_ocultos',JSON.stringify(o));pila.pop();abrirUso()});
+  $('#usonav').onchange=e=>{kvSet('nav_simple',e.target.checked?'1':'0');render();pila.pop();abrirUso()}}
+/* ---- comando de voz para todo ---- */
+function vozBuscar(q){q=norm(q).replace(/^(al|a la|a|el|la|los|las|donde|de)\s+/,'').trim();if(!q)return[];const T=q.split(/\s+/).filter(w=>w.length>1);
+  const L=[].concat(db.clientes.map(c=>({t:'c',id:c.id,n:c.nombre,o:c})),(db.prospectos||[]).filter(p=>!p.clienteId).map(p=>({t:'p',id:p.id,n:p.nombre,o:p})));
+  return L.map(x=>{const n=norm(x.n||'');let s=n===q?100:n.startsWith(q)?80:n.includes(q)?60:0;if(!s){const ok=T.filter(w=>n.includes(w)).length;s=ok===T.length?40:ok?ok*10:0}return Object.assign(x,{s})}).filter(x=>x.s>=20).sort((a,b)=>b.s-a.s)}
+function vozFecha(s){s=norm(s);if(/pasado manana/.test(s))return addD(hoy(),2);if(/manana/.test(s))return addD(hoy(),1);if(/hoy/.test(s))return hoy();const D=['domingo','lunes','martes','miercoles','jueves','viernes','sabado'];for(let i=0;i<7;i++)if(s.includes(D[i])){let k=(i-new Date().getDay()+7)%7||7;return addD(hoy(),k)}return''}
+const VOZ_CMD=[
+  [/^(?:mi dia|que tengo (?:para )?hoy|lo de hoy)/,()=>abrirMiDia(),'Mi día'],
+  [/^(?:modo manejo|manejar|voy manejando)/,()=>abrirManejo(),'Modo manejo'],
+  [/^(?:ruta|arrancar (?:la )?ruta|empezar (?:la )?ruta)/,()=>navegarRutaDia(),'Ruta de hoy'],
+  [/^(?:llamar|llama|llamale|llamada)(?: a)? (.+)/,(m,x)=>{const t=x.o.tel;if(!t)return toast('No tengo el teléfono de '+x.n);abrirEnlace('tel:'+String(t).replace(/[^\d+]/g,''))},'Llamar',1],
+  [/^(?:whatsapp|wasap|guasap|escribir|escribele|mensaje)(?: a| para)? (.+)/,(m,x)=>{if(!x.o.tel)return toast('No tengo el teléfono de '+x.n);abrirWa(x.o.tel,'')},'WhatsApp',1],
+  [/^(?:como llego|como llegar|navegar|navega|llevame|ir)(?: a| al| hasta)? (.+)/,(m,x)=>{x.t==='c'&&posCli(x.o)?navegarCliente(x.id):abrirMaps(x.t==='c'?x.o:{nombre:x.n,dir:x.o.dir||x.o.zona})},'Cómo llegar',1],
+  [/^(?:cotizar|cotizacion|cotiza|pedir cotizacion|pedirle cotizacion)(?: a| para| de)? (.+)/,(m,x)=>{if(x.t!=='c')return verProspecto(x.id);if(typeof sinVentas==='function'&&sinVentas()){SCA=null;scEnviarArq({clienteId:x.id})}else formCotizacion(null,x.id)},'Cotizar',1],
+  [/^(?:programar |agendar )?visita(?:r)?(?: a| con| al)? (.+?)(?: (hoy|manana|pasado manana|el (?:lunes|martes|miercoles|jueves|viernes|sabado|domingo)|(?:lunes|martes|miercoles|jueves|viernes|sabado|domingo)))?$/,(m,x)=>{if(x.t!=='c')return verProspecto(x.id);formVisita(null,{estado:'programada',clienteId:x.id,fecha:vozFecha(m[2]||'')||addD(hoy(),1)})},'Programar visita',1],
+  [/^(?:ver|abrir|abre|busca|buscar|cliente|ficha(?: de)?)(?: el| la| al)?(?: cliente| prospecto)? (.+)/,(m,x)=>x.t==='c'?verCliente(x.id):verProspecto(x.id),'Ver',1]];
+function vozEjecutar(txt){const raw=String(txt||'').trim();if(!raw)return;const s=norm(raw).replace(/[.,;!?¿¡]/g,'').trim();window.__vozUlt=raw;
+  for(const[re,fn,et,necesitaCli]of VOZ_CMD){const m=s.match(re);if(!m)continue;if(!necesitaCli){pila.length=0;try{cerrarTodo()}catch(e){}fn(m);return et}
+    const L=vozBuscar(m[1]);if(!L.length){toast('No encontré a «'+m[1]+'» en tus clientes');return'?'}
+    const go=x=>{pila.length=0;try{cerrarTodo()}catch(e){}fn(m,x)};if(L.length===1||L[0].s>L[1].s+15){go(L[0]);return et+': '+L[0].n}
+    abrirSheet('vozcli','¿A quién?',`<div class="mut" style="margin:0 4px 8px">${esc(et)} · «${esc(m[1])}»</div>${L.slice(0,6).map((x,i)=>`<button class="card tap row" data-i="${i}" style="width:100%;border:0;text-align:left;gap:10px">${avatar(x.n,34)}<div class="grow"><b>${esc(x.n)}</b><div class="mut" style="font-size:12px">${x.t==='c'?'Cliente':'Prospecto'}</div></div></button>`).join('')}`);
+    document.querySelectorAll('#sbody [data-i]').forEach(b=>b.onclick=()=>go(L[+b.dataset.i]));return et+': ¿a quién?'}
+  window.__agpTexto(raw,false);return'Agenda .P'}
+function vozComando(btn){let i=$('#vozcmd');if(!i){i=document.createElement('textarea');i.id='vozcmd';i.style.cssText='position:fixed;left:-9999px;top:0;width:10px;height:10px';document.body.appendChild(i)}i.value='';
+  toast('🎤 Dime qué hacer: «llamar a…», «cómo llegar a…», «cotizar a…», «visita a… mañana» o una tarea');dictarEn('vozcmd',btn)}
+{const _d=window.__dictado;window.__dictado=function(campo,txt){if(campo==='vozcmd'){document.querySelectorAll('.mic.on').forEach(b=>b.classList.remove('on'));const r=vozEjecutar(txt);if(r)toast('🎤 '+r);return}return _d.apply(this,arguments)}}
+/* ---- aprobación de la gerencia antes de enviar la cotización al cliente ---- */
+const APROB_DEF=[{rol:'Gerente General',nombre:'',tel:''},{rol:'Presidente',nombre:'Eduardo Muñiz Piniella',tel:''}];
+const aprobadores=()=>{const l=kvJ('aprobadores');return Array.isArray(l)&&l.length?l:APROB_DEF};
+const aprobTxt=a=>a?'✔ Aprobada por '+a.por+(a.rol&&a.rol!==a.por?' ('+a.rol+')':'')+' el '+fFecha(a.fecha)+(a.medio?' · '+a.medio:''):'';
+function aprobForm(id,tras){const x=solc(id);if(!x)return;const A=aprobadores();
+  abrirSheet('aprob','Aprobación de la gerencia',`<div class="card"><b>${esc(scCli(x))}</b><div class="mut" style="font-size:12.5px">${esc(x.desc||'')}</div>${x.aprobInt?`<div style="color:var(--ok);margin-top:6px"><b>${esc(aprobTxt(x.aprobInt))}</b></div>`:x.aprobPedida?`<div class="mut" style="margin-top:6px">⏳ Pedida a ${esc(x.aprobPedida.a)} el ${fFecha(x.aprobPedida.fecha)}</div>`:''}</div>
+   <div class="mut" style="font-size:12.5px;margin:0 4px 8px">Según la política de la empresa, precios, plazos y planos se aprueban con el Gerente General o el Presidente (diseños con validación estructural de Kingmore o Automha) antes de enviarlos al cliente.</div>
+   <h3>1. Pedir la aprobación</h3><div class="card">${A.map((a,i)=>`<div class="row" style="gap:8px;padding:6px 0"><div class="grow"><b>${esc(a.rol)}</b><div class="mut" style="font-size:12px">${esc(a.nombre||'Escribe el nombre en «Aprobadores»')}${a.tel?' · '+esc(a.tel):''}</div></div><button class="btn sm" style="background:#25d366" data-pa="${i}">WhatsApp</button></div>`).join('')}
+    <button class="btn sec sm" style="margin-top:6px" id="apcfg">✏️ Aprobadores</button></div>
+   <h3>2. Cuando te responda</h3><div class="card"><label>¿Quién la aprobó?</label><select id="apq">${A.map((a,i)=>`<option value="${i}">${esc((a.nombre||a.rol)+' · '+a.rol)}</option>`).join('')}</select>
+    <label>¿Cómo?</label><select id="apm"><option>WhatsApp</option><option>Correo</option><option>En persona</option><option>Llamada</option></select>
+    <button class="btn full" id="apok" style="margin-top:8px;background:var(--ok)">✍️ Marcar aprobada</button>${x.aprobInt?'<button class="btn sec full" id="apno" style="margin-top:6px">Quitar la aprobación</button>':''}</div>`,()=>aprobForm(id,tras));
+  document.querySelectorAll('#sbody [data-pa]').forEach(b=>b.onclick=()=>{const a=A[+b.dataset.pa],m=`Saludos${a.nombre?' '+scPrimer(a.nombre):''}, solicito su aprobación para enviar al cliente ${scCli(x)} la cotización${x.desc?' de '+x.desc.slice(0,80):''}${x.nro?' (No. '+x.nro+')':''}. Le adjunto el PDF. ¿La aprueba o le hacemos cambios?`;
+    const bb=x.pdf&&(x.pdf.fid&&AND&&AND.leerArchivoPlanoB64?AND.leerArchivoPlanoB64(x.pdf.fid):(window.__scPdf||{})[id]);if(bb&&AND&&AND.sharePdfWa)spX.sharePdfWa(x.pdf.nombre,bb,telWa(a.tel||''),m);else{abrirWa(a.tel||'',m);if(x.pdf)toast('Adjunta el PDF en el chat')}
+    x.aprobPedida={a:a.nombre||a.rol,fecha:hoy()};save()});
+  $('#apcfg').onclick=()=>aprobadoresForm(()=>{pila.pop();aprobForm(id,tras)});
+  $('#apok').onclick=()=>{const a=A[+$('#apq').value];x.aprobInt={por:a.nombre||a.rol,rol:a.rol,fecha:hoy(),medio:$('#apm').value,creado:Date.now()};save();toast('✍️ '+aprobTxt(x.aprobInt));pila.pop();if(tras)tras();else if(pila.length&&pila[pila.length-1].key==='solc')pintarSolCot()};
+  if($('#apno'))$('#apno').onclick=()=>{delete x.aprobInt;save();pila.pop();aprobForm(id,tras)}}
+function aprobadoresForm(listo){const A=aprobadores().map(a=>Object.assign({},a));
+  abrirSheet('aprcfg','Aprobadores',A.map((a,i)=>`<div class="card"><b>${esc(a.rol)}</b><label>Nombre</label><input data-n="${i}" value="${esc(a.nombre)}"><label>WhatsApp</label><input data-t="${i}" inputmode="tel" value="${esc(a.tel)}" placeholder="809…"></div>`).join('')+'<button class="btn full" id="aprok">Guardar</button>');
+  $('#aprok').onclick=()=>{A.forEach((a,i)=>{a.nombre=document.querySelector(`[data-n="${i}"]`).value.trim();a.tel=document.querySelector(`[data-t="${i}"]`).value.trim()});kvSet('aprobadores',JSON.stringify(A));toast('Aprobadores guardados');pila.pop();if(listo)listo()}}
+{const _ec=scEnviarCli;scEnviarCli=function(id){const r=_ec.apply(this,arguments);try{const x=solc(id),sb=$('#sbody');if(!x||!sb)return r;const ok=!!x.aprobInt,d=document.createElement('div');d.id='apbox';d.className='card';d.style.borderLeft='4px solid '+(ok?'var(--ok)':'#d98a00');
+    d.innerHTML=ok?`<b style="color:var(--ok)">${esc(aprobTxt(x.aprobInt))}</b>`:`<b>⚠️ Falta la aprobación de la gerencia</b><div class="mut" style="font-size:12.5px">Pídela antes de enviarla al cliente. Los botones de enviar se activan cuando la marques aprobada.</div><button class="btn sm" style="margin-top:6px" id="apir">📨 Pedir / marcar aprobación</button>`;
+    sb.insertBefore(d,sb.children[1]||null);if(!ok){['#scew','#scec'].forEach(s=>{const b=$(s);if(b){b.disabled=true;b.style.opacity=.45}});$('#apir').onclick=()=>aprobForm(id,()=>{pila.pop();scEnviarCli(id)})}}catch(e){console.log('apbox',e)}return r}}
+{const _st=scTarjeta;scTarjeta=function(x){let h=_st.apply(this,arguments);try{if(x.aprobInt)h=h.replace(/(<\/b>)/,'$1 <span class="badge b-ent" style="font-size:10.5px">✔ aprobada</span>');else if(x.aprobPedida&&!SC_CLI.includes(x.estado))h=h.replace(/(<\/b>)/,'$1 <span class="badge b-pend" style="font-size:10.5px">⏳ aprobación</span>')}catch(e){}return h}}
+/* plano Bender: si la gerencia aprobó, el cajetín lo dice */
+{const _pb=pdcResultado;pdcResultado=function(id){const r=_pb.apply(this,arguments);try{const x=pdcG(id),b=$('#pdcbend');if(x&&b&&!$('#pdcapr')){const k=document.createElement('button');k.id='pdcapr';k.className='btn sec';k.textContent=x.aprobInt?'✔ Aprobado por '+x.aprobInt.por:'✍️ Aprobación de la gerencia';
+    k.onclick=()=>pdcAprobForm(id);b.after(k)}}catch(e){}return r}}
+function pdcAprobForm(id){const x=pdcG(id),A=aprobadores();abrirSheet('pdcapr','Aprobación del plano',`<div class="mut" style="font-size:12.5px;margin:0 4px 8px">El plano sale como BORRADOR hasta que lo apruebe la gerencia (y la validación estructural de Kingmore o Automha).</div><div class="card"><label>¿Quién lo aprobó?</label><select id="apq">${A.map((a,i)=>`<option value="${i}">${esc((a.nombre||a.rol)+' · '+a.rol)}</option>`).join('')}</select>
+   <label class="row" style="gap:8px;color:var(--tx);margin-top:8px"><input type="checkbox" id="apv" style="width:auto"> Validación estructural de Kingmore / Automha recibida</label>
+   <button class="btn full" id="apok" style="margin-top:8px;background:var(--ok)">✍️ Marcar aprobado</button>${x.aprobInt?'<button class="btn sec full" id="apno" style="margin-top:6px">Quitar la aprobación</button>':''}</div>`);
+  $('#apok').onclick=()=>{if(!$('#apv').checked)return alert('Marca primero que recibiste la validación estructural de Kingmore o Automha.');const a=A[+$('#apq').value];x.aprobInt={por:a.nombre||a.rol,rol:a.rol,fecha:hoy(),validado:true,creado:Date.now()};save();pila.pop();pila.pop();pdcResultado(id)};
+  if($('#apno'))$('#apno').onclick=()=>{delete x.aprobInt;save();pila.pop();pila.pop();pdcResultado(id)}}
+{const _pbd=pdcPlanoBender;pdcPlanoBender=async function(id){const x=pdcG(id);window.__pbAprob=x&&x.aprobInt||null;try{return await _pbd.apply(this,arguments)}finally{window.__pbAprob=null}}}
+/* ---- probar funciones en el teléfono ---- */
+const PROBAR=[['widget','Widget «Benderrack · Hoy»','Mantén el dedo en la pantalla de inicio → Widgets → Benderrack. ¿Muestra lo de hoy y abren sus 3 botones?',''],
+  ['salida','Aviso al salir de un cliente','Programa una visita de hoy a un cliente con GPS, quédate 5 min y vete. ¿Llegó «¿Cómo te fue…?»?','bloq'],
+  ['manejo','Modo manejo','Ábrelo y prueba Navegar, Llamar, Leer en voz alta y Anotar por voz.','abrirManejo()'],
+  ['voz','Comando de voz 🎤','Toca 🎤 arriba y di «cómo llegar a» + un cliente.','vozComando()'],
+  ['okg','«Ok Google, Agenda P»','Con el teléfono bloqueado o manejando, dicta una tarea.',''],
+  ['aviso7','Aviso de Mi día a las 7:00','¿Te llegó en la mañana y abre Mi día?','probarAviso()'],
+  ['resp','Copia de seguridad','¿Aparece la copia en Descargas/Benderrack?','pila.length=0;cerrarTodo();vista=\'ajustes\';render()'],
+  ['ar','Plano con la cámara (AR)','Planos → Voy a medir → Medir. ¿Mide bien?',''],
+  ['aprob','Aprobación de la gerencia','Pide la aprobación de una cotización por WhatsApp y márcala aprobada.','']];
+function abrirProbar(){const R=kvJ('probar')||{};
+  abrirSheet('probar','Probar funciones nuevas',`<div class="card mut" style="font-size:12.5px">Estas funciones solo se pueden probar en tu teléfono. Marca cómo te fue; al final copia el reporte y pégamelo en el chat para arreglar lo que falle.</div>
+   ${PROBAR.map(([k,t,d,f])=>{const r=R[k]||{};return `<div class="card" style="border-left:4px solid ${r.e==='ok'?'var(--ok)':r.e==='mal'?'var(--bad)':'var(--line)'}"><b>${t}</b><div class="mut" style="font-size:12.5px">${d}</div>
+    <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap">${f&&f!=='bloq'?`<button class="btn sec sm" onclick="${f}">Probar</button>`:''}<button class="btn sm" style="background:${r.e==='ok'?'var(--ok)':'#9aa5b1'}" data-pk="${k}" data-e="ok">✔ Funciona</button><button class="btn sm" style="background:${r.e==='mal'?'var(--bad)':'#9aa5b1'}" data-pk="${k}" data-e="mal">✖ Falla</button></div>
+    ${r.e==='mal'?`<input data-pn="${k}" placeholder="¿Qué pasó?" value="${esc(r.n||'')}" style="margin-top:6px">`:''}</div>`}).join('')}
+   <button class="btn full" id="prcp">📋 Copiar el reporte</button>`,abrirProbar);
+  document.querySelectorAll('#sbody [data-pk]').forEach(b=>b.onclick=()=>{const R2=kvJ('probar')||{};R2[b.dataset.pk]=Object.assign(R2[b.dataset.pk]||{},{e:b.dataset.e,f:hoy()});kvSet('probar',JSON.stringify(R2));pila.pop();abrirProbar()});
+  document.querySelectorAll('#sbody [data-pn]').forEach(i=>i.onchange=()=>{const R2=kvJ('probar')||{};(R2[i.dataset.pn]=R2[i.dataset.pn]||{}).n=i.value.trim();kvSet('probar',JSON.stringify(R2))});
+  $('#prcp').onclick=()=>{const R2=kvJ('probar')||{},v=_try(()=>AND&&AND.version?AND.version():'web','');copiarTexto('Prueba Benderrack Vendedores '+(v||'')+' · '+fFecha(hoy())+'\n'+PROBAR.map(([k,t])=>{const r=R2[k]||{};return(r.e==='ok'?'✔ ':r.e==='mal'?'✖ ':'– ')+t+(r.n?': '+r.n:'')}).join('\n'))}}
 
 /* ===== ajustes de la versión web (PWA) ===== */
 if(AND&&AND.web){
