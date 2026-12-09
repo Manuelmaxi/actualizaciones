@@ -738,7 +738,7 @@ function vAjustes(){
    <button class="btn full sec" onclick="exportCSV('productos')">📄 Exportar detalle de productos</button>
    <button class="btn full sec" onclick="exportCSV('pagos')">📄 Exportar pagos</button>
    <button class="btn full sec" onclick="exportCSV('clientes')">📄 Exportar clientes con balance</button></div>
-  ${AND&&AND.web?`<h3>Versión web</h3><div class="card"><b>Benderrack Vendedores web · v15.8</b><div class="mut" style="margin-top:4px">Se actualiza sola cuando la abres con internet y funciona sin internet. Tus datos se guardan en este navegador: haz copias de seguridad seguido (Ajustes → Copia de seguridad).</div>
+  ${AND&&AND.web?`<h3>Versión web</h3><div class="card"><b>Benderrack Vendedores web · v15.9</b><div class="mut" style="margin-top:4px">Se actualiza sola cuando la abres con internet y funciona sin internet. Tus datos se guardan en este navegador: haz copias de seguridad seguido (Ajustes → Copia de seguridad).</div>
    <div class="btns" style="margin-top:8px"><button class="btn" onclick="__instalarWeb()">📲 Instalar en este equipo</button><a class="btn sec" href="${esc(urlApkClientes().replace('Benderrack_Clientes.apk','Benderrack_Vendedores.apk')||'#')}" download>⬇ App para Android (APK)</a></div></div>
 `:`  <h3>Actualizaciones</h3><div class="card"><div class="row"><div class="grow"><b>Versión instalada:</b> ${AND&&AND.version?esc(AND.version()):'2.x'}<div class="mut">${otaKv('act_ultima')?'Última revisión: '+fHora(otaKv('act_ultima')):'Aún no se ha revisado'}</div></div></div>
    <label>Dirección del archivo de versiones (version.json)</label><input id="otau" value="${esc(otaKv('act_url')||OTA_URL_DEFECTO)}" placeholder="https://servidor.empresa.com/benderrack/version.json">
@@ -777,7 +777,7 @@ function vAjustes(){
   <h3>Copia en archivo</h3><div class="card"><div class="mut">${infoDatos()}</div><div class="mut">Guarda una copia en un archivo (Drive, Descargas, etc.).</div>
    <button class="btn full" onclick="backup()">💾 Guardar copia en archivo</button>
    <button class="btn full red" onclick="restaurar()">♻️ Restaurar desde archivo</button></div>
-  <div class="mut" style="text-align:center;margin-top:16px">${db.clientes.length} clientes · ${db.pedidos.length} pedidos · ${db.visitas.length} visitas · Benderrack Vendedores v15.8${AND&&AND.version?' · instalada '+esc(AND.version()):''}</div>`;
+  <div class="mut" style="text-align:center;margin-top:16px">${db.clientes.length} clientes · ${db.pedidos.length} pedidos · ${db.visitas.length} visitas · Benderrack Vendedores v15.9${AND&&AND.version?' · instalada '+esc(AND.version()):''}</div>`;
 }
 function csv(rows){return '﻿'+rows.map(r=>r.map(v=>{v=v==null?'':String(v);return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')}
 function exportCSV(t){
@@ -2621,7 +2621,7 @@ function formPin(){const c=lockCfg();
 const diasSeg=()=>Math.max(1,+(db.empresa.segDias||3));
 const diasEntre=(a,b)=>Math.round((dParse(b)-dParse(a))/864e5);
 function ultimoContacto(q){let u=q.enviada||q.fecha;(q.seg||[]).forEach(s=>{if(s.fecha>u)u=s.fecha});return u}
-const necesitaSeg=q=>q.estado==='pendiente'&&(q.proxSeg?q.proxSeg<=hoy():diasEntre(ultimoContacto(q),hoy())>=diasSeg());
+let necesitaSeg=q=>q.estado==='pendiente'&&(q.proxSeg?q.proxSeg<=hoy():diasEntre(ultimoContacto(q),hoy())>=diasSeg());
 const porVencerQ=q=>q.estado==='pendiente'&&!vencidaQ(q)&&q.vence&&q.vence<=addD(hoy(),5);
 function ordenDetectada(q){if(q.estado!=='pendiente'||typeof correosCliente!=='function'||!q.clienteId)return null;
   const re=new RegExp('(^|\\D)0*'+q.numero+'-'+String((q.fecha||hoy()).slice(2,4))+'(\\D|$)'),kw=/orden de compra|purchase order|\bo\.?c\.?\b|\bp\.?o\.?\b|aprobad|aprobaci|aceptad|proceder|comprobante de pago|transferencia/i;
@@ -2746,7 +2746,7 @@ function bloqueTableroInicio(){const R=periodo('mes'),C=cierreDe(cotR(...(()=>{c
   return `<div class="card tap row" onclick="pila.length=0;vTablero('mes')" style="border-left:4px solid var(--pri,#283a84)"><div class="grow"><b>📊 Tablero de ventas</b><div class="mut" style="font-size:13px">Vendido este mes ${deltaHtml(v,va)||''}${C.tasa!=null?' · cierre '+Math.round(C.tasa*100)+'% (3 meses)':''}${comPct()?' · comisión '+fmt((comBase()==='vendido'?v:cobradoR(R.d,R.h))*comPct()/100):''}</div></div><div style="font-size:20px">›</div></div>`}
 
 /* ---------- Recordatorios en el teléfono (aunque la app esté cerrada) ---------- */
-const avisoCfg=()=>Object.assign({on:true,hora:'08:00',antes:30},kvJ('avisos')||{});
+const avisoCfg=()=>Object.assign({on:true,hora:'07:00',antes:30},kvJ('avisos')||{});
 const momento=(f,hm)=>{const[y,m,d]=f.split('-').map(Number),[h,mi]=String(hm||'08:00').split(':').map(Number);return new Date(y,m-1,d,h||0,mi||0).getTime()};
 const nombresCli=(l,k)=>{const n=[...new Set(l.map(x=>(cli(x[k||'clienteId'])||{}).nombre).filter(Boolean))];return n.slice(0,3).join(', ')+(n.length>3?' y '+(n.length-3)+' más':'')};
 function calcularAvisos(){const c=avisoCfg();if(!c.on)return[];const L=[],ahora=Date.now();let sid=2000;
@@ -4431,7 +4431,7 @@ async function pintarMapa(F){try{await cargarLeaflet()}catch(e){const m=$('#mapa
 async function mapaCercaDeMi(){toast('Buscando tu ubicación…');try{mapaPos=await obtenerGPS()}catch(e){return toast(e.message)}vMapa()}
 
 /* ================= 5. Copia de seguridad automática ================= */
-const respCfg=()=>Object.assign({frec:'semanal'},kvJ('resp_cfg')||{});
+const respCfg=()=>Object.assign({frec:'diario'},kvJ('resp_cfg')||{});
 function hacerRespaldo(manual,etq){const s=jsonDb(),n='Benderrack_respaldo_'+hoy()+'_'+horaAhora().replace(':','')+String(new Date().getSeconds()).padStart(2,'0')+(etq?'_'+etq:'')+'.json';let r={interno:false,descargas:false};
   try{if(AND&&AND.guardarRespaldo)r=JSON.parse(AND.guardarRespaldo(n,s));else{LSX.setItem('resp_'+n,s);const ks=Object.keys(LSX).filter(k=>k.startsWith('resp_')).sort();while(ks.length>6)LSX.removeItem(ks.shift());r.interno=true}}catch(e){}
   kvSet('resp_ult',String(Date.now()));kvSet('resp_ult_info',JSON.stringify({n,d:r.descargas,tam:s.length}));
@@ -11243,6 +11243,116 @@ bloqueUbicCli=function(c){const p=posCli(c),lj=ubVisitaLejos(c);
    ${p?`<div class="mut" style="font-size:12px;margin-top:4px">📍 Ubicación GPS guardada${c.ubicFecha?' el '+fFecha(c.ubicFecha):''}${(c.ubicHist||[]).length?' · '+c.ubicHist.length+' anterior(es)':''}</div>`:''}`};
 {const _fc=fichaCliente;fichaCliente=function(c){return _fc(c).replace(/(<div class="mut" style="font-size:12px">Dirección<\/div>[\s\S]*?<div class="row" style="gap:6px;flex:none">)/,`$1${bAcc('pen',`UB=null;cambiarUbic('c','${c.id}')`,'Cambiar ubicación')}`)}}
 {const _vp=verProspecto;verProspecto=function(id,tras){const r=_vp.apply(this,arguments);const p=prosp(id);if(p&&!$('#ubpb')){const b=[...document.querySelectorAll('#sbody button')].find(b=>/Editar datos/.test(b.textContent));if(b)b.insertAdjacentHTML('afterend',` <button class="btn sec sm" id="ubpb" style="margin-top:6px" onclick="UB=null;cambiarUbic('p','${id}')">📍 Cambiar ubicación</button>`)}return r}}
+
+/* ================= v15.9: el día a día (Mi día, modo manejo, aviso al salir, widget, seguimiento 3·7·15, respaldo) ================= */
+/* ---- seguimiento automático 3 · 7 · 15 días ---- */
+const SEG_ESC=[3,7,15];
+const segAuto=()=>db.empresa.segModo!=='fijo';
+const segBase=q=>q.enviada||q.fecha||hoy();
+function segProx(q){const n=(q.seg||[]).length;if(n>=SEG_ESC.length)return'';let f=addD(segBase(q),SEG_ESC[n]);if(f<=hoy())f=addD(hoy(),n?2:0);return f}
+const segFin=q=>segAuto()&&q.estado==='pendiente'&&(q.seg||[]).length>=SEG_ESC.length;
+{const _ns=necesitaSeg;necesitaSeg=q=>{if(!segAuto())return _ns(q);if(q.estado!=='pendiente'||segFin(q))return false;if(q.proxSeg)return q.proxSeg<=hoy();return!(q.seg||[]).length&&diasEntre(segBase(q),hoy())>=SEG_ESC[0]}}
+{const _rs=registrarSeg;registrarSeg=function(id,tipo,nota,prox){const r=_rs.apply(this,arguments);const q=cot(id);if(q&&segAuto()&&prox===undefined){q.proxSeg=segProx(q);save()}return r}}
+{const _tr=textoRecordatorio;textoRecordatorio=function(q){const n=segAuto()?(q.seg||[]).length:0,c=cli(q.clienteId)||{},E=db.empresa,s='Saludos'+(c.contacto||c.nombre?' '+(c.contacto||c.nombre):'')+', le escribe '+(E.facN||'su asesor')+' de '+(E.nombre||'Benderrack')+'. ';
+  if(n===1)return s+'¿Pudo revisar la cotización '+numCot(q)+(q.producto?' ('+q.producto+')':'')+'? Si necesita algún ajuste en medidas, cantidades o sistema, con gusto la adaptamos.';
+  if(n>=2)return s+'Le escribo una última vez por la cotización '+numCot(q)+(q.producto?' ('+q.producto+')':'')+'. ¿Seguimos adelante con el proyecto o lo dejamos para más adelante? Quedo atento.';
+  return _tr(q)}}
+{const _vs=vSeguimiento;vSeguimiento=function(){const r=_vs.apply(this,arguments);try{const sb=$('#sbody');if(sb&&!$('#segauto')){const d=document.createElement('div');d.className='card';d.id='segauto';
+  d.innerHTML=`<label class="row" style="color:var(--tx);gap:8px;margin:0"><input type="checkbox" style="width:auto" ${segAuto()?'checked':''}> <b>Seguimiento automático: a los 3, 7 y 15 días</b></label><div class="mut" style="font-size:12.5px;margin-top:4px">Te recuerda cada cotización abierta 3, 7 y 15 días después de enviada, con el mensaje de WhatsApp listo (cambia según el seguimiento). Tú lo revisas y lo envías. Después del tercero, la cotización pasa a «sin respuesta».</div>`;
+  sb.insertBefore(d,sb.firstChild);d.querySelector('input').onchange=e=>{db.empresa.segModo=e.target.checked?'':'fijo';db.cotizaciones.forEach(q=>{if(q.estado==='pendiente'&&segAuto()&&!segFin(q))q.proxSeg=segProx(q)});save();programarAvisos();pila.pop();vSeguimiento()};
+  const fin=db.cotizaciones.filter(segFin);if(fin.length&&segAuto()){const f=document.createElement('div');f.className='card';f.style.borderLeft='4px solid #c0392b';f.innerHTML=`<b>Sin respuesta tras 3 seguimientos (${fin.length})</b><div class="mut" style="font-size:12.5px">${fin.slice(0,8).map(q=>`<a href="#" onclick="verCotizacion('${q.id}');return false">${esc(numCot(q))} · ${esc((cli(q.clienteId)||{}).nombre||'')}</a>`).join('<br>')}</div><div class="mut" style="font-size:12px;margin-top:4px">Decide si la marcas perdida o la retomas con una llamada.</div>`;d.after(f)}}}catch(e){}return r}}
+
+/* ---- Mi día ---- */
+function miDiaDatos(){const H=hoy(),vis=_try(()=>paradasRuta(),[]).filter(v=>v.estado==='programada'),seg=db.cotizaciones.filter(q=>q.estado==='pendiente'&&!vencidaQ(q)&&necesitaSeg(q)),
+  tar=(db.notas||[]).filter(n=>!n.hecha&&n.recordar&&n.recordar<=H).sort((a,b)=>(a.recordar+(a.hora||'')).localeCompare(b.recordar+(b.hora||''))),
+  ent=db.pedidos.filter(p=>p.estado==='pendiente'&&p.fechaEntrega&&p.fechaEntrega<=H),esp=_try(()=>espGrupos().filter(g=>g.A.length),[]),
+  ven=db.cotizaciones.filter(q=>q.estado==='pendiente'&&q.vence&&q.vence>=H&&q.vence<=addD(H,2)),fin=db.cotizaciones.filter(segFin),resp=respFueraDias();
+  return{vis,seg,tar,ent,esp,ven,fin,resp,n:vis.length+seg.length+tar.length+ent.length+esp.length}}
+function respFueraDias(){const f=Math.max(+kvGet('resp_fuera')||0,+kvGet('resp_subido')||0);if(DEMO_ON||!(db.clientes.length||db.pedidos.length))return 0;return f?Math.floor((Date.now()-f)/864e5):999}
+function abrirMiDia(){const D=miDiaDatos(),H=hoy(),sec=(t,l,html)=>l?`<h3>${t}</h3><div class="card" style="padding:4px 12px">${html}</div>`:'',fila=(on,ic,t,s,btn)=>`<div class="row" style="gap:10px;padding:9px 0;border-top:1px solid var(--line)"><span style="font-size:20px">${ic}</span><div class="grow tap" style="min-width:0" onclick="${on}"><b style="display:block;font-size:14px" class="ell">${t}</b>${s?`<div class="mut ell" style="font-size:12px">${s}</div>`:''}</div>${btn||''}</div>`;
+  abrirSheet('midia','☀️ Mi día · '+diaDe(H)+' '+fFecha(H),`<div class="card" style="border-left:4px solid #e8892f"><b>${D.n?'Hoy tienes '+[D.vis.length?D.vis.length+' visita(s)':'',D.seg.length?D.seg.length+' seguimiento(s)':'',D.tar.length?D.tar.length+' tarea(s)':'',D.ent.length?D.ent.length+' entrega(s)':'',D.esp.length?D.esp.length+' mercancía(s) por avisar':''].filter(Boolean).join(', '):'Día libre: nada pendiente para hoy 👍'}</b></div>
+   <div class="btns"><button class="btn" id="mdruta" ${D.vis.length?'':'disabled'}>▶ Arrancar ruta</button><button class="btn sec" onclick="abrirManejo()">🚗 Modo manejo</button></div>
+   ${sec('📍 Visitas de hoy',D.vis.length,D.vis.map(v=>{const c=cli(v.clienteId)||{};return fila(`verVisita('${v.id}')`,'📍',(v.hora?v.hora+' · ':'')+esc(c.nombre||'Cliente'),esc([v.motivo,c.dir].filter(Boolean).join(' · ')),posCli(c)?`<button class="btn sec sm" onclick="navegarCliente('${c.id}')">🧭</button>`:'')}).join(''))}
+   ${sec('🔔 Seguimientos de cotizaciones',D.seg.length,D.seg.map(q=>{const c=cli(q.clienteId)||{},n=(q.seg||[]).length;return fila(`verCotizacion('${q.id}')`,'🧾',esc(c.nombre||'')+' · '+esc(numCot(q)),(segAuto()?['1er','2do','3er'][Math.min(n,2)]+' seguimiento · ':'')+'enviada '+fFecha(segBase(q)),c.tel?`<button class="btn sm" style="background:#25d366" onclick="recordarCot('${q.id}')">WhatsApp</button>`:'')}).join('')+'<div class="mut" style="font-size:11.5px;padding:6px 0">El mensaje sale listo en WhatsApp: revísalo antes de enviarlo.</div>')}
+   ${sec('📝 Tareas (Agenda .P)',D.tar.length,D.tar.map(n=>fila(`formNota('${n.id}')`,n.prio?'❗':'📝',esc(n.titulo||String(n.texto||'').split('\n')[0]),(n.recordar<H?'<span style="color:var(--bad)">Atrasada · '+fFecha(n.recordar)+'</span>':'Hoy')+(n.hora?' · '+n.hora:''),'')).join(''))}
+   ${sec('📦 Entregas',D.ent.length,D.ent.map(p=>fila(`verPedido('${p.id}')`,'📦',esc((cli(p.clienteId)||{}).nombre||''),(p.fechaEntrega<H?'Atrasada · ':'')+fFecha(p.fechaEntrega),'')).join(''))}
+   ${sec('📦 Llegó la mercancía: avisa a los clientes',D.esp.length,D.esp.map(g=>fila('abrirEspera()','📲',esc(g.m),g.A.length+' cliente(s) por avisar','')).join(''))}
+   ${sec('⏳ Cotizaciones que vencen pronto',D.ven.length,D.ven.map(q=>fila(`verCotizacion('${q.id}')`,'⏳',esc((cli(q.clienteId)||{}).nombre||'')+' · '+esc(numCot(q)),'Vence el '+fFecha(q.vence),'')).join(''))}
+   ${D.fin.length?`<div class="card tap" onclick="vSeguimiento()" style="border-left:4px solid #c0392b"><b>${D.fin.length} cotización(es) sin respuesta tras 3 seguimientos</b><div class="mut" style="font-size:12px">Decide si las marcas perdidas o llamas.</div></div>`:''}
+   ${D.resp>=7?`<div class="card" style="border-left:4px solid #d98a00"><b>💾 Saca una copia fuera del teléfono</b><div class="mut" style="font-size:12px">${D.resp>=999?'Todavía no has guardado una copia fuera del teléfono.':'Última copia fuera del teléfono hace '+D.resp+' días.'} Si el celular se pierde, se pierde todo.</div><button class="btn sec sm" style="margin-top:6px" onclick="respFuera()">↗ Enviar copia a OneDrive / correo</button></div>`:''}`,abrirMiDia);
+  if($('#mdruta'))$('#mdruta').onclick=()=>navegarRutaDia()}
+function respFuera(){try{const L=listaRespaldos();let n=L[0]&&L[0].nombre;if(!n||!String(n).includes(hoy())){hacerRespaldo(false);n=(listaRespaldos()[0]||{}).nombre}if(!n)return toast('No se pudo preparar la copia');compartirRespaldo(n)}catch(e){toast('No se pudo: '+e.message)}}
+{const _cr=compartirRespaldo;compartirRespaldo=function(){kvSet('resp_fuera',String(Date.now()));return _cr.apply(this,arguments)}}
+function bloqueMiDiaInicio(){const D=miDiaDatos();
+  return `<div class="card tap row" id="midiab" onclick="pila.length=0;abrirMiDia()" style="border-left:4px solid #e8892f;gap:10px"><span style="font-size:24px">☀️</span><div class="grow" style="min-width:0"><b>Mi día</b><div class="mut" style="font-size:12.5px">${D.n?[D.vis.length?D.vis.length+' visita(s)':'',D.seg.length?D.seg.length+' seguimiento(s)':'',D.tar.length?D.tar.length+' tarea(s)':'',D.ent.length?D.ent.length+' entrega(s)':'',D.esp.length?D.esp.length+' por avisar':''].filter(Boolean).join(' · '):'Nada pendiente para hoy'}</div></div><button class="btn sec sm" onclick="event.stopPropagation();abrirManejo()">🚗</button></div>`}
+{const _vi=vInicio;vInicio=function(){const h=_vi.apply(this,arguments);try{const a=heroInicio()+accionesInicio();return h.startsWith(a)?a+bloqueMiDiaInicio()+h.slice(a.length):bloqueMiDiaInicio()+h}catch(e){return h}}}
+
+/* ---- Modo manejo ---- */
+let MJ=null;
+function mjParadas(){return _try(()=>paradasRuta(),[]).filter(v=>v.estado==='programada')}
+function abrirManejo(){if(!MJ)MJ={i:0};try{cerrarTodo()}catch(e){}let el=$('#manejo');if(!el){el=document.createElement('div');el.id='manejo';document.body.appendChild(el)}
+  el.style.cssText='position:fixed;inset:0;z-index:9000;background:#0f1b3d;color:#fff;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));gap:12px;overflow:auto';
+  try{AND&&AND.pantallaEncendida&&AND.pantallaEncendida(true)}catch(e){}mjPintar()}
+function mjPintar(){const el=$('#manejo');if(!el)return;const L=mjParadas();if(MJ.i>=L.length)MJ.i=0;const v=L[MJ.i],c=v?cli(v.clienteId)||{}:null,p=c&&posCli(c),d=p&&MJ.pos?distM(MJ.pos,p):null;
+  const B=(id,ic,t,col,dis)=>`<button id="${id}" ${dis?'disabled':''} style="border:0;border-radius:18px;background:${col};color:#fff;font-size:21px;font-weight:700;min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;opacity:${dis?.35:1}"><span style="font-size:34px">${ic}</span>${t}</button>`;
+  el.innerHTML=`<div style="display:flex;align-items:center;gap:10px"><b style="font-size:20px;flex:1">🚗 Modo manejo</b><button id="mjx" style="border:0;border-radius:12px;background:#ffffff22;color:#fff;font-size:17px;padding:10px 16px">Salir</button></div>
+   <div style="background:#ffffff14;border-radius:18px;padding:16px">${v?`<div style="font-size:14px;opacity:.75">Visita ${MJ.i+1} de ${L.length}${v.hora?' · '+v.hora:''}</div><div style="font-size:26px;font-weight:800;line-height:1.2;margin-top:4px">${esc(c.nombre||'Cliente')}</div><div style="font-size:16px;opacity:.85;margin-top:4px">${esc([v.motivo,c.dir].filter(Boolean).join(' · '))}</div>${d!=null?`<div style="font-size:18px;margin-top:6px">📍 A ${fDist(d)}</div>`:''}`:`<div style="font-size:22px;font-weight:700">No tienes más visitas programadas hoy</div><div style="opacity:.8;margin-top:4px">Puedes anotar por voz lo que necesites.</div>`}</div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1;align-content:start">
+    ${B('mjnav','🧭','Navegar','#1877c9',!v)}${B('mjtel','📞','Llamar','#1e8e3e',!(c&&c.tel))}
+    ${B('mjvoz','🎤','Anotar por voz','#e8892f')}${B('mjok','✔','Ya la hice','#7b4bb7',!v)}
+    ${B('mjsig','⏭','Siguiente','#44546a',L.length<2)}${B('mjhab','🔊','Leer en voz alta','#0f766e')}</div>`;
+  const on=(id,f)=>{const b=$('#'+id);if(b)b.onclick=f};
+  on('mjx',cerrarManejo);on('mjsig',()=>{MJ.i=(MJ.i+1)%L.length;mjPintar();mjHablar()});on('mjhab',mjHablar);
+  on('mjnav',()=>{if(p)navegarCliente(c.id);else abrirWaze(c)});on('mjtel',()=>abrirEnlace('tel:'+String(c.tel).replace(/[^\d+]/g,'')));
+  on('mjvoz',()=>{cerrarManejo(true);pila.length=0;abrirAgendaP();setTimeout(()=>agpDictar(true,$('#agpmic')),400)});
+  on('mjok',()=>{cerrarManejo(true);formVisita(v.id,{estado:'realizada',fecha:hoy()})});
+  if(!MJ.pos&&p)obtenerGPS().then(g=>{MJ.pos=g;if($('#manejo'))mjPintar()}).catch(()=>{})}
+function mjTexto(){const L=mjParadas(),v=L[MJ.i];if(!v)return'No tienes más visitas programadas hoy.';const c=cli(v.clienteId)||{},p=posCli(c),d=p&&MJ.pos?distM(MJ.pos,p):null;
+  return 'Próxima visita: '+(c.nombre||'cliente')+(v.hora?', a las '+v.hora:'')+(d!=null?'. Estás a '+fDist(d).replace('km','kilómetros').replace(' m',' metros'):'')+(v.motivo?'. Motivo: '+v.motivo:'')+'.'}
+function mjHablar(){const t=mjTexto();try{if(AND&&AND.hablar)return AND.hablar(t);if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(t);u.lang='es-DO';speechSynthesis.cancel();speechSynthesis.speak(u)}}catch(e){}window.__mjHablado=t}
+function cerrarManejo(seguir){const el=$('#manejo');if(el)el.remove();try{AND&&AND.pantallaEncendida&&AND.pantallaEncendida(false)}catch(e){}if(!seguir){MJ=null;render()}}
+
+/* ---- Visitas: hub con Mi día y Modo manejo ---- */
+{const _amv=abrirMenuVisitas;abrirMenuVisitas=function(){const r=_amv.apply(this,arguments);try{const g=document.querySelector('#sbody [data-hub="ruta"]');if(g&&!document.querySelector('#sbody [data-hub="manejo"]')){
+    const mk=(k,ic,col,t,s,fn)=>{const b=document.createElement('button');b.className='card tap row';b.dataset.hub=k;b.style.cssText='margin:0;border:0;gap:12px;text-align:left;padding:14px';b.innerHTML=`<span class="pi" style="background:${col};color:#fff;width:46px;height:46px;font-size:22px">${ic}</span><div class="grow" style="min-width:0"><b style="font-size:16px">${t}</b><div class="mut" style="font-size:12.5px">${s}</div></div>${ico('chev',18)}`;b.onclick=fn;return b};
+    const D=miDiaDatos();g.after(mk('midia','☀️','#e8892f','Mi día',D.n?D.n+' pendiente(s) hoy':'Todo lo de hoy en una pantalla',()=>{pila.length=0;abrirMiDia()}));
+    g.nextSibling.after(mk('manejo','🚗','#0f1b3d','Modo manejo','Botones grandes y voz para la calle',()=>{pila.length=0;abrirManejo()}))}}catch(e){}return r}}
+
+/* ---- Aviso al salir de un cliente ---- */
+const salidaOn=()=>kvGet('salida_on')!=='0';
+function salidaLista(){if(!salidaOn())return[];return db.visitas.filter(v=>v.estado==='programada'&&v.fecha===hoy()).map(v=>{const c=cli(v.clienteId),p=posCli(c);return p?{id:v.id,lat:p.lat,lng:p.lng,nombre:c.nombre||'el cliente'}:null}).filter(Boolean).slice(0,40)}
+function salidaVisita(id){const v=vis(id);pila.length=0;try{cerrarTodo()}catch(e){}if(!v){vista='inicio';render();return}
+  if(v.estado==='programada'){formVisita(id,{estado:'realizada',fecha:hoy()});toast('🎤 Dicta lo que pasó en la visita')}else verVisita(id)}
+function bloqueSalida(){const siempre=!(AND&&AND.ubicacionSiempre)||AND.ubicacionSiempre();
+  return `<div class="card" id="ajsalida"><label class="row" style="color:var(--tx);gap:8px;margin:0"><input type="checkbox" style="width:auto" ${salidaOn()?'checked':''} onchange="kvSet('salida_on',this.checked?'1':'0');programarAvisos();render()"> <b>Aviso al salir de un cliente</b></label>
+   <div class="mut" style="font-size:12.5px;margin-top:4px">Cuando sales del sitio de una visita programada para hoy (y no la has registrado), te llega «¿Cómo te fue en…?» para anotarla al momento. Solo usa el GPS de los clientes de tus visitas de hoy.</div>
+   ${salidaOn()&&AND&&AND.ubicacionSiempre&&!siempre?`<div class="mut" style="color:var(--bad);font-size:12.5px;margin-top:6px">⚠️ Para que funcione con la app cerrada, en Ajustes → Ubicación de la app elige <b>«Permitir todo el tiempo»</b>.</div><button class="btn sec sm" style="margin-top:6px" onclick="AND.pedirUbicacionSiempre()">Abrir ajustes de ubicación</button>`:''}</div>`}
+
+/* ---- programar avisos: Mi día a primera hora, salida, widget ---- */
+{const _ca=calcularAvisos;calcularAvisos=function(){const L=_ca.apply(this,arguments);try{const D=miDiaDatos(),h=L.find(x=>x.id===1000);L.forEach(x=>{if(x.id>=1000&&x.id<1014){x.abrir='midia';x.titulo=x.titulo.replace(/^Tu día de hoy · Benderrack$/,'☀️ Mi día · Benderrack').replace(/^Hoy (.*) · Benderrack$/,'☀️ Mi día · $1')}});
+    if(h){h.titulo='☀️ Mi día · Benderrack';h.abrir='midia';if(D.tar.length&&!/📝/.test(h.texto))h.texto+='\n📝 '+D.tar.length+' tarea(s) de tu agenda';if(D.esp.length)h.texto+='\n📦 Llegó mercancía: avisa a '+D.esp.reduce((a,g)=>a+g.A.length,0)+' cliente(s)';if(D.resp>=7&&D.resp<999)h.texto+='\n💾 Saca una copia fuera del teléfono'}}catch(e){}return L}}
+function widgetDatos(){const o={};for(let i=0;i<7;i++){const f=addD(hoy(),i),vs=db.visitas.filter(v=>v.estado==='programada'&&v.fecha===f).sort((a,b)=>(a.hora||'99').localeCompare(b.hora||'99')),
+    sg=db.cotizaciones.filter(q=>q.estado==='pendiente'&&!vencidaQ(q)&&(i===0?necesitaSeg(q):q.proxSeg===f)),tn=(db.notas||[]).filter(n=>!n.hecha&&n.recordar&&(i===0?n.recordar<=f:n.recordar===f)),
+    lin=vs.slice(0,3).map(v=>'📍 '+(v.hora?v.hora+' ':'')+((cli(v.clienteId)||{}).nombre||''));if(vs.length>3)lin.push('   … y '+(vs.length-3)+' visita(s) más');
+    if(sg.length)lin.push('🔔 Seguir: '+nombresCli(sg));tn.slice(0,2).forEach(n=>lin.push('📝 '+(n.titulo||String(n.texto||'').split('\n')[0])));
+    o[f]={tit:diaDe(f)+' '+fFecha(f)+' · '+[vs.length?vs.length+' visita(s)':'',sg.length?sg.length+' seg.':'',tn.length?tn.length+' tarea(s)':''].filter(Boolean).join(' · ')||diaDe(f)+' '+fFecha(f),txt:lin.join('\n')||'Nada pendiente 👍'}}
+  return o}
+{const _pa=programarAvisos;programarAvisos=function(){const r=_pa.apply(this,arguments);clearTimeout(window.__tDia);window.__tDia=setTimeout(()=>{try{const S=salidaLista();window.__salida=S;if(AND&&AND.vigilarVisitas)AND.vigilarVisitas(JSON.stringify(S))}catch(e){}
+    try{const W=widgetDatos();window.__widget=W;if(AND&&AND.widgetDatos)AND.widgetDatos(JSON.stringify(W))}catch(e){}},1700);return r}}
+{const _aa=window.__abrirAviso;window.__abrirAviso=function(a){a=String(a||'');if(a==='midia'||a==='manejo'||a.startsWith('salida:')){if(typeof bloqueada!=='undefined'&&bloqueada){window.__avisoTrasDesbloquear=a;return}
+    pila.length=0;try{cerrarTodo()}catch(e){}if(a==='midia')abrirMiDia();else if(a==='manejo')abrirManejo();else salidaVisita(a.slice(7));return}return _aa.apply(this,arguments)}}
+
+/* ---- respaldo: diario, también al volver a la app, y al servidor de la compañía si está configurado ---- */
+function respSubir(n){const c=sopCfg();if(!(AND&&AND.subirArchivoB64)||!c.tipo||!c.url||kvGet('resp_subir')==='0')return false;const t=leerResp(n);if(!t)return false;
+  window.__subResp=r=>{if(String(r).startsWith('OK|')){kvSet('resp_subido',String(Date.now()));kvSet('resp_subido_ruta',String(r).slice(3))}else kvSet('resp_subido_err',String(r).replace(/^ERR\|/,'').slice(0,120))};
+  AND.subirArchivoB64('__subResp',c.tipo,c.url,c.usuario,c.clave,c.token,'Respaldos/'+nomLimpio(c.vendedor||db.empresa.facN||'Vendedor'),n,btoa(unescape(encodeURIComponent(t))),'Copia de seguridad Benderrack '+hoy());return true}
+{const _ra=respaldoAuto;respaldoAuto=function(){const u0=+kvGet('resp_ult')||0;const r=_ra.apply(this,arguments);try{const u1=+kvGet('resp_ult')||0;if(u1!==u0){const n=(kvJ('resp_ult_info')||{}).n;if(n)respSubir(n)}}catch(e){}return r}}
+{const _av=window.__alVolver;window.__alVolver=function(){const r=_av?_av.apply(this,arguments):undefined;try{respaldoAuto()}catch(e){}try{if($('#manejo')&&MJ){MJ.pos=null;mjPintar()}}catch(e){}return r}}
+{const _br=bloqueRespaldo;bloqueRespaldo=function(){const h=_br.apply(this,arguments),c=sopCfg(),sub=+kvGet('resp_subido')||0,err=kvGet('resp_subido_err');
+  const extra=c.tipo&&c.url?`<label class="row" style="color:var(--tx);gap:8px;margin-top:8px"><input type="checkbox" style="width:auto" ${kvGet('resp_subir')!=='0'?'checked':''} onchange="kvSet('resp_subir',this.checked?'1':'0');render()"> Subir cada copia al servidor de la compañía (carpeta Respaldos)</label><div class="mut" style="font-size:12px">${sub?'Última subida: '+fHora(sub):err?'⚠️ No se subió: '+esc(err):'Se subirá con la próxima copia.'}</div>`
+   :`<div class="mut" style="font-size:12px;margin-top:6px">Si configuras el servidor de la compañía (Ajustes → Fotos de soporte), cada copia se sube sola allí. Si no, «Mi día» te recuerda cada semana enviarla a OneDrive.</div>`;
+  return h.replace(/<\/div>\s*$/,extra+'</div>')}}
+{const _bav=bloqueAvisos;bloqueAvisos=function(){return _bav.apply(this,arguments)+bloqueSalida()}}
 
 /* ===== ajustes de la versión web (PWA) ===== */
 if(AND&&AND.web){

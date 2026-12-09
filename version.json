@@ -1,9 +1,9 @@
 {
   "vendedores": {
-    "versionCode": 150,
-    "versionName": "15.8",
+    "versionCode": 151,
+    "versionName": "15.9",
     "apk": "Benderrack_Vendedores.apk",
-    "notas": "Cambiar ubicación: cuando un cliente o prospecto se muda, nueva dirección y GPS (estoy aquí, mapa o enlace de Google Maps), historial y aviso «¿Se mudó?»."
+    "notas": "Día a día: Mi día, modo manejo, aviso al salir de un cliente, widget en la pantalla del teléfono, seguimiento de cotizaciones a los 3, 7 y 15 días y respaldo diario."
   },
   "clientes": {
     "versionCode": 8,
