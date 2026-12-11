@@ -738,7 +738,7 @@ function vAjustes(){
    <button class="btn full sec" onclick="exportCSV('productos')">📄 Exportar detalle de productos</button>
    <button class="btn full sec" onclick="exportCSV('pagos')">📄 Exportar pagos</button>
    <button class="btn full sec" onclick="exportCSV('clientes')">📄 Exportar clientes con balance</button></div>
-  ${AND&&AND.web?`<h3>Versión web</h3><div class="card"><b>Benderrack Vendedores web · v16.0</b><div class="mut" style="margin-top:4px">Se actualiza sola cuando la abres con internet y funciona sin internet. Tus datos se guardan en este navegador: haz copias de seguridad seguido (Ajustes → Copia de seguridad).</div>
+  ${AND&&AND.web?`<h3>Versión web</h3><div class="card"><b>Benderrack Vendedores web · v16.1</b><div class="mut" style="margin-top:4px">Se actualiza sola cuando la abres con internet y funciona sin internet. Tus datos se guardan en este navegador: haz copias de seguridad seguido (Ajustes → Copia de seguridad).</div>
    <div class="btns" style="margin-top:8px"><button class="btn" onclick="__instalarWeb()">📲 Instalar en este equipo</button><a class="btn sec" href="${esc(urlApkClientes().replace('Benderrack_Clientes.apk','Benderrack_Vendedores.apk')||'#')}" download>⬇ App para Android (APK)</a></div></div>
 `:`  <h3>Actualizaciones</h3><div class="card"><div class="row"><div class="grow"><b>Versión instalada:</b> ${AND&&AND.version?esc(AND.version()):'2.x'}<div class="mut">${otaKv('act_ultima')?'Última revisión: '+fHora(otaKv('act_ultima')):'Aún no se ha revisado'}</div></div></div>
    <label>Dirección del archivo de versiones (version.json)</label><input id="otau" value="${esc(otaKv('act_url')||OTA_URL_DEFECTO)}" placeholder="https://servidor.empresa.com/benderrack/version.json">
@@ -777,7 +777,7 @@ function vAjustes(){
   <h3>Copia en archivo</h3><div class="card"><div class="mut">${infoDatos()}</div><div class="mut">Guarda una copia en un archivo (Drive, Descargas, etc.).</div>
    <button class="btn full" onclick="backup()">💾 Guardar copia en archivo</button>
    <button class="btn full red" onclick="restaurar()">♻️ Restaurar desde archivo</button></div>
-  <div class="mut" style="text-align:center;margin-top:16px">${db.clientes.length} clientes · ${db.pedidos.length} pedidos · ${db.visitas.length} visitas · Benderrack Vendedores v16.0${AND&&AND.version?' · instalada '+esc(AND.version()):''}</div>`;
+  <div class="mut" style="text-align:center;margin-top:16px">${db.clientes.length} clientes · ${db.pedidos.length} pedidos · ${db.visitas.length} visitas · Benderrack Vendedores v16.1${AND&&AND.version?' · instalada '+esc(AND.version()):''}</div>`;
 }
 function csv(rows){return '﻿'+rows.map(r=>r.map(v=>{v=v==null?'':String(v);return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')}
 function exportCSV(t){
@@ -11533,6 +11533,145 @@ function abrirProbar(){const R=kvJ('probar')||{};
   document.querySelectorAll('#sbody [data-pk]').forEach(b=>b.onclick=()=>{const R2=kvJ('probar')||{};R2[b.dataset.pk]=Object.assign(R2[b.dataset.pk]||{},{e:b.dataset.e,f:hoy()});kvSet('probar',JSON.stringify(R2));pila.pop();abrirProbar()});
   document.querySelectorAll('#sbody [data-pn]').forEach(i=>i.onchange=()=>{const R2=kvJ('probar')||{};(R2[i.dataset.pn]=R2[i.dataset.pn]||{}).n=i.value.trim();kvSet('probar',JSON.stringify(R2))});
   $('#prcp').onclick=()=>{const R2=kvJ('probar')||{},v=_try(()=>AND&&AND.version?AND.version():'web','');copiarTexto('Prueba Benderrack Vendedores '+(v||'')+' · '+fFecha(hoy())+'\n'+PROBAR.map(([k,t])=>{const r=R2[k]||{};return(r.e==='ok'?'✔ ':r.e==='mal'?'✖ ':'– ')+t+(r.n?': '+r.n:'')}).join('\n'))}}
+
+/* ================= v16.1: Seguimiento del cliente — cambios, descuentos, OC, compra, despacho; con archivos e historial, y en la ficha de cada cliente ================= */
+Object.assign(SD_T,{plano:['Corregir plano','#7c3aed','pen'],actualizacion:['Corregir cotización','#24559b','refresh'],descuento:['Descuento','#c0392b','cash'],oc:['Orden de compra','#1e8e3e','doc'],
+  compra:['Confirmar compra','#0f766e','ok'],despacho:['Seguimiento de despacho','#1877c9','truck']});
+Object.assign(SD_CORTO,{plano:'Corregir plano',actualizacion:'Corregir cotización',descuento:'Descuentos',oc:'Órdenes de compra',compra:'Compras confirmadas',despacho:'Despachos'});
+const SD_ORDEN=['descuento','actualizacion','plano','oc','compra','despacho','cotizacion','llamada','otro'];
+(function(){const o={};SD_ORDEN.forEach(k=>{if(SD_T[k])o[k]=SD_T[k]});Object.keys(SD_T).forEach(k=>{delete SD_T[k]});Object.assign(SD_T,o)})();
+const SD_EST=[['pendiente','⏳ Pendiente','#d98a00'],['cliente','👤 Espera al cliente','#1877c9'],['gerencia','🏢 Espera a la gerencia','#7b4bb7'],['hecho','✔ Hecho','#1e8e3e']];
+const SD_ETAPAS=['Preparando','Despachado','En camino','Entregado'];
+const SD_ADJ=[['cotizacion','🧾 Cotización'],['plano','📐 Plano'],['oc','📄 OC'],['correccion','✏️ Corrección'],['otro','📎 Otro']];
+const sdEstado=x=>SD_EST.find(e=>e[0]===x.estado)||SD_EST[0];
+const sdDe=id=>segs().find(s=>s.id===id);
+const sdCli=cid=>segs().filter(x=>x.clienteId===cid).sort((a,b)=>(sdPend(b)-sdPend(a))||String(b.fecha+(b.hora||'')).localeCompare(a.fecha+(a.hora||'')));
+function sdBit(x,t){(x.bit=x.bit||[]).push({f:hoy(),h:horaYa(),t})}
+const sdSol=x=>x.solId&&_try(()=>solc(x.solId),null);
+function sdVinc(x){const s=sdSol(x),p=x.planoId&&_try(()=>plano(x.planoId),null),d=x.pdcId&&_try(()=>pdcG(x.pdcId),null),q=x.cotId&&cot(x.cotId);
+  return [s?'🧾 '+(s.nro?'No. '+s.nro+' · ':'')+(s.desc||'Cotización').slice(0,40):'',q?'🧾 '+numCotR(q):'',p?'📐 '+(p.titulo||'Plano'):'',d?'📐 '+(d.nombre||'Proyecto')+(d.ver>1?' v'+d.ver:''):''].filter(Boolean)}
+/* tarjeta con estado, vínculos y archivos */
+tarjetaSd=function(x){const T=SD_T[x.tipo]||SD_T.otro,c=cli(x.clienteId)||{},E=sdEstado(x),venc=sdVence(x)&&(x.prox||x.fecha)<hoy(),V=sdVinc(x),na=(x.adj||[]).length;
+  return `<div class="card row" style="gap:10px;align-items:flex-start;${x.estado==='hecho'?'opacity:.7':''}"><span class="pi" style="background:${T[1]}1f;color:${T[1]};flex:none">${ico(T[2],18)}</span>
+   <div class="grow tap" style="min-width:0" onclick="sdForm('${x.id}')"><div class="row" style="gap:6px"><b class="grow ell">${esc(T[0])}</b><span class="mut" style="font-size:11px;flex:none">${x.fecha===hoy()?'Hoy':fFecha(x.fecha)}</span></div>
+    <div class="mut ell" style="font-size:12px">${esc(c.nombre||'(sin cliente)')}${x.tipo==='despacho'&&x.etapa?' · 🚚 '+esc(x.etapa):''}${x.tipo==='oc'&&x.ocNo?' · OC '+esc(x.ocNo):''}${x.tipo==='descuento'&&x.pct?' · '+esc(x.pct)+'%':''}</div>
+    ${x.notas?`<div style="font-size:13px;margin-top:2px;white-space:pre-wrap;max-height:40px;overflow:hidden">${esc(x.notas)}</div>`:''}
+    <div style="font-size:11.5px;margin-top:4px;display:flex;gap:6px;flex-wrap:wrap"><span class="badge" style="background:${E[2]}1f;color:${E[2]}">${E[1]}</span>${x.aprobInt?'<span class="badge b-ent">✔ aprobado</span>':''}${na?`<span class="badge b-can">📎 ${na}</span>`:''}${V.map(v=>`<span class="mut ell" style="max-width:100%">${esc(v)}</span>`).join('')}</div>
+    ${sdPend(x)&&x.prox?`<div style="font-size:12px;margin-top:3px;color:${venc?'var(--bad)':'var(--warn)'}">⏰ ${venc?'Vencido: ':''}${x.prox===hoy()?'Hoy':fFecha(x.prox)}</div>`:''}</div>
+   ${x.estado==='hecho'?'':`<button class="btn sec" style="width:auto;padding:6px 10px;flex:none" title="Marcar hecho" onclick="sdHecho('${x.id}')">${ico('ok',16)}</button>`}</div>`};
+{const _h=sdHecho;sdHecho=function(id){const x=sdDe(id);if(x&&x.estado!=='hecho')sdBit(x,'Marcado como hecho');return _h.apply(this,arguments)}}
+/* formulario completo */
+function sdOpcVinc(E){const c=E.clienteId;if(!c)return'';const S=_try(()=>solcots().filter(s=>s.clienteId===c),[]),Q=db.cotizaciones.filter(q=>q.clienteId===c),P=(db.planos||[]).filter(p=>p.clienteId===c),D=_try(()=>pdcs().filter(d=>d.clienteId===c),[]);
+  const usaCot=['cotizacion','actualizacion','descuento','oc','compra','despacho'].includes(E.tipo),usaPl=['plano','actualizacion','despacho','compra'].includes(E.tipo)||E.tipo==='plano';
+  return `${usaCot&&(S.length||Q.length)?`<label>Cotización</label><select id="sdvc"><option value="">— Ninguna —</option>${S.map(s=>`<option value="s:${s.id}" ${E.solId===s.id?'selected':''}>${esc((s.nro?'No. '+s.nro+' · ':'')+(s.desc||'Cotización').slice(0,50))} · ${fFecha(s.fecha)}</option>`).join('')}${Q.map(q=>`<option value="q:${q.id}" ${E.cotId===q.id?'selected':''}>${esc(numCotR(q))} · ${fFecha(q.fecha)}</option>`).join('')}</select>`:''}
+   ${usaPl&&(P.length||D.length)?`<label>Plano</label><select id="sdvp"><option value="">— Ninguno —</option>${D.map(d=>`<option value="d:${d.id}" ${E.pdcId===d.id?'selected':''}>${esc(d.nombre||'Proyecto')}${d.ver>1?' v'+d.ver:''}</option>`).join('')}${P.map(p=>`<option value="p:${p.id}" ${E.planoId===p.id?'selected':''}>${esc(p.titulo||'Plano')} · ${fFecha(p.fecha)}</option>`).join('')}</select>`:''}`}
+function sdCampos(E){const t=E.tipo;
+  if(t==='descuento')return `<div class="row" style="gap:8px"><div class="grow"><label>Descuento que pide (%)</label><input id="sdpct" inputmode="decimal" value="${esc(E.pct||'')}" placeholder="Ej. 5"></div><div class="grow"><label>o monto (RD$)</label><input id="sdmon" inputmode="decimal" value="${esc(E.monto||'')}"></div></div>
+    <div class="card" style="margin-top:8px;border-left:4px solid ${E.aprobInt?'var(--ok)':'#d98a00'};padding:8px 10px">${E.aprobInt?`<b style="color:var(--ok)">${esc(aprobTxt(E.aprobInt))}</b>`:`<b>⚠️ Un descuento lo aprueba la gerencia</b><div class="mut" style="font-size:12px">Antes de confirmárselo al cliente.</div>`}<div class="btns" style="margin-top:6px"><button class="btn sm" id="sdapr">📨 ${E.aprobInt?'Cambiar':'Pedir / marcar'} aprobación</button></div></div>`;
+  if(t==='oc')return `<div class="row" style="gap:8px"><div class="grow"><label>No. de la OC</label><input id="sdocn" value="${esc(E.ocNo||'')}"></div><div class="grow"><label>Monto (RD$)</label><input id="sdmon" inputmode="decimal" value="${esc(E.monto||'')}"></div></div>
+    ${sdSol(E)&&sdSol(E).estado!=='vendida'?`<label class="row" style="gap:8px;color:var(--tx);margin-top:8px"><input type="checkbox" id="sdvend" style="width:auto" ${E._vend?'checked':''}> Marcar la cotización vinculada como vendida</label>`:''}`;
+  if(t==='compra')return `<label>¿Qué confirmó?</label><input id="sdque" value="${esc(E.que||'')}" placeholder="Ej. 26 módulos de selectivo, color azul">`;
+  if(t==='despacho')return `<label>Etapa</label><div class="chips" style="flex-wrap:wrap;overflow:visible">${SD_ETAPAS.map(e=>`<button class="chip ${E.etapa===e?'on':''}" data-eta="${e}">${e}</button>`).join('')}</div>
+    <div class="row" style="gap:8px"><div class="grow"><label>Conduce / guía</label><input id="sdcon" value="${esc(E.conduce||'')}"></div><div class="grow"><label>Entrega estimada</label><input id="sdfe" type="date" value="${esc(E.fEntrega||'')}"></div></div>`;
+  return''}
+function sdMsg(x){const c=cli(x.clienteId)||{},n=c.contacto?' '+scPrimer(c.contacto):'',s=sdSol(x),cq=s?(s.desc?' de '+s.desc.slice(0,60):'')+(s.nro?' (No. '+s.nro+')':''):'';
+  switch(x.tipo){case'descuento':return x.aprobInt?`Buenas${n}, le confirmo que la gerencia aprobó el descuento${x.pct?' de '+x.pct+'%':''} en la cotización${cq}. Le envío la cotización actualizada.`:'';
+   case'plano':return x.estado==='hecho'?`Buenas${n}, le comparto el plano con la corrección que nos pidió. Quedo atento a sus comentarios.`:`Buenas${n}, ya estamos trabajando la corrección del plano que nos pidió. Le aviso en cuanto esté lista.`;
+   case'actualizacion':return x.estado==='hecho'?`Buenas${n}, le comparto la cotización${cq} con los cambios que nos pidió. Quedo atento.`:`Buenas${n}, ya estamos trabajando los cambios en la cotización${cq}. Le aviso en cuanto esté lista.`;
+   case'oc':return `Buenas${n}, recibimos su orden de compra${x.ocNo?' No. '+x.ocNo:''}. Muchas gracias por su confianza; le confirmo los próximos pasos en cuanto los coordine.`;
+   case'compra':return `Buenas${n}, le confirmo que registramos su compra${x.que?' de '+x.que:''}. Muchas gracias.`;
+   case'despacho':return({Preparando:`Buenas${n}, su pedido se está preparando. Le aviso cuando salga.`,Despachado:`Buenas${n}, su pedido fue despachado hoy${x.conduce?' (conduce '+x.conduce+')':''}.`,'En camino':`Buenas${n}, su pedido va en camino.`,Entregado:`Buenas${n}, ¿recibió todo completo y en buen estado? Quedo atento.`})[x.etapa]||`Buenas${n}, le escribo para darle seguimiento a su pedido.`;
+   default:return `Buenas${n}, le escribo para darle seguimiento${cq?' a la cotización'+cq:''}. Quedo atento.`}}
+pintarSdForm=function(id){const E=SDE,T=SD_T[E.tipo]||SD_T.otro,c=cli(E.clienteId),x=id&&sdDe(id),A=(x&&x.adj)||[],B=((x&&x.bit)||[]).slice().reverse(),ph={llamada:'¿Qué se habló?',cotizacion:'Ej. la está revisando con gerencia',plano:'¿Qué hay que corregir? Ej. mover la columna 2 m al fondo, pasillo de 3 m',actualizacion:'¿Qué cambia? Ej. altura a 6 m y 2 niveles más',descuento:'¿Por qué lo pide? Ej. la competencia le dio otro precio',oc:'Notas de la orden de compra',compra:'Detalles de lo que confirmó',despacho:'Notas del despacho',otro:'¿Qué pidió el cliente?'}[E.tipo]||'';
+  abrirSheet('sdf',id?'Seguimiento':'Nuevo seguimiento',`<div class="card"><label style="margin-top:0">¿Qué pide el cliente?</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${Object.keys(SD_T).map(k=>`<button class="chip ${E.tipo===k?'on':''}" data-st="${k}" style="justify-content:flex-start;gap:6px;margin:0;min-width:0;width:100%;white-space:normal;text-align:left;font-size:12.5px;line-height:1.2;padding:8px 10px"><span style="color:${E.tipo===k?'inherit':SD_T[k][1]}">${ico(SD_T[k][2],14)}</span>${SD_T[k][0]}</button>`).join('')}</div>
+    ${E._fijo&&c?`<label>Cliente</label><div class="card" style="margin:0;padding:8px 10px"><b>${esc(c.nombre)}</b></div>`:`<label>Cliente</label><input class="search" id="sdcq" type="search" autocomplete="off" placeholder="🔍 Escribe para filtrar la lista" value="${esc(E._q)}" style="margin-bottom:6px"><select id="sdc">${sdOpcionesCli(E._q)}</select>`}
+    ${sdOpcVinc(E)}${sdCampos(E)}
+    <label>Notas</label><textarea id="sdn" placeholder="${esc(ph)}" style="min-height:80px">${esc(E.notas||'')}</textarea>
+    <label>Estado</label><div class="chips" style="flex-wrap:wrap;overflow:visible">${SD_EST.map(([k,t])=>`<button class="chip ${E.estado===k?'on':''}" data-se="${k}">${t}</button>`).join('')}</div>
+    <div class="row" style="gap:8px"><div class="grow"><label>Fecha</label><input id="sdd" type="date" value="${esc(E.fecha)}"></div><div style="width:110px"><label>Hora</label><input id="sdh" type="time" value="${esc(E.hora||'')}"></div></div>
+    <label>Recordarme</label><div class="chips" id="sdpx">${[['','No'],[addD(hoy(),1),'Mañana'],[addD(hoy(),3),'En 3 días'],[addD(hoy(),7),'En una semana']].map(([v,t])=>`<button class="chip ${E.prox===v?'on':''}" data-px="${v}">${t}</button>`).join('')}</div>
+    <input id="sdp" type="date" value="${esc(E.prox||'')}" style="margin-top:6px"></div>
+   <h3>Archivos${A.length?' ('+A.length+')':''}</h3><div class="card">${A.map(a=>`<div class="row" style="gap:8px;padding:6px 0;border-bottom:1px solid var(--line)">${chipArch(a,36)}<div class="grow" style="min-width:0"><b class="ell" style="display:block;font-size:13.5px">${esc(a.nombre)}</b><div class="mut" style="font-size:11.5px">${esc((SD_ADJ.find(z=>z[0]===a.clase)||SD_ADJ[4])[1])} · ${fFecha(a.fecha)}</div></div>
+      <button class="btn sec sm" onclick="sdAbrirAdj('${id}','${a.fid}','ver')">Ver</button><button class="btn sm" style="background:#25d366" onclick="sdAbrirAdj('${id}','${a.fid}','whatsapp')">${ico('wa',14)}</button><button class="btn sec sm" onclick="sdQuitarAdj('${id}','${a.fid}')">✕</button></div>`).join('')}
+    <div class="mut" style="font-size:12px;margin:${A.length?'8px':'0'} 0 6px">Agregar al seguimiento:</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${SD_ADJ.map(([k,t])=>`<button class="btn sec sm" data-adj="${k}" style="margin:0">${t}</button>`).join('')}</div></div>
+   ${B.length?`<h3>Historial</h3><div class="card" style="padding:6px 12px">${B.slice(0,15).map(b=>`<div style="font-size:12.5px;padding:5px 0;border-bottom:1px solid var(--line)"><span class="mut">${fFecha(b.f)}${b.h?' '+b.h:''}</span> · ${esc(b.t)}</div>`).join('')}</div>`:''}
+   <div class="btns" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><button class="btn grn" id="sdwa">${ico('wa',16)} Avisar al cliente</button><button class="btn" id="sdok">${ico('ok',16)} Guardar</button></div>
+   ${id?`<button class="btn sec full" style="margin-top:8px;color:var(--bad)" onclick="sdBorrar('${id}')">${ico('trash',16)} Eliminar</button>`:''}`,()=>pintarSdForm(id));
+  const v=s=>{const e=$(s);return e?e.value:undefined};
+  const lee=()=>{E.notas=$('#sdn').value;E.fecha=$('#sdd').value||hoy();E.hora=$('#sdh').value;E.prox=$('#sdp').value;
+    const vc=v('#sdvc');if(vc!==undefined){E.solId=vc.startsWith('s:')?vc.slice(2):'';E.cotId=vc.startsWith('q:')?vc.slice(2):''}const vp=v('#sdvp');if(vp!==undefined){E.pdcId=vp.startsWith('d:')?vp.slice(2):'';E.planoId=vp.startsWith('p:')?vp.slice(2):''}
+    [['#sdpct','pct'],['#sdmon','monto'],['#sdocn','ocNo'],['#sdque','que'],['#sdcon','conduce'],['#sdfe','fEntrega']].forEach(([s,k])=>{const z=v(s);if(z!==undefined)E[k]=z.trim()});if($('#sdvend'))E._vend=$('#sdvend').checked};
+  document.querySelectorAll('#sbody [data-st]').forEach(b=>b.onclick=()=>{lee();E.tipo=b.dataset.st;if(!id&&!E.prox)E.estado=E.tipo==='llamada'?'hecho':'pendiente';pintarSdForm(id)});
+  document.querySelectorAll('#sbody [data-se]').forEach(b=>b.onclick=()=>{lee();E.estado=b.dataset.se;pintarSdForm(id)});
+  document.querySelectorAll('#sbody [data-px]').forEach(b=>b.onclick=()=>{lee();E.prox=b.dataset.px;if(E.prox&&E.estado==='hecho')E.estado='pendiente';pintarSdForm(id)});
+  document.querySelectorAll('#sbody [data-eta]').forEach(b=>b.onclick=()=>{lee();E.etapa=b.dataset.eta;if(E.etapa==='Entregado'&&!E.prox)E.prox=addD(hoy(),2);pintarSdForm(id)});
+  const fq=$('#sdcq');if(fq){fq.oninput=()=>{E._q=fq.value;$('#sdc').innerHTML=sdOpcionesCli(E._q);const o=[...$('#sdc').options].filter(o=>o.value);if(o.length===1&&!E.clienteId){$('#sdc').value=o[0].value}};
+    $('#sdc').onchange=()=>{lee();E.clienteId=$('#sdc').value;E.cotId=E.solId=E.planoId=E.pdcId='';E._q='';pintarSdForm(id)};if(fq.value)setTimeout(()=>{fq.focus()},30)}
+  const guardar=()=>{lee();if(!E.clienteId&&$('#sdc')&&$('#sdc').value)E.clienteId=$('#sdc').value;if(!E.clienteId)return toast('Elige el cliente'),null;
+    const ant=id&&sdDe(id),o=Object.assign({},ant||{},{id:id||uid(),creado:ant?ant.creado||Date.now():Date.now(),tipo:E.tipo,clienteId:E.clienteId,cotId:E.cotId||'',solId:E.solId||'',planoId:E.planoId||'',pdcId:E.pdcId||'',notas:String(E.notas||'').trim(),fecha:E.fecha,hora:E.hora||'',prox:E.prox||'',estado:E.estado,hecho:E.estado==='hecho'?(E.hecho||(ant&&ant.hecho)||hoy()):'',
+      pct:E.pct||'',monto:E.monto||'',ocNo:E.ocNo||'',que:E.que||'',etapa:E.etapa||'',conduce:E.conduce||'',fEntrega:E.fEntrega||'',aprobInt:E.aprobInt||null});
+    if(!o.aprobInt)delete o.aprobInt;
+    if(!ant)sdBit(o,'Creado: '+(SD_T[o.tipo]||SD_T.otro)[0]+(o.notas?' — '+o.notas.slice(0,80):''));else{if(ant.estado!==o.estado)sdBit(o,'Estado: '+sdEstado(o)[1].replace(/^\S+\s/,''));if(o.etapa&&ant.etapa!==o.etapa)sdBit(o,'Despacho: '+o.etapa);if(ant.tipo!==o.tipo)sdBit(o,'Tipo: '+(SD_T[o.tipo]||SD_T.otro)[0])}
+    if(o.tipo==='oc'&&E._vend&&sdSol(o)&&sdSol(o).estado!=='vendida'){const s=sdSol(o);try{scEstado(s.id,'vendida')}catch(e){s.estado='vendida'}if(o.monto&&!s.monto)s.monto=num(o.monto);if(o.ocNo&&!s.nro)s.nro=o.ocNo;sdBit(o,'Cotización marcada como vendida');E._vend=false}
+    if(id){const i=segs().findIndex(s=>s.id===id);segs()[i]=o}else{segs().push(o);id=o.id;const tp=pila[pila.length-1];if(tp&&tp.key==='sdf'){const nid=o.id;tp.fn=()=>pintarSdForm(nid)}}
+    if(!ant&&o.cotId&&typeof registrarSeg==='function')try{registrarSeg(o.cotId,'nota',(SD_T[o.tipo]||SD_T.otro)[0]+(o.notas?': '+o.notas:''),o.prox||'')}catch(e){}
+    save();try{programarAvisos()}catch(e){}return o};
+  window.__sdGuardar=guardar;
+  $('#sdok').onclick=()=>{if(!guardar())return;toast('✔ Seguimiento guardado');pila.pop();sdVolver()};
+  $('#sdwa').onclick=()=>{const o=guardar();if(!o)return;const m=sdMsg(o);if(o.tipo==='descuento'&&!o.aprobInt)return alert('Primero la gerencia tiene que aprobar el descuento. Toca «Pedir / marcar aprobación».');
+    const cc=cli(o.clienteId)||{};sdBit(o,'Aviso al cliente por WhatsApp');save();abrirWa(cc.tel||'',m);if(!id){pila.pop();sdForm(o.id)}else pintarSdForm(id)};
+  if($('#sdapr'))$('#sdapr').onclick=()=>{const o=guardar();if(!o)return;sdAprob(o.id)};
+  document.querySelectorAll('#sbody [data-adj]').forEach(b=>b.onclick=()=>{const o=guardar();if(!o)return;if(!id){pila.pop();sdForm(o.id)}_destArch={segId:o.id,clase:b.dataset.adj};elegirArchivosPlano(_destArch)})};
+function sdVolver(){const t=pila[pila.length-1];if(pila.some(e=>e.key==='sd'))pintarSd();else if(t&&/^c:|^cli/.test(t.key||'')&&t.fn)t.fn();else if(t&&t.key==='sdcli')sdDelCliente(SDC);else if(!pila.length){cerrarTodo();render()}else if(t&&t.fn)t.fn()}
+sdForm=function(id,pre){const x=id?sdDe(id):null;SDE=x?JSON.parse(JSON.stringify(x)):Object.assign({tipo:'llamada',clienteId:'',cotId:'',notas:'',fecha:hoy(),hora:horaYa(),prox:'',estado:''},pre||{});
+  if(!SDE.estado)SDE.estado=SDE.tipo==='llamada'&&!SDE.prox?'hecho':'pendiente';SDE._q='';SDE._fijo=!!(pre&&pre._fijo);pintarSdForm(id)};
+/* archivos */
+{const _ap=window.__archivoPlano;window.__archivoPlano=function(l){const d=_destArch;if(!(d&&d.segId))return _ap.apply(this,arguments);_destArch=null;const x=sdDe(d.segId);if(!x||!l||!l.length)return;
+  const ad=l.map(a=>Object.assign({fecha:hoy(),creado:Date.now(),clase:d.clase||'otro'},a));x.adj=(x.adj||[]).concat(ad);ad.forEach(a=>sdBit(x,'Archivo agregado ('+((SD_ADJ.find(z=>z[0]===a.clase)||SD_ADJ[4])[1].replace(/^\S+\s/,''))+'): '+a.nombre));
+  if(d.clase==='oc'&&x.tipo!=='oc'&&!x.ocNo)sdBit(x,'Se recibió una orden de compra');save();toast('📎 '+ad.length+' archivo(s) agregado(s)');const t=pila[pila.length-1];if(t&&t.key==='sdf')pintarSdForm(x.id);else sdForm(x.id)}}
+function sdAbrirAdj(id,fid,modo){const x=sdDe(id),a=x&&(x.adj||[]).find(z=>z.fid===fid);if(!a)return;const c=cli(x.clienteId)||{};
+  if(modo==='whatsapp')sdBit(x,'Enviado al cliente por WhatsApp: '+a.nombre),save();
+  if(AND&&AND.abrirArchivoPlano)return AND.abrirArchivoPlano(fid,a.nombre,mimeDe(a),modo,modo==='whatsapp'?telWa(c.tel||''):'');
+  window.__abierto={fid,modo,mime:mimeDe(a)};const d=_memArch[fid];if(d){const z=document.createElement('a');z.href=d;z.download=a.nombre;document.body.appendChild(z);z.click();z.remove()}else toast('El archivo está en el teléfono donde se agregó')}
+function sdQuitarAdj(id,fid){const x=sdDe(id);if(!x||!confirm('¿Quitar este archivo del seguimiento?'))return;const a=(x.adj||[]).find(z=>z.fid===fid);x.adj=(x.adj||[]).filter(z=>z.fid!==fid);if(a)sdBit(x,'Archivo quitado: '+a.nombre);save();pintarSdForm(id)}
+/* aprobación del descuento */
+function sdAprob(id){const x=sdDe(id),A=aprobadores(),c=cli(x.clienteId)||{},s=sdSol(x);
+  abrirSheet('sdapr','Aprobación del descuento',`<div class="card"><b>${esc(c.nombre||'')}</b><div class="mut" style="font-size:12.5px">Descuento${x.pct?' de '+esc(x.pct)+'%':''}${x.monto?' · RD$ '+esc(x.monto):''}${s?' · cotización '+esc((s.nro?'No. '+s.nro+' ':'')+(s.desc||'').slice(0,40)):''}</div>${x.notas?`<div style="font-size:13px;margin-top:4px">${esc(x.notas)}</div>`:''}</div>
+   <div class="mut" style="font-size:12.5px;margin:0 4px 8px">Según la política de la empresa, los descuentos los aprueba el Gerente General o el Presidente.</div>
+   <h3>1. Pedir la aprobación</h3><div class="card">${A.map((a,i)=>`<div class="row" style="gap:8px;padding:6px 0"><div class="grow"><b>${esc(a.rol)}</b><div class="mut" style="font-size:12px">${esc(a.nombre||'Escribe el nombre en «Aprobadores»')}</div></div><button class="btn sm" style="background:#25d366" data-pa="${i}">WhatsApp</button></div>`).join('')}<button class="btn sec sm" style="margin-top:6px" id="apcfg">✏️ Aprobadores</button></div>
+   <h3>2. Cuando te responda</h3><div class="card"><label>¿Quién lo aprobó?</label><select id="apq">${A.map((a,i)=>`<option value="${i}">${esc((a.nombre||a.rol)+' · '+a.rol)}</option>`).join('')}</select><label>¿Cómo?</label><select id="apm"><option>WhatsApp</option><option>Correo</option><option>En persona</option><option>Llamada</option></select>
+    <button class="btn full" id="apok" style="margin-top:8px;background:var(--ok)">✍️ Marcar aprobado</button>${x.aprobInt?'<button class="btn sec full" id="apno" style="margin-top:6px">Quitar la aprobación</button>':''}</div>`,()=>sdAprob(id));
+  document.querySelectorAll('#sbody [data-pa]').forEach(b=>b.onclick=()=>{const a=A[+b.dataset.pa];abrirWa(a.tel||'',`Saludos${a.nombre?' '+scPrimer(a.nombre):''}, el cliente ${c.nombre||''} pide un descuento${x.pct?' de '+x.pct+'%':''}${x.monto?' (RD$ '+x.monto+')':''}${s?' en la cotización '+(s.nro?'No. '+s.nro+' ':'')+(s.desc?'de '+s.desc.slice(0,60):''):''}.${x.notas?' Motivo: '+x.notas+'.':''} ¿Lo aprueba?`);x.estado='gerencia';sdBit(x,'Aprobación pedida a '+(a.nombre||a.rol));save()});
+  $('#apcfg').onclick=()=>aprobadoresForm(()=>{pila.pop();sdAprob(id)});
+  $('#apok').onclick=()=>{const a=A[+$('#apq').value];x.aprobInt={por:a.nombre||a.rol,rol:a.rol,fecha:hoy(),medio:$('#apm').value,creado:Date.now()};if(x.estado==='gerencia')x.estado='pendiente';sdBit(x,aprobTxt(x.aprobInt));save();toast('✍️ '+aprobTxt(x.aprobInt));pila.pop();pila.pop();sdForm(id)};
+  if($('#apno'))$('#apno').onclick=()=>{delete x.aprobInt;sdBit(x,'Aprobación quitada');save();pila.pop();pila.pop();sdForm(id)}}
+/* en la ficha de cada cliente */
+let SDC=null;
+function sdBloqueCliente(cid){const L=sdCli(cid),ab=L.filter(sdPend);
+  return `<h3 id="sc-seg">🔁 Seguimiento${ab.length?' ('+ab.length+' abierto'+(ab.length===1?'':'s')+')':''}</h3>
+   <div class="card"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${['descuento','actualizacion','plano','oc','compra','despacho'].map(k=>`<button class="btn sec sm" style="margin:0;flex-direction:column;gap:2px;padding:8px 4px;height:auto" onclick="sdForm(null,{tipo:'${k}',clienteId:'${cid}',estado:'pendiente',_fijo:true})"><span style="color:${SD_T[k][1]}">${ico(SD_T[k][2],18)}</span><span style="font-size:11.5px;line-height:1.2">${SD_T[k][0]}</span></button>`).join('')}</div>
+    <div class="btns" style="margin-top:8px"><button class="btn sec sm" onclick="sdForm(null,{tipo:'otro',clienteId:'${cid}',estado:'pendiente',_fijo:true})">+ Otro</button><button class="btn sec sm" onclick="sdAdjRapido('${cid}')">📎 Agregar cotización, plano, OC…</button></div></div>
+   ${ab.slice(0,4).map(tarjetaSd).join('')}${L.length>4||L.length>ab.length?`<button class="btn sec full sm" onclick="sdDelCliente('${cid}')">Ver todo el seguimiento (${L.length})</button>`:''}`}
+function sdDelCliente(cid){SDC=cid;const c=cli(cid)||{},L=sdCli(cid);abrirSheet('sdcli','Seguimiento · '+(c.nombre||''),`${sdBloqueCliente(cid).replace(/<h3 id="sc-seg">[^<]*<\/h3>/,'').replace(/<button class="btn sec full sm" onclick="sdDelCliente[^<]*<\/button>/,'')}<h3>Todo (${L.length})</h3>${L.map(tarjetaSd).join('')||'<div class="empty">Sin seguimientos todavía.</div>'}`,()=>sdDelCliente(cid))}
+function sdAdjRapido(cid){const ab=sdCli(cid).filter(sdPend);
+  abrirSheet('sdadj','Agregar al seguimiento',`<div class="mut" style="margin:0 4px 8px">¿Qué vas a agregar?</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${SD_ADJ.map(([k,t])=>`<button class="chip ${k==='cotizacion'?'on':''}" data-k="${k}" style="margin:0">${t}</button>`).join('')}</div>
+   <h3>¿A cuál seguimiento?</h3>${ab.map(x=>`<button class="card tap row" data-s="${x.id}" style="width:100%;border:0;text-align:left;gap:10px"><span style="color:${(SD_T[x.tipo]||SD_T.otro)[1]}">${ico((SD_T[x.tipo]||SD_T.otro)[2],18)}</span><div class="grow" style="min-width:0"><b>${esc((SD_T[x.tipo]||SD_T.otro)[0])}</b><div class="mut ell" style="font-size:12px">${esc(x.notas||fFecha(x.fecha))}</div></div></button>`).join('')}
+   <button class="card tap row" data-s="" style="width:100%;border:0;text-align:left;gap:10px"><span>➕</span><b>Uno nuevo</b></button>`);
+  let k='cotizacion';document.querySelectorAll('#sbody [data-k]').forEach(b=>b.onclick=()=>{k=b.dataset.k;document.querySelectorAll('#sbody [data-k]').forEach(z=>z.classList.toggle('on',z===b))});
+  document.querySelectorAll('#sbody [data-s]').forEach(b=>b.onclick=()=>{let sid=b.dataset.s;pila.pop();
+    if(!sid){const tipo={cotizacion:'actualizacion',plano:'plano',oc:'oc',correccion:'actualizacion'}[k]||'otro';const o={id:uid(),creado:Date.now(),tipo,clienteId:cid,notas:'',fecha:hoy(),hora:horaYa(),prox:'',estado:tipo==='oc'?'pendiente':'pendiente'};sdBit(o,'Creado: '+SD_T[tipo][0]);segs().push(o);save();sid=o.id}
+    sdForm(sid);_destArch={segId:sid,clase:k};elegirArchivosPlano(_destArch)})}
+{const _vc=verCliente;verCliente=function(id){const r=_vc.apply(this,arguments);try{const sb=$('#sbody');if(sb&&!$('#sc-seg')){const d=document.createElement('div');d.id='sdcb';d.innerHTML=sdBloqueCliente(id);
+    const ref=sb.querySelector('#sc-res');const ancla=ref?ref.nextElementSibling:null;if(ancla&&ancla.nextSibling)sb.insertBefore(d,ancla.nextSibling);else sb.appendChild(d)}}catch(e){console.log('sdcb',e)}return r}}
+{const _nc=navCliente;navCliente=function(){return _nc.apply(this,arguments).replace(/(<button class="chip"[^>]*sc-res[^>]*>[^<]*<\/button>)/,`$1<button class="chip" onclick="const e=document.getElementById('sc-seg');if(e)e.scrollIntoView({behavior:'smooth'})">Seguimiento</button>`)}}
+/* menú: «Seguimiento» en Cotizar y en Más; y lo pendiente en Hoy */
+(function(){if(!MENU_ITEMS.some(x=>x.k==='seg')){const i=MENU_ITEMS.findIndex(x=>x.k==='pend');MENU_ITEMS.splice(i>=0?i+1:MENU_ITEMS.length,0,{k:'seg',g:'v',i:'checklist',l:'Seguimiento',c:'#0e7490',f:'abrirSeguimiento()',id:'bseg',n:()=>segs().filter(sdVence).length,sub:()=>'Cambios, descuentos, OC, despacho'})}
+  if(typeof COT_KEYS!=='undefined'&&!COT_KEYS.includes('mk:seg'))COT_KEYS.splice(2,0,'mk:seg');if(typeof FAV_DEF!=='undefined'&&!FAV_DEF.includes('mk:seg'))FAV_DEF.splice(3,0,'mk:seg')})();
+{const _md=miDiaDatos;miDiaDatos=function(){const D=_md.apply(this,arguments);try{D.sd=segs().filter(sdVence);D.n+=D.sd.length}catch(e){D.sd=[]}return D}}
+{const _hh=hoyHtml;hoyHtml=function(){let h=_hh.apply(this,arguments);try{const L=segs().filter(sdVence);if(L.length){const f=L.slice(0,4).map(x=>{const T=SD_T[x.tipo]||SD_T.otro,c=cli(x.clienteId)||{};return `<div class="row" style="gap:10px;padding:8px 0;border-top:1px solid var(--line)"><span style="color:${T[1]}">${ico(T[2],18)}</span><div class="grow tap" style="min-width:0" onclick="sdForm('${x.id}')"><b class="ell" style="display:block;font-size:14px">${esc(T[0])} · ${esc(c.nombre||'')}</b><div class="mut ell" style="font-size:12px">${esc(x.notas||sdEstado(x)[1])}</div></div></div>`}).join('');
+    h=h.replace(/(<div class="card" id="hoycard"[\s\S]*?<\/div>)/,'$1'+f).replace(/Nada pendiente para hoy 👍 Toca 🎤 arriba para decirle a la app qué hacer\./,'')}}catch(e){}return h}}
+{const _amd=abrirMiDia;abrirMiDia=function(){const r=_amd.apply(this,arguments);try{const L=segs().filter(sdVence);if(L.length&&!$('#mdsd')){const d=document.createElement('div');d.id='mdsd';d.innerHTML=`<h3>🔁 Seguimiento de clientes</h3>${L.map(tarjetaSd).join('')}`;const b=$('#sbody .btns');if(b)b.after(d)}}catch(e){}return r}}
+{const _ca=calcularAvisos;calcularAvisos=function(){const L=_ca.apply(this,arguments);try{const h=L.find(x=>x.id===1000),v=segs().filter(sdVence);if(h&&v.length&&!/🔁/.test(h.texto))h.texto+='\n🔁 '+v.length+' seguimiento(s) de clientes: '+nombresCli(v)}catch(e){}return L}}
 
 /* ===== ajustes de la versión web (PWA) ===== */
 if(AND&&AND.web){

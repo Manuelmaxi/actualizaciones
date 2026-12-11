@@ -1,9 +1,9 @@
 {
   "vendedores": {
-    "versionCode": 152,
-    "versionName": "16.0",
+    "versionCode": 153,
+    "versionName": "16.1",
     "apk": "Benderrack_Vendedores.apk",
-    "notas": "Más práctica: barra Hoy · Clientes · Cotizar · Planos · Más, Hoy con lo pendiente, comando de voz, aprobación de la gerencia, Oportunidades, Planos «¿qué tienes?» y uso de la app."
+    "notas": "Seguimiento del cliente: descuentos (con aprobación), corregir cotización o plano, orden de compra, confirmar compra y despacho, con archivos e historial, también en la ficha de cada cliente."
   },
   "clientes": {
     "versionCode": 8,
